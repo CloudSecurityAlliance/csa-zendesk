@@ -17,6 +17,7 @@ import tempfile
 from dataclasses import dataclass
 
 from .. import exceptions as exc
+from .._signin import login_command
 from . import _privacy
 
 
@@ -186,8 +187,8 @@ def read() -> Tokens | None:
         if path.is_symlink():
             raise TokenFileError(
                 f"{path} is a symlink whose target does not exist. This is not the same "
-                f"as no token file - fix or remove the symlink, then run `csa-zendesk auth "
-                f"login` if a fresh token is actually needed."
+                f"as no token file - fix or remove the symlink, then run "
+                f"`{login_command()}` if a fresh token is actually needed."
             )
         return None
     try:
@@ -216,8 +217,7 @@ def read() -> Tokens | None:
         )
     except (ValueError, KeyError, TypeError, OSError) as e:
         raise TokenFileError(
-            f"{path} is not a readable token file ({type(e).__name__}). Delete it and "
-            f"run `csa-zendesk auth login` again."
+            f"{path} is not a readable token file ({type(e).__name__}). Delete it and run `{login_command()}` again."
         ) from e
 
 

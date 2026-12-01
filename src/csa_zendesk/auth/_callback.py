@@ -35,6 +35,7 @@ from typing import TextIO
 from urllib.parse import parse_qs, urlparse
 
 from .. import exceptions as exc
+from .._signin import login_command
 
 # How long one `select()` may block before `wait()` gets control back. Not a timeout anyone
 # waits for - it only bounds how long a Ctrl-C sits undelivered, because CPython runs signal
@@ -254,7 +255,7 @@ class Listener:
                 f"and the browser link is now dead - completing sign-in in that tab will show "
                 f"a connection error rather than finishing. Run `authenticate` again to get a "
                 f"fresh link, and complete it within {timeout:.0f}s. A browser is required - "
-                f"if none can open on this machine, run `csa-zendesk auth login --paste` in a "
+                f"if none can open on this machine, run `{login_command(paste=True)}` in a "
                 f"terminal instead and finish sign-in in a browser elsewhere; all surfaces share "
                 f"the same credential file, so that fixes this session too."
             )

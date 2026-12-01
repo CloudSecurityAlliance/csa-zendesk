@@ -211,6 +211,19 @@ without a network call, `auth whoami` confirms live which Zendesk identity it re
 human-facing text to stderr except `whoami`'s and `status`'s own answer, which goes to stdout
 since either might reasonably be piped; none of the four can print the token itself.
 
+**At a terminal, give the two settings as options.** `auth login`, `auth whoami` and `auth logout`
+take `--subdomain` and `--mcp-server-identifier`, each named after its variable without the
+`CSA_ZENDESK_` prefix. An option overrides its variable, and a command written with options reads
+the same in zsh, bash and PowerShell:
+
+```bash
+csa-zendesk auth login --subdomain <subdomain> --mcp-server-identifier <client-id>
+```
+
+A running server gets the same two values from its MCP registration's environment, and a terminal
+never sees that, so a bare `csa-zendesk auth login` typed there is refused. Every message that tells
+you to sign in from a terminal prints the full command with that process's own values filled in.
+
 **Token lifetimes are requested at their documented maxima, on every login and every refresh:**
 `expires_in` at 172,800 seconds (2 days) and `refresh_token_expires_in` at 7,776,000 seconds (90
 days) — the ceilings Zendesk's OAuth token endpoint documents, not arbitrary choices (see
@@ -387,7 +400,7 @@ moment another tool reports it is not authorized.
 The one case that leaves the session is **a machine where no browser can open** — a container, a
 bare remote shell. `authenticate` cannot offer the `--paste` path, because reading pasted input
 means reading `sys.stdin`, which under stdio MCP is the JSON-RPC channel itself. Run
-`csa-zendesk auth login --paste` in a terminal instead and finish sign-in in a browser wherever
+`csa-zendesk auth login --paste`, with the two options above, in a terminal instead and finish sign-in in a browser wherever
 you have one; the CLI and the server read the same credential file, so the session picks it up
 with no further action. `logout` sits alongside them
 rather than being left to the CLI, per [ADR-017](DECISIONS-ADR/ADR-017.md) — a surface that can

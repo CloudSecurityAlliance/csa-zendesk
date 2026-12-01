@@ -54,7 +54,7 @@ import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from . import auth
+from . import _signin, auth
 from . import exceptions as exc
 
 __all__ = ["main"]
@@ -143,7 +143,7 @@ def _print_mcp_install_command() -> None:
         print(  # noqa: T201 - stderr, not stdout
             "\nThe 'server' extra is not installed, so csa-zendesk-mcp is not sitting "
             f"beside this interpreter ({scripts_dir}). Install it, then re-run "
-            "`csa-zendesk auth login` to get the ready-to-paste registration command:\n"
+            f"`{_signin.login_command()}` to get the ready-to-paste registration command:\n"
             "    uv tool install --python 3.14 'csa-zendesk[server]'\n"
             "  (or, in a development checkout, `pip install -e '.[server]'`)",
             file=sys.stderr,
@@ -218,7 +218,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
     tokens = auth.read()
     if tokens is None:
         print(f"no token file at {path}", file=sys.stderr)  # noqa: T201 - stderr, not stdout
-        print("run `csa-zendesk auth login`", file=sys.stderr)  # noqa: T201 - stderr, not stdout
+        print(f"run `{_signin.login_command()}`", file=sys.stderr)  # noqa: T201 - stderr, not stdout
         return 1
     print(f"token file: {path}")  # noqa: T201 - deliberate stdout, see module docstring
     print(_human_expiry(tokens.expires_at))  # noqa: T201 - deliberate stdout, see module docstring
@@ -262,6 +262,78 @@ def _cmd_logout(args: argparse.Namespace) -> int:
     return 0
 
 
+def _subdomain(value: str) -> str:
+    """argparse `type=` for `--subdomain`: a bare subdomain, or a refusal that says why."""
+    if not _signin.is_subdomain(value):
+        raise argparse.ArgumentTypeError(
+            f"{value!r} is not a bare subdomain. Give only the 'example' in example.zendesk.com."
+        )
+    return value
+
+
+def _tenant_options() -> argparse.ArgumentParser:
+    """`--subdomain` and `--mcp-server-identifier`, shared by every subcommand that talks
+    to Zendesk (#112).
+
+    Each one overrides its environment variable. The variables still work, which is how
+    an MCP registration passes them. The options exist because a terminal has no
+    registration: a person typing the command is given values, not variables, and
+    options read the same on every shell, where a leading `VAR=value` does not exist in
+    PowerShell.
+    """
+    options = argparse.ArgumentParser(add_help=False)
+    options.add_argument(
+        _signin.SUBDOMAIN_OPTION,
+        type=_subdomain,
+        metavar="SUBDOMAIN",
+        help=f"the 'example' in example.zendesk.com; overrides {_signin.SUBDOMAIN_ENV}",
+    )
+    options.add_argument(
+        _signin.CLIENT_ID_OPTION,
+        metavar="CLIENT_ID",
+        help=f"the OAuth client's identifier (not a secret); overrides {_signin.CLIENT_ID_ENV}",
+    )
+    return options
+
+
+def _apply_tenant_options(args: argparse.Namespace) -> None:
+    """Put the options where the library reads its settings: the environment.
+
+    One place for both, so `auth.login`, `auth.whoami`, `auth.logout`, the token
+    refresh and the registration command printed after a login all see the same
+    values, and nothing below this module needs to know options exist.
+    """
+    for env, value in (
+        (_signin.SUBDOMAIN_ENV, getattr(args, "subdomain", None)),
+        (_signin.CLIENT_ID_ENV, getattr(args, "mcp_server_identifier", None)),
+    ):
+        if value:
+            os.environ[env] = value
+
+
+def _missing_tenant(command: str) -> str | None:
+    """The refusal, naming the option, when neither it nor its variable gives a value
+    this subcommand needs; `None` when nothing is missing.
+
+    The library's own refusal names only the variable, which is right inside a server
+    and wrong at a terminal, where the variable is the confusing route (#112).
+    """
+    missing = [
+        f"{option} {placeholder} ({meaning})"
+        for option, env, placeholder, meaning in (
+            (_signin.SUBDOMAIN_OPTION, _signin.SUBDOMAIN_ENV, "<subdomain>", "the 'example' in example.zendesk.com"),
+            (_signin.CLIENT_ID_OPTION, _signin.CLIENT_ID_ENV, "<client-id>", "the OAuth client's identifier"),
+        )
+        if env in _needs(command) and not os.environ.get(env)
+    ]
+    if not missing:
+        return None
+    return (
+        f"csa-zendesk auth {command} needs to know which Zendesk to use. Add {' and '.join(missing)}, "
+        f"for example:\n  {_signin.login_command(subcommand=command)}"
+    )
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="csa-zendesk", description=__doc__.splitlines()[0])
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -269,7 +341,10 @@ def _build_parser() -> argparse.ArgumentParser:
     auth_parser = subparsers.add_parser("auth", help="OAuth login and credential status")
     auth_sub = auth_parser.add_subparsers(dest="auth_command", required=True)
 
-    login_parser = auth_sub.add_parser("login", help="run the OAuth login flow once and persist the result")
+    tenant = _tenant_options()
+    login_parser = auth_sub.add_parser(
+        "login", parents=[tenant], help="run the OAuth login flow once and persist the result"
+    )
     login_parser.add_argument(
         "--paste",
         action="store_true",
@@ -280,10 +355,11 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="print the authorization URL instead of opening it automatically",
     )
-    auth_sub.add_parser("whoami", help="the identity the stored credential resolves to")
+    auth_sub.add_parser("whoami", parents=[tenant], help="the identity the stored credential resolves to")
     auth_sub.add_parser("status", help="whether a token file exists, its expiry and scope")
     auth_sub.add_parser(
         "logout",
+        parents=[tenant],
         help=(
             "revoke the stored access token server-side, then clear the local file. "
             "This also invalidates the paired refresh token - not stated by the Zendesk "
@@ -297,6 +373,20 @@ def _build_parser() -> argparse.ArgumentParser:
 # `set_defaults(func=...)` would put an `Any`-typed callable on the Namespace and
 # lose the return-type check on the way back out of `main` - an explicit dict
 # keeps `main` honestly typed for the three commands that exist, nothing more.
+_BOTH = frozenset({_signin.SUBDOMAIN_ENV, _signin.CLIENT_ID_ENV})
+
+
+def _needs(command: str) -> frozenset[str]:
+    """Which settings a subcommand is refused without, naming the option.
+
+    `login` and `whoami` need both: `whoami` may refresh the token, which needs the
+    client id. `logout` takes the options but is not pre-checked: with no token file it
+    reports "already logged out" without reading either, and otherwise the library's own
+    refusal still applies. `status` reads only the token file.
+    """
+    return _BOTH if command in ("login", "whoami") else frozenset()
+
+
 _COMMANDS: dict[str, Callable[[argparse.Namespace], int]] = {
     "login": _cmd_login,
     "whoami": _cmd_whoami,
@@ -312,6 +402,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     it calls `main()` with no arguments."""
     parser = _build_parser()
     args = parser.parse_args(argv)
+    _apply_tenant_options(args)
+    refusal = _missing_tenant(args.auth_command)
+    if refusal is not None:
+        print(refusal, file=sys.stderr)  # noqa: T201 - stderr, not stdout
+        return 2
     command = _COMMANDS[args.auth_command]
     try:
         return command(args)

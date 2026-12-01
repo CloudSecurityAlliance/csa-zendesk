@@ -14,6 +14,31 @@ have stopped moving. Within `0.x`, a MINOR bump means new capability (tools, ope
 a PATCH bump means a fix with no surface change.
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-01
+### Added
+- **`auth login`, `auth whoami` and `auth logout` take `--subdomain` and
+  `--mcp-server-identifier`** (#112). Each overrides its environment variable, which keeps working,
+  so no MCP registration changes. Options read the same on every shell, so the sign-in command is
+  now one line for macOS and Windows alike, where a leading `VAR=value` does not exist in
+  PowerShell. `--subdomain` refuses anything but a bare subdomain, so a pasted
+  `example.zendesk.com` is refused by name. With neither the option nor the variable,
+  `login` and `whoami` refuse with exit 2 and name the option to add, instead of starting the
+  flow and failing on the variable.
+
+### Fixed
+- **Every message that told a person to run `csa-zendesk auth login` printed a command that fails
+  in a terminal** (#111): the two settings reach a server through its registration, which a
+  terminal never sees. Eleven messages now print the command with both as options, filled in from
+  the process's own settings, through one helper (`_signin.login_command`). Inside a registered
+  server that is a command that works when pasted; an unset value, or one a shell might alter,
+  is printed as a named placeholder. `tests/test_signin.py` fails on any bare
+  `csa-zendesk auth login` string in `src/` that does not come from the helper, and was
+  mutation-tested by putting one back.
+
+**Not verified:** a complete sign-in through the new options. The options were run against the
+real CLI up to the point of building the authorization URL; the browser step was not taken.
+
 ### Changed
 - **The README and the package summary say this project is not affiliated with or endorsed
   by Zendesk.** The name carries Zendesk's, so the README now states that near the top, with a

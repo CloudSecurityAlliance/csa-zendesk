@@ -24,6 +24,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from . import exceptions as exc
+from ._signin import login_command
 
 DEFAULT_RETRY_AFTER = 10
 
@@ -126,7 +127,7 @@ def parse_error(status: int, body: object, *, headers: Mapping[str, str] | None 
             f"Zendesk rejected the credential ({message}).",
             remedy=(
                 "The access token is invalid, expired or revoked. Call the `authenticate` tool to "
-                "log in again (or, outside a session, run `csa-zendesk auth login`). Note this is "
+                f"log in again (or, outside a session, run `{login_command()}`). Note this is "
                 "not the same as a 403: a 403 means the token is good and the account lacks the "
                 "permission."
             ),
