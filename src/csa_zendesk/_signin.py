@@ -39,9 +39,10 @@ CLIENT_ID_OPTION = "--mcp-server-identifier"
 # A Zendesk subdomain is one DNS label. Checked so that a pasted `example.zendesk.com`
 # is refused by name instead of becoming `example.zendesk.com.zendesk.com`.
 _SUBDOMAIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
-# Characters every shell passes through unquoted. Anything else is printed as a
-# placeholder, because the quoting that would carry it differs between shells.
-_SHELL_SAFE = re.compile(r"[A-Za-z0-9._-]+")
+# Characters every shell passes through unquoted, starting with a letter or digit so the
+# value cannot read as an option. Anything else is printed as a placeholder, because the
+# quoting that would carry it differs between shells.
+_SHELL_SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def is_subdomain(value: str) -> bool:
@@ -51,6 +52,9 @@ def is_subdomain(value: str) -> bool:
 
 def _shown(name: str, placeholder: str) -> str:
     value = os.environ.get(name, "")
+    if name == SUBDOMAIN_ENV and not is_subdomain(value):
+        # Never print a command that `--subdomain` itself would refuse.
+        return placeholder
     return value if _SHELL_SAFE.fullmatch(value) else placeholder
 
 

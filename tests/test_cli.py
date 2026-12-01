@@ -634,3 +634,43 @@ def test_status_no_token_message_carries_the_options(monkeypatch, capsys, tmp_pa
 
     assert cli.main(["auth", "status"]) == 1
     assert "csa-zendesk auth login --subdomain acme --mcp-server-identifier csa-zendesk" in capsys.readouterr().err
+
+
+def test_an_empty_identifier_is_refused_not_ignored(monkeypatch, capsys):
+    monkeypatch.setattr(auth, "login", lambda **_: pytest.fail("login ran with an empty identifier"))
+
+    with pytest.raises(SystemExit) as raised:
+        cli.main(["auth", "login", "--mcp-server-identifier", ""])
+
+    assert raised.value.code == 2
+    assert "is empty" in capsys.readouterr().err
+
+
+def test_a_subdomain_variable_that_is_a_hostname_is_refused(monkeypatch, capsys):
+    monkeypatch.setenv("CSA_ZENDESK_SUBDOMAIN", "acme.zendesk.com")
+    monkeypatch.setattr(auth, "login", lambda **_: pytest.fail("login ran against acme.zendesk.com.zendesk.com"))
+
+    rc = cli.main(["auth", "login"])
+    err = capsys.readouterr().err
+
+    assert rc == 2
+    assert "CSA_ZENDESK_SUBDOMAIN='acme.zendesk.com' is not a bare subdomain" in err
+    assert "--subdomain example" in err
+
+
+def test_status_is_not_refused_for_a_subdomain_it_never_reads(monkeypatch, capsys, tmp_path):
+    monkeypatch.setenv("CSA_ZENDESK_SUBDOMAIN", "acme.zendesk.com")
+    monkeypatch.setattr(auth, "token_path", lambda: tmp_path / "token.json")
+    monkeypatch.setattr(auth, "read", lambda: None)
+
+    assert cli.main(["auth", "status"]) == 1
+    assert "no token file" in capsys.readouterr().err
+
+
+def test_the_install_hint_names_the_full_command(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(auth, "login", lambda **_: _tokens())
+    monkeypatch.setattr(auth, "whoami", lambda: {"name": "Agent"})
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "python"))
+
+    assert cli.main(["auth", "login"]) == 0
+    assert "csa-zendesk auth login --subdomain acme --mcp-server-identifier csa-zendesk" in capsys.readouterr().err

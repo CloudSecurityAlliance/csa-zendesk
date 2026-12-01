@@ -271,6 +271,14 @@ def _subdomain(value: str) -> str:
     return value
 
 
+def _identifier(value: str) -> str:
+    """argparse `type=` for `--mcp-server-identifier`: refuse an empty value rather than
+    fall back to the variable without saying so."""
+    if not value:
+        raise argparse.ArgumentTypeError("is empty. Give the OAuth client's identifier.")
+    return value
+
+
 def _tenant_options() -> argparse.ArgumentParser:
     """`--subdomain` and `--mcp-server-identifier`, shared by every subcommand that talks
     to Zendesk (#112).
@@ -290,6 +298,7 @@ def _tenant_options() -> argparse.ArgumentParser:
     )
     options.add_argument(
         _signin.CLIENT_ID_OPTION,
+        type=_identifier,
         metavar="CLIENT_ID",
         help=f"the OAuth client's identifier (not a secret); overrides {_signin.CLIENT_ID_ENV}",
     )
@@ -307,7 +316,7 @@ def _apply_tenant_options(args: argparse.Namespace) -> None:
         (_signin.SUBDOMAIN_ENV, getattr(args, "subdomain", None)),
         (_signin.CLIENT_ID_ENV, getattr(args, "mcp_server_identifier", None)),
     ):
-        if value:
+        if value is not None:
             os.environ[env] = value
 
 
@@ -326,6 +335,15 @@ def _missing_tenant(command: str) -> str | None:
         )
         if env in _needs(command) and not os.environ.get(env)
     ]
+    subdomain = os.environ.get(_signin.SUBDOMAIN_ENV, "")
+    needed = _needs(command)
+    if not missing and _signin.SUBDOMAIN_ENV in needed and not _signin.is_subdomain(subdomain):
+        # The option refuses this through its type; the variable has to be refused here, or
+        # the flow starts against `<value>.zendesk.com`.
+        return (
+            f"{_signin.SUBDOMAIN_ENV}={subdomain!r} is not a bare subdomain. Give only the "
+            f"'example' in example.zendesk.com, for example with {_signin.SUBDOMAIN_OPTION} example."
+        )
     if not missing:
         return None
     return (
