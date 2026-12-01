@@ -35,6 +35,7 @@ from collections.abc import Sequence
 import httpx
 
 from .. import exceptions as exc
+from .._signin import login_command
 from . import _store
 from ._store import Tokens
 
@@ -340,8 +341,7 @@ def access_token(*, force: bool = False, transport: httpx.BaseTransport | None =
     tokens = _store.read()
     if tokens is None:
         raise NotAuthorised(
-            "no token file. Call the `authenticate` tool to log in (or, outside a session, "
-            "run `csa-zendesk auth login`)."
+            f"no token file. Call the `authenticate` tool to log in (or, outside a session, run `{login_command()}`)."
         )
     if not force and tokens.expires_at - time.time() > REFRESH_MARGIN_SECONDS:
         return tokens.access_token
@@ -367,7 +367,7 @@ def access_token(*, force: bool = False, transport: httpx.BaseTransport | None =
             "expired or was revoked (Zendesk's default lifetime is 30 days of "
             "inactivity), or Zendesk refused the refresh grant itself - the "
             "response does not say which. Call the `authenticate` tool to log in "
-            "again (or, outside a session, run `csa-zendesk auth login`)."
+            f"again (or, outside a session, run `{login_command()}`)."
         ) from e
     return fresh.access_token
 

@@ -186,6 +186,7 @@ from mcp.server.stdio import stdio_server
 from . import __version__, _environment, _scope, _untrusted, auth, policy
 from . import exceptions as exc
 from ._connect import connect
+from ._signin import login_command
 from .auth import _store
 from .client import ZendeskClient
 from .policy import TICKET_ATTACH, TICKET_NOTE, TICKET_READ, TICKET_REPLY, TICKET_SOLVE, TICKET_WRITE
@@ -718,7 +719,7 @@ AUTH_TOOLS: list[mcp_types.Tool] = [
             "this machine - it opens one for the user to sign in, and there is no headless path, "
             "because the consent screen is where a human proves who they are (a passkey or "
             "biometric step cannot be automated away). If no browser can open here, tell the user "
-            "to run `csa-zendesk auth login --paste` in a terminal and finish sign-in in a browser "
+            f"to run `{login_command(paste=True)}` in a terminal and finish sign-in in a browser "
             "elsewhere; every surface shares one credential file, so that fixes this session too. "
             "Reports the authenticated identity and granted scope - "
             "never the token itself. This call blocks for up to 5 minutes waiting for the user "

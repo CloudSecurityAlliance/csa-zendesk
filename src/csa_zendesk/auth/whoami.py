@@ -14,6 +14,7 @@ import os
 import httpx
 
 from .. import exceptions as exc
+from .._signin import login_command
 from ._flow import access_token
 
 __all__ = ["NotAuthenticated", "whoami"]
@@ -76,7 +77,7 @@ def whoami(*, transport: httpx.BaseTransport | None = None) -> dict[str, object]
         raise exc.ApiError(f"could not reach Zendesk ({kind}) requesting GET /api/v2/users/me.json") from None
     if response.status_code in (401, 403):
         raise NotAuthenticated(
-            f"Zendesk rejected the credential (HTTP {response.status_code}). Run `csa-zendesk auth login`."
+            f"Zendesk rejected the credential (HTTP {response.status_code}). Run `{login_command()}`."
         )
     if response.status_code >= 400:
         raise exc.ApiError(
@@ -97,6 +98,6 @@ def whoami(*, transport: httpx.BaseTransport | None = None) -> dict[str, object]
         raise NotAuthenticated(
             "Zendesk answered with an Anonymous user object, which is what it "
             "returns for an unauthenticated request even at HTTP 200. The token is "
-            "not being sent or is not recognised. Run `csa-zendesk auth login`."
+            f"not being sent or is not recognised. Run `{login_command()}`."
         )
     return user
