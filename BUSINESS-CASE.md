@@ -2,16 +2,21 @@
 
 ## Executive summary
 
+**The business case is the fleet's common one: CSA needs MCP servers for its vendors now, with 100% API
+coverage and CSA's control over them.**
+
 Zendesk's API exposes roughly 885 operations across ticketing, Help Center, Status and Voice. Zendesk
-ships an official MCP server; the third-party ones are surveyed in `other-zendesk-mcp-servers/`.
-Between them they cover the read-and-reply path and stop there.
+offers its own MCP access through Zendesk Bridge, which this project has not had access to and has not
+tested ([WAITING-FOR-004](WAITING-FOR/WAITING-FOR-004.md)). Twelve third-party servers were reviewed from
+source (`analysis/PRIOR-ART.md`, `other-zendesk-mcp-servers/`). Some include writes, but the project found no
+operator-configurable capability policy in any of them.
 
 The gap is not obscure endpoints. It is that **an agent that can genuinely work a support queue has
 to write** — set fields, apply macros, merge, reassign, update Help Center articles — and writing to
-a support system is where the risk lives, because **a public reply cannot be unsent**. Every existing
-option answers that by either not offering the writes or offering them undifferentiated.
+a support system is where the risk lives, because **a public reply cannot be unsent**. None of the options
+this project could review lets an operator gate writes by reversibility.
 
-This project offers them, gated on **reversibility rather than read-versus-write**, with irreversible
+This project offers writes, among them field updates, reassignment, internal notes and opt-in public replies, gated on **reversibility rather than read-versus-write**, with irreversible
 operations verified by observation rather than by performing them. That gating is the product.
 
 **Benefit categories:** Synergy (primary) · Required / Compliance (secondary) · Brand (secondary)
@@ -33,8 +38,8 @@ present-and-off, and that question gets harder as more of the fleet writes.
 
 | Alternative | Why not |
 |---|---|
-| **Zendesk's official MCP server** | Covers the common read-and-reply path. The long tail of ticketing and Help Center administration is absent, and there is no capability layer an operator can narrow |
-| **Third-party Zendesk MCP servers** | Surveyed in `other-zendesk-mcp-servers/` and `analysis/PRIOR-ART.md`. Same shape, same ceiling, and none distinguishes a reversible write from an irreversible one |
+| **Zendesk Bridge, Zendesk's own MCP offering** | **Not tested: this project has not had access to it** ([WAITING-FOR-004](WAITING-FOR/WAITING-FOR-004.md)). Zendesk [announced](https://support.zendesk.com/hc/en-us/articles/11485591370650-Announcing-Zendesk-Bridge) it on 2026-11-10 as an early access program, with more than 400 tools over MCP. This project's case doesn't rest on a comparison with it (the summary above). An earlier version of this row characterised Zendesk's own server without a probe behind it ([#17](https://github.com/CloudSecurityAlliance/csa-zendesk/issues/17)) |
+| **Third-party Zendesk MCP servers** | Twelve reviewed from source, in `other-zendesk-mcp-servers/` and `analysis/PRIOR-ART.md`. Some include writes; none has an operator-configurable capability policy, so none lets an operator gate a reversible write differently from an irreversible one |
 | **The official Zendesk SDKs** | Client libraries, not agent surfaces, and [ADR-002](DECISIONS-ADR/ADR-002.md) rejects chasing parity with them — they solve a different problem and carry surface we do not want |
 | **Scripting the REST API directly** | Works, and gets none of the gating. Which is the point: the library is the product and the gate is at the data seam, so a script written against the library inherits the same refusals an MCP client gets |
 
