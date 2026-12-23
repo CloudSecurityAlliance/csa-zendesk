@@ -44,13 +44,20 @@ there is no second copy by design.
 Worth knowing before trusting a green `check_public_safe` on a machine other than the
 maintainer's.
 
+## What else depends on one person
+
+- **Judging a failure of `check_boundaries.py`, `check_controls.py` or `check_spec.py`.** Reduced: each rule explains
+  itself where it fires, and `check_public_safe.py` has a `self_test()` that breaks
+  three of its eight structural rules on purpose (#122).
+- **Knowing which tenant facts are private.** Partly in [`SECURITY-RESOURCES.md`](SECURITY-RESOURCES.md)'s data
+  classification, partly in the gitignored terms file, and partly unwritten. The unwritten part is the real gap.
+
 ## Recurring work
 
-Reactive, and there is no schedule. Two standing triggers:
+Two standing triggers:
 
-1. **Zendesk ships an API change.** Nothing watches upstream here —
-   CINO-Engineering#49 is the fleet-level version of that gap, and `csa-skilljar` is
-   the only server with a drift detector.
+1. **Zendesk ships an API change.** A weekly job compares the pinned API documents with Zendesk's live ones and reports
+   in one rolling issue ([`scripts/api_review.py`](scripts/api_review.py)).
 2. **A decision this repo cites by number is superseded.** `DECISIONS-INHERITED.md` and
    `DECISIONS-ADR.md` both reference fleet decisions; a superseded one leaves a citation
    asserting a standard that no longer holds.
