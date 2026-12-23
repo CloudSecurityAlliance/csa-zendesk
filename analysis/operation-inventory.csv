@@ -16,13 +16,13 @@ help_center,Article Attachments,GET,/api/v2/help_center/articles/{article_id}/at
 help_center,Article Attachments,GET,/api/v2/help_center/{locale}/articles/{article_id}/attachments,ListArticleAttachmentsWithLocale,List Article Attachments by Locale,,,
 help_center,Article Attachments,GET,/api/v2/help_center/{locale}/articles/{article_id}/attachments/block,ListBlockArticleAttachmentsWithLocale,List Article Block Attachments by Locale,,,
 help_center,Article Attachments,GET,/api/v2/help_center/{locale}/articles/{article_id}/attachments/inline,ListInlineArticleAttachmentsWithLocale,List Article Inline Attachments by Locale,,,
-help_center,Article Comments,GET,/api/v2/help_center/articles/{article_id}/comments,ListArticleCommentsNoLocale,List Article Comments,offset,,
+help_center,Article Comments,GET,/api/v2/help_center/articles/{article_id}/comments,ListArticleCommentsNoLocale,List Article Comments,dual,,
 help_center,Article Comments,POST,/api/v2/help_center/articles/{article_id}/comments,CreateArticleCommentNoLocale,Create Article Comment,,,
 help_center,Article Comments,DELETE,/api/v2/help_center/articles/{article_id}/comments/{comment_id},DeleteArticleCommentNoLocale,Delete Article Comment,,,
 help_center,Article Comments,GET,/api/v2/help_center/articles/{article_id}/comments/{comment_id},ShowArticleCommentNoLocale,Show Article Comment,,,
 help_center,Article Comments,PUT,/api/v2/help_center/articles/{article_id}/comments/{comment_id},UpdateArticleCommentNoLocale,Update Article Comment,,,
 help_center,Article Comments,GET,/api/v2/help_center/users/{user_id}/comments,ListArticleCommentsByUserNoLocale,List Article Comments by User,offset,,yes
-help_center,Article Comments,GET,/api/v2/help_center/{locale}/articles/{article_id}/comments,ListArticleComments,List Article Comments by Locale,offset,,yes
+help_center,Article Comments,GET,/api/v2/help_center/{locale}/articles/{article_id}/comments,ListArticleComments,List Article Comments by Locale,dual,,yes
 help_center,Article Comments,POST,/api/v2/help_center/{locale}/articles/{article_id}/comments,CreateArticleComment,Create Comment,,,
 help_center,Article Comments,DELETE,/api/v2/help_center/{locale}/articles/{article_id}/comments/{comment_id},DeleteComment,Delete Article Comment by Locale,,,
 help_center,Article Comments,GET,/api/v2/help_center/{locale}/articles/{article_id}/comments/{comment_id},ShowComment,Show Article Comment by Locale,,,
@@ -36,7 +36,7 @@ help_center,Article Labels,DELETE,/api/v2/help_center/articles/{article_id}/labe
 help_center,Article Labels,GET,/api/v2/help_center/{locale}/articles/{article_id}/labels,ListArticleLabels,List Article Labels by Locale,,,
 help_center,Article Labels,POST,/api/v2/help_center/{locale}/articles/{article_id}/labels,CreateArticleLabel,Create Label by Locale,,,
 help_center,Article Labels,DELETE,/api/v2/help_center/{locale}/articles/{article_id}/labels/{label_id},DeleteArticleLabel,Delete Label from Article by Locale,,,
-help_center,Articles,GET,/api/v2/help_center/articles,ListArticlesNoLocale,List Articles,offset,,yes
+help_center,Articles,GET,/api/v2/help_center/articles,ListArticlesNoLocale,List Articles,dual,,yes
 help_center,Articles,DELETE,/api/v2/help_center/articles/{article_id},ArchiveArticleNoLocale,Archive Article,,,
 help_center,Articles,GET,/api/v2/help_center/articles/{article_id},ShowArticleNoLocale,Show Article,,,
 help_center,Articles,PUT,/api/v2/help_center/articles/{article_id},UpdateArticleNoLocale,Update Article,,,
@@ -44,25 +44,25 @@ help_center,Articles,POST,/api/v2/help_center/articles/{article_id}/bulk_attachm
 help_center,Articles,PUT,/api/v2/help_center/articles/{article_id}/source_locale,UpdateArticleSourceLocaleNoLocale,Update Article Source Locale,,,
 help_center,Articles,GET,/api/v2/help_center/categories/{category_id}/articles,ListArticlesByCategoryNoLocale,List Articles in Category,,,
 help_center,Articles,GET,/api/v2/help_center/incremental/articles,ListArticlesIncremental,List Articles Incrementally,offset,,yes
-help_center,Articles,GET,/api/v2/help_center/sections/{section_id}/articles,ListArticlesBySectionNoLocale,List Articles in Section,offset,,yes
+help_center,Articles,GET,/api/v2/help_center/sections/{section_id}/articles,ListArticlesBySectionNoLocale,List Articles in Section,dual,,yes
 help_center,Articles,POST,/api/v2/help_center/sections/{section_id}/articles,CreateArticleBySection,Create Article in Section,,,
 help_center,Articles,GET,/api/v2/help_center/users/{user_id}/articles,ListArticlesByUser,List Articles by User,offset,,yes
-help_center,Articles,GET,/api/v2/help_center/{locale}/articles,ListArticles,List Articles by Locale,offset,,yes
+help_center,Articles,GET,/api/v2/help_center/{locale}/articles,ListArticles,List Articles by Locale,dual,,yes
 help_center,Articles,DELETE,/api/v2/help_center/{locale}/articles/{article_id},ArchiveArticle,Archive Article by Locale,,,
 help_center,Articles,GET,/api/v2/help_center/{locale}/articles/{article_id},ShowArticle,Show Article by Locale,offset,,yes
 help_center,Articles,PUT,/api/v2/help_center/{locale}/articles/{article_id},UpdateArticle,Update Article by Locale,,,
 help_center,Articles,POST,/api/v2/help_center/{locale}/articles/{article_id}/bulk_attachments,BulkAttachmentsArticles,Associate Attachments in Bulk to Article by Locale,,,
 help_center,Articles,PUT,/api/v2/help_center/{locale}/articles/{article_id}/source_locale,UpdateArticleSourceLocale,Update Article Source Locale by Locale,,,
-help_center,Articles,GET,/api/v2/help_center/{locale}/categories/{category_id}/articles,ListArticlesByCategoryWithLocale,List Articles in Category by Locale,offset,,yes
-help_center,Articles,GET,/api/v2/help_center/{locale}/sections/{section_id}/articles,ListArticlesBySectionWithLocale,List Articles in Section by Locale,offset,,yes
+help_center,Articles,GET,/api/v2/help_center/{locale}/categories/{category_id}/articles,ListArticlesByCategoryWithLocale,List Articles in Category by Locale,dual,,yes
+help_center,Articles,GET,/api/v2/help_center/{locale}/sections/{section_id}/articles,ListArticlesBySectionWithLocale,List Articles in Section by Locale,dual,,yes
 help_center,Articles,POST,/api/v2/help_center/{locale}/sections/{section_id}/articles,CreateArticle,Create Article,,,
-help_center,Categories,GET,/api/v2/help_center/categories,ListCategoriesNoLocale,List Categories,offset,,yes
+help_center,Categories,GET,/api/v2/help_center/categories,ListCategoriesNoLocale,List Categories,dual,,yes
 help_center,Categories,POST,/api/v2/help_center/categories,CreateCategoryNoLocale,Create Category,,,
 help_center,Categories,DELETE,/api/v2/help_center/categories/{category_id},DeleteCategoryNoLocale,Delete Category,,,
 help_center,Categories,GET,/api/v2/help_center/categories/{category_id},ShowCategoryNoLocale,Show Category,,,
 help_center,Categories,PUT,/api/v2/help_center/categories/{category_id},UpdateCategoryNoLocale,Update Category,,,
 help_center,Categories,PUT,/api/v2/help_center/categories/{category_id}/source_locale,UpdateCategorySourceLocaleNoLocale,Update Category Source Locale,,,
-help_center,Categories,GET,/api/v2/help_center/{locale}/categories,ListCategories,List Categories by Locale,offset,,yes
+help_center,Categories,GET,/api/v2/help_center/{locale}/categories,ListCategories,List Categories by Locale,dual,,yes
 help_center,Categories,POST,/api/v2/help_center/{locale}/categories,CreateCategory,Create Category by Locale,,,
 help_center,Categories,DELETE,/api/v2/help_center/{locale}/categories/{category_id},DeleteCategory,Delete Category by Locale,,,
 help_center,Categories,GET,/api/v2/help_center/{locale}/categories/{category_id},ShowCategory,Show Category by Locale,,,
@@ -81,7 +81,7 @@ help_center,Content Subscriptions,GET,/api/v2/help_center/articles/{article_id}/
 help_center,Content Subscriptions,POST,/api/v2/help_center/articles/{article_id}/subscriptions,CreateArticleSubscriptionNoLocale,Create Article Subscription,,,
 help_center,Content Subscriptions,DELETE,/api/v2/help_center/articles/{article_id}/subscriptions/{subscription_id},DeleteArticleSubscriptionNoLocale,Delete Article Subscription,,,
 help_center,Content Subscriptions,GET,/api/v2/help_center/articles/{article_id}/subscriptions/{subscription_id},ShowArticleSubscriptionNoLocale,Show Article Subscription,,,
-help_center,Content Subscriptions,GET,/api/v2/help_center/sections/{section_id}/subscriptions,ListSectionSubscriptionsNoLocale,List Section Subscriptions,offset,,yes
+help_center,Content Subscriptions,GET,/api/v2/help_center/sections/{section_id}/subscriptions,ListSectionSubscriptionsNoLocale,List Section Subscriptions,dual,,yes
 help_center,Content Subscriptions,POST,/api/v2/help_center/sections/{section_id}/subscriptions,CreateSectionSubscriptionNoLocale,Create Section Subscription,,,
 help_center,Content Subscriptions,DELETE,/api/v2/help_center/sections/{section_id}/subscriptions/{subscription_id},DeleteSectionSubscriptionNoLocale,Delete Section Subscription,,,
 help_center,Content Subscriptions,GET,/api/v2/help_center/sections/{section_id}/subscriptions/{subscription_id},ShowSectionSubscriptionNoLocale,Show Section Subscription,,,
@@ -94,7 +94,7 @@ help_center,Content Subscriptions,GET,/api/v2/help_center/{locale}/sections/{sec
 help_center,Content Subscriptions,POST,/api/v2/help_center/{locale}/sections/{section_id}/subscriptions,CreateSectionSubscription,Create Section Subscription by Locale,,,
 help_center,Content Subscriptions,DELETE,/api/v2/help_center/{locale}/sections/{section_id}/subscriptions/{subscription_id},DeleteSectionSubscription,Delete Section Subscription by Locale,,,
 help_center,Content Subscriptions,GET,/api/v2/help_center/{locale}/sections/{section_id}/subscriptions/{subscription_id},ShowSectionSubscription,Show Section Subscription by Locale,,,
-help_center,Help Center Search,GET,/api/v2/guide/search,UnifiedSearch,Unified Search,,,
+help_center,Help Center Search,GET,/api/v2/guide/search,UnifiedSearch,Unified Search,cursor,,
 help_center,Help Center Search,GET,/api/v2/help_center/articles/embeddable_search,EmbeddableArticleSearch,Embeddable Widget Search,offset,,
 help_center,Help Center Search,GET,/api/v2/help_center/articles/search,ArticleSearch,Search Articles,,,
 help_center,Help Center Search,GET,/api/v2/help_center/community_posts/search,CommunityPostSearch,Search Posts,,,
@@ -117,20 +117,20 @@ help_center,Posts,GET,/api/v2/community/topics/{topic_id}/posts,ListPostsByTopic
 help_center,Posts,GET,/api/v2/community/users/{user_id}/posts,ListPostsByUserNoLocale,List Posts by User,,,
 help_center,Sections,GET,/api/v2/help_center/categories/{category_id}/sections,ListSectionsByCategory,List Sections in Category,,,
 help_center,Sections,POST,/api/v2/help_center/categories/{category_id}/sections,CreateSectionByCategory,Create Section in Category,,,
-help_center,Sections,GET,/api/v2/help_center/sections,ListSectionsNoLocale,List Sections,offset,,yes
+help_center,Sections,GET,/api/v2/help_center/sections,ListSectionsNoLocale,List Sections,dual,,yes
 help_center,Sections,DELETE,/api/v2/help_center/sections/{section_id},DeleteSectionNoLocale,Delete Section,,,
 help_center,Sections,GET,/api/v2/help_center/sections/{section_id},ShowSectionNoLocale,Show Section,,,
 help_center,Sections,PUT,/api/v2/help_center/sections/{section_id},UpdateSectionNoLocale,Update Section,,,
 help_center,Sections,PUT,/api/v2/help_center/sections/{section_id}/source_locale,UpdateSectionSourceLocaleNoLocale,Update Section Source Locale,,,
-help_center,Sections,GET,/api/v2/help_center/{locale}/categories/{category_id}/sections,ListSectionsByCategoryWithLocale,List Sections in Category by Locale,offset,,
+help_center,Sections,GET,/api/v2/help_center/{locale}/categories/{category_id}/sections,ListSectionsByCategoryWithLocale,List Sections in Category by Locale,dual,,
 help_center,Sections,POST,/api/v2/help_center/{locale}/categories/{category_id}/sections,CreateSection,Create Section,,,
-help_center,Sections,GET,/api/v2/help_center/{locale}/sections,ListSections,List Sections by Locale,offset,,yes
+help_center,Sections,GET,/api/v2/help_center/{locale}/sections,ListSections,List Sections by Locale,dual,,yes
 help_center,Sections,DELETE,/api/v2/help_center/{locale}/sections/{section_id},DeleteSection,Delete Section by Locale,,,
 help_center,Sections,GET,/api/v2/help_center/{locale}/sections/{section_id},ShowSection,Show Section by Locale,,,
 help_center,Sections,PUT,/api/v2/help_center/{locale}/sections/{section_id},UpdateSection,Update Section by Locale,,,
 help_center,Sections,PUT,/api/v2/help_center/{locale}/sections/{section_id}/source_locale,UpdateSectionSourceLocale,Update Section Source Locale by Locale,,,
-help_center,Service Catalog Items,GET,/api/v2/help_center/service_catalog/items,ListAllServiceCatalogItems,List Service Catalog Items,,,
-help_center,Service Catalog Items,GET,/api/v2/help_center/service_catalog/items/search,SearchServiceCatalogItems,Search Service Catalog Items,,,
+help_center,Service Catalog Items,GET,/api/v2/help_center/service_catalog/items,ListAllServiceCatalogItems,List Service Catalog Items,cursor,,
+help_center,Service Catalog Items,GET,/api/v2/help_center/service_catalog/items/search,SearchServiceCatalogItems,Search Service Catalog Items,cursor,,
 help_center,Service Catalog Items,GET,/api/v2/help_center/service_catalog/items/{item_id},ShowServiceCatalogItem,Show Service Catalog Item,,,
 help_center,Topics,GET,/api/v2/community/topics,ListTopics,List Topics,,,
 help_center,Topics,POST,/api/v2/community/topics,CreateTopic,Create Topic,,,
@@ -164,7 +164,7 @@ help_center,User Segments,GET,/api/v2/help_center/user_segments/{user_segment_id
 help_center,User Segments,PUT,/api/v2/help_center/user_segments/{user_segment_id},UpdateUserSegment,Update User Segment,,,
 help_center,User Segments,GET,/api/v2/help_center/user_segments/{user_segment_id}/sections,ListUserSegmentSections,List Sections with User Segment,,,
 help_center,User Segments,GET,/api/v2/help_center/user_segments/{user_segment_id}/topics,ListUserSegmentTopics,List Topics with User Segment,,,
-help_center,User Segments,GET,/api/v2/help_center/users/{user_id}/user_segments,ListUserSegmentsByUser,List User Segments by User,offset,,
+help_center,User Segments,GET,/api/v2/help_center/users/{user_id}/user_segments,ListUserSegmentsByUser,List User Segments by User,dual,,
 help_center,User Subscriptions,GET,/api/v2/help_center/users/{user_id}/user_subscriptions,ListUserSubscriptionsByUserId,List User Subscriptions By User,,,
 help_center,User Subscriptions,POST,/api/v2/help_center/users/{user_id}/user_subscriptions,CreateUserSubscriptionByUserId,Create User Subscription,,,
 help_center,User Subscriptions,DELETE,/api/v2/help_center/users/{user_id}/user_subscriptions/{subscription_id},DeleteUserSubscriptionByUserId,Delete User Subscription,,,
@@ -215,7 +215,7 @@ ticketing,Attachments,PUT,/api/v2/attachments/{attachment_id},UpdateAttachment,U
 ticketing,Attachments,PUT,/api/v2/tickets/{ticket_id}/comments/{comment_id}/attachments/{attachment_id}/redact,RedactCommentAttachment,Redact Comment Attachment,,,
 ticketing,Attachments,POST,/api/v2/uploads,UploadFiles,Upload Files,,,
 ticketing,Attachments,DELETE,/api/v2/uploads/{token},DeleteUpload,Delete Upload,,,
-ticketing,Audit Logs,GET,/api/v2/audit_logs,ListAuditLogs,List Audit Logs,cursor,,
+ticketing,Audit Logs,GET,/api/v2/audit_logs,ListAuditLogs,List Audit Logs,dual,,
 ticketing,Audit Logs,POST,/api/v2/audit_logs/export,ExportAuditLogs,Export Audit Logs,,,
 ticketing,Audit Logs,GET,/api/v2/audit_logs/{audit_log_id},ShowAuditLog,Show Audit Log,,,
 ticketing,Automations,GET,/api/v2/automations,ListAutomations,List Automations,dual,,yes
@@ -291,10 +291,10 @@ ticketing,Custom Object Record Attachments,GET,/api/v2/custom_objects/{custom_ob
 ticketing,Custom Object Records,GET,/api/v2/custom_objects/limits/record_limit,CustomObjectRecordsLimit,Custom Object Records Limit,,,
 ticketing,Custom Object Records,POST,/api/v2/custom_objects/{custom_object_key}/jobs,CustomObjectRecordBulkJobs,Custom Object Record Bulk Jobs,,,
 ticketing,Custom Object Records,DELETE,/api/v2/custom_objects/{custom_object_key}/records,DeleteCustomObjectRecordByExternalIdOrName,Delete Custom Object Record by External Id Or Name,,,
-ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records,ListCustomObjectRecords,List Custom Object Records,,,
+ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records,ListCustomObjectRecords,List Custom Object Records,cursor,,
 ticketing,Custom Object Records,PATCH,/api/v2/custom_objects/{custom_object_key}/records,UpsertCustomObjectRecordByExternalIdOrName,Create or Update Custom Object Record,,,
 ticketing,Custom Object Records,POST,/api/v2/custom_objects/{custom_object_key}/records,CreateCustomObjectRecord,Create Custom Object Record,,,
-ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records/autocomplete,AutocompleteCustomObjectRecordSearch,Autocomplete Custom Object Record Search,,,
+ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records/autocomplete,AutocompleteCustomObjectRecordSearch,Autocomplete Custom Object Record Search,cursor,,
 ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records/count,CountCustomObjectRecords,Count Custom Object Records,,,
 ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records/show_by_unique_identifier,ShowCustomObjectRecordByUniqueIdentifier,Show Custom Object Record by Unique Identifier,,,
 ticketing,Custom Object Records,PATCH,/api/v2/custom_objects/{custom_object_key}/records/update_by_unique_identifier,UpdateCustomObjectRecordByUniqueIdentifier,Update Custom Object Record by Unique Identifier,,,
@@ -302,7 +302,7 @@ ticketing,Custom Object Records,PUT,/api/v2/custom_objects/{custom_object_key}/r
 ticketing,Custom Object Records,DELETE,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},DeleteCustomObjectRecord,Delete Custom Object Record,,,
 ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},ShowCustomObjectRecord,Show Custom Object Record,,,
 ticketing,Custom Object Records,PATCH,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},UpdateCustomObjectRecord,Update Custom Object Record,,,
-ticketing,Custom Object Records,GET,/api/v2/incremental/custom_objects/{custom_object_key}/cursor,IncrementalCustomObjectRecordExportCursor,"Incremental Custom Object Record Export, Cursor Based",,,
+ticketing,Custom Object Records,GET,/api/v2/incremental/custom_objects/{custom_object_key}/cursor,IncrementalCustomObjectRecordExportCursor,"Incremental Custom Object Record Export, Cursor Based",offset,,
 ticketing,Custom Objects,GET,/api/v2/custom_objects,ListCustomObjects,List Custom Objects,,,
 ticketing,Custom Objects,POST,/api/v2/custom_objects,CreateCustomObject,Create Custom Object,,,
 ticketing,Custom Objects,GET,/api/v2/custom_objects/limits/object_limit,CustomObjectsLimit,Custom Objects Limit,,,
@@ -346,7 +346,7 @@ ticketing,Email Notification Templates,GET,/api/v2/email_notification_templates/
 ticketing,Email Notification Templates,DELETE,/api/v2/email_notification_templates/{email_notification_template_id},DeleteEmailNotificationTemplate,Delete Email Notification Template,,,
 ticketing,Email Notification Templates,GET,/api/v2/email_notification_templates/{email_notification_template_id},ShowEmailNotificationTemplate,Show Email Notification Template,,,
 ticketing,Email Notification Templates,PUT,/api/v2/email_notification_templates/{email_notification_template_id},UpdateEmailNotificationTemplate,Update Email Notification Template,,,
-ticketing,Email Notifications,GET,/api/v2/email_notifications,ListEmailNotifications,List Email Notifications,,,
+ticketing,Email Notifications,GET,/api/v2/email_notifications,ListEmailNotifications,List Email Notifications,offset,,
 ticketing,Email Notifications,GET,/api/v2/email_notifications/show_many,ShowManyEmailNotifications,Show Many Email Notifications,,,
 ticketing,Email Notifications,GET,/api/v2/email_notifications/{notification_id},ShowEmailNotification,Show Email Notification,,,
 ticketing,Global Clients,GET,/api/v2/oauth/global_clients,ListGlobalOAuthClients,List Global OAuth Clients,cursor,,
@@ -412,17 +412,17 @@ ticketing,ITAM Asset Types,PATCH,/api/v2/it_asset_management/asset_types/{asset_
 ticketing,ITAM Assets,GET,/api/v2/it_asset_management/assets,ListItamAssets,List Assets,cursor,,
 ticketing,ITAM Assets,POST,/api/v2/it_asset_management/assets,CreateItamAsset,Create Asset,,,
 ticketing,ITAM Assets,POST,/api/v2/it_asset_management/assets/jobs,ItamAssetBulkJobs,Asset Bulk Jobs,,,
-ticketing,ITAM Assets,GET,/api/v2/it_asset_management/assets/search,SearchItamAssets,Search Assets,,,
-ticketing,ITAM Assets,POST,/api/v2/it_asset_management/assets/search,FilteredSearchItamAssets,Filtered Search of Assets,,,
+ticketing,ITAM Assets,GET,/api/v2/it_asset_management/assets/search,SearchItamAssets,Search Assets,cursor,,
+ticketing,ITAM Assets,POST,/api/v2/it_asset_management/assets/search,FilteredSearchItamAssets,Filtered Search of Assets,cursor,,
 ticketing,ITAM Assets,DELETE,/api/v2/it_asset_management/assets/{asset_id},DeleteItamAsset,Delete Asset,,,
 ticketing,ITAM Assets,GET,/api/v2/it_asset_management/assets/{asset_id},ShowItamAsset,Show Asset,,,
 ticketing,ITAM Assets,PATCH,/api/v2/it_asset_management/assets/{asset_id},UpdateItamAsset,Update Asset,,,
-ticketing,Incremental Export,GET,/api/v2/incremental/organizations,IncrementalOrganizationExport,Incremental Organization Export,,,
+ticketing,Incremental Export,GET,/api/v2/incremental/organizations,IncrementalOrganizationExport,Incremental Organization Export,offset,,
 ticketing,Incremental Export,GET,/api/v2/incremental/ticket_events,IncrementalTicketEvents,Incremental Ticket Event Export,,,yes
 ticketing,Incremental Export,GET,/api/v2/incremental/tickets,IncrementalTicketExportTime,"Incremental Ticket Export, Time Based",,,
 ticketing,Incremental Export,GET,/api/v2/incremental/tickets/cursor,IncrementalTicketExportCursor,"Incremental Ticket Export, Cursor Based",,,
-ticketing,Incremental Export,GET,/api/v2/incremental/users,IncrementalUserExportTime,"Incremental User Export, Time Based",,,
-ticketing,Incremental Export,GET,/api/v2/incremental/users/cursor,IncrementalUserExportCursor,"Incremental User Export, Cursor Based",,,
+ticketing,Incremental Export,GET,/api/v2/incremental/users,IncrementalUserExportTime,"Incremental User Export, Time Based",offset,,
+ticketing,Incremental Export,GET,/api/v2/incremental/users/cursor,IncrementalUserExportCursor,"Incremental User Export, Cursor Based",offset,,
 ticketing,Incremental Export,GET,/api/v2/incremental/{incremental_resource}/sample,IncrementalSampleExport,Incremental Sample Export,,,
 ticketing,Incremental Skill Based Routing,GET,/api/v2/incremental/routing/attribute_values,IncrementalSkilBasedRoutingAttributeValuesExport,Incremental Attributes Values Export,,,
 ticketing,Incremental Skill Based Routing,GET,/api/v2/incremental/routing/attributes,IncrementalSkilBasedRoutingAttributesExport,Incremental Attributes Export,,,
@@ -578,7 +578,7 @@ ticketing,Saved Searches,DELETE,/api/v2/saved_searches/{id},DeleteSavedSearch,De
 ticketing,Saved Searches,PUT,/api/v2/saved_searches/{id},UpdateSavedSearch,Update Saved Search,,,
 ticketing,Search,GET,/api/v2/search,ListSearchResults,List Search Results,,,yes
 ticketing,Search,GET,/api/v2/search/count,CountSearchResults,Show Results Count,,,
-ticketing,Search,GET,/api/v2/search/export,ExportSearchResults,Export Search Results,,,yes
+ticketing,Search,GET,/api/v2/search/export,ExportSearchResults,Export Search Results,cursor,,yes
 ticketing,Security Settings,GET,/api/v2/security_settings,ShowSecuritySettings,Show Security Settings,,,
 ticketing,Sessions,GET,/api/v2/sessions,ListSessions,List Sessions,cursor,,
 ticketing,Sessions,DELETE,/api/v2/users/me/logout,DeleteAuthenticatedSession,Delete the Authenticated Session,,,
@@ -593,7 +593,7 @@ ticketing,Sharing Agreements,POST,/api/v2/sharing_agreements,CreateSharingAgreem
 ticketing,Sharing Agreements,DELETE,/api/v2/sharing_agreements/{sharing_agreement_id},DeleteSharingAgreement,Delete a Sharing Agreement,,,
 ticketing,Sharing Agreements,GET,/api/v2/sharing_agreements/{sharing_agreement_id},ShowSharingAgreement,Show a Sharing Agreement,,,
 ticketing,Sharing Agreements,PUT,/api/v2/sharing_agreements/{sharing_agreement_id},UpdateSharingAgreement,Update a Sharing Agreement,,,
-ticketing,Skill Based Routing,GET,/api/v2/routing/agents/instance_values,ListManyAgentsAttributeValues,List Attribute Values for Many Agents,,,
+ticketing,Skill Based Routing,GET,/api/v2/routing/agents/instance_values,ListManyAgentsAttributeValues,List Attribute Values for Many Agents,cursor,,
 ticketing,Skill Based Routing,POST,/api/v2/routing/agents/instance_values/jobs,BulkSetAgentAttributeValuesJob,Bulk Set Agent Attribute Values Jobs,,,
 ticketing,Skill Based Routing,GET,/api/v2/routing/agents/{user_id}/instance_values,ListAgentAttributeValues,List Agent Attribute Values,,,
 ticketing,Skill Based Routing,POST,/api/v2/routing/agents/{user_id}/instance_values,SetAgentAttributeValues,Set Agent Attribute Values,,,
@@ -672,7 +672,7 @@ ticketing,Task Lists,POST,/api/v2/tickets/{ticket_id}/task_items/{task_item_id}/
 ticketing,Task Lists,DELETE,/api/v2/tickets/{ticket_id}/task_items/{task_item_id}/task_links/{task_object_link_id},UnlinkTicket,Unlink Ticket,,,
 ticketing,Task Lists,GET,/api/v2/tickets/{ticket_id}/task_lists,ShowTaskListsForTicket,Show Task Lists for Ticket,,,
 ticketing,Task Lists,POST,/api/v2/tickets/{ticket_id}/task_lists,CreateTaskList,Create Task List,,,
-ticketing,Ticket Audits,GET,/api/v2/ticket_audits,ListTicketAudits,List All Ticket Audits,,,
+ticketing,Ticket Audits,GET,/api/v2/ticket_audits,ListTicketAudits,List All Ticket Audits,cursor,,
 ticketing,Ticket Audits,GET,/api/v2/tickets/{ticket_id}/audits,ListAuditsForTicket,List Audits for a Ticket,dual,,yes
 ticketing,Ticket Audits,GET,/api/v2/tickets/{ticket_id}/audits/count,CountAuditsForTicket,Count Audits for a Ticket,,,
 ticketing,Ticket Audits,GET,/api/v2/tickets/{ticket_id}/audits/{ticket_audit_id},ShowTicketAudit,Show Audit,,,

@@ -11,14 +11,17 @@ python3 scripts/api_review.py check                    # what changed; changes n
 python3 scripts/api_review.py update --reviewed CODE   # re-pin what that report described
 ```
 
-The snapshots are **pinned deliberately**. `analysis/operation-inventory.csv`, the classification, the triage and the
-README scope table are all generated from the bytes in this directory, so a refresh and everything derived from it go
-in one change: `inventory.py`, `classify_operations.py`, `triage.py`, then `check_counts.py`.
+The snapshots are **pinned deliberately**, and a refresh and everything derived from it go in one change:
+
+1. Generated: `inventory.py`, then `classify_operations.py`.
+2. By hand: a bucket for each new family in `analysis/scope-triage.csv` (`triage.py` reports what is missing), the README
+   scope table, and the counts in the prose.
+3. Checked: `check_counts.py`.
 
 ## Current pins
 
 <!-- api-review: generated, do not edit -->
-| File | Version | Operations | Schemas | Reviewed | Source |
+| File | Version | Operations | Schemas | Reviewed (UTC) | Source |
 |---|---|---:|---:|---|---|
 | `zendesk-support-oas.yaml` | 2.0.0 | 700 | 1031 | 2026-12-23 | https://developer.zendesk.com/zendesk/oas.yaml |
 | `zendesk-help-center-oas.yaml` | 2.0.0 | 188 | 99 | 2026-12-23 | https://developer.zendesk.com/help_center/oas.yaml |
@@ -57,14 +60,15 @@ Nearly half the published surface mutates. That is the number the capability pol
 First refresh since 2026-08-30. Support went from 640 to 700 operations, Help Center from 182 to 188, and Talk
 stayed at 60. Nothing this server calls was removed or changed in a way that affects it.
 
-- **Removed upstream (5):** record search on custom objects (GET and POST), and three field operations under an IT
+- **Removed from the document (5; whether they still answer was not checked):** record search on custom objects (GET and POST), and three field operations under an IT
   asset type, which moved to `/it_asset_management/fields`.
 - **New families (7):** Applications, Brand User Migrations, Email Notification Templates, Organization Hierarchy,
   Time Zones, User Separation and WhatsApp Templates. Scoped in
   [`analysis/SCOPING-TRIAGE.md`](../analysis/SCOPING-TRIAGE.md).
 - **Most operations now declare the OAuth scopes they accept:** 609 of 700 in Support, 186 of 188 in Help Center and
-  9 of 60 in Talk. Nearly all of those no longer list basic authentication; the rest still fall back to it. This
-  server is already OAuth only.
+  9 of 60 in Talk. Nearly all of those no longer list basic authentication. In Support and Talk the rest inherit the
+  document's default, which is still basic. The two in Help Center are marked as needing no sign-in. This server is
+  already OAuth only.
 - **Comments can be sorted:** `GET /tickets/{ticket_id}/comments` documents `sort`.
 
 This includes everything in the September entry below, which was recorded but never pinned.

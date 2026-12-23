@@ -5,7 +5,7 @@ What exists, what this account can reach, and what `csa-zendesk` covers at 1.0.0
 Compiled 2026-08-30 from three OpenAPI snapshots in `specs/` plus 60-odd live
 read-only probes against `the CSA tenant`. **Operation counts were refreshed on
 2026-12-22 from new snapshots. The probes were not re-run,** so every reachability
-figure is still the August one, and the 66 net new operations are unprobed. Regenerate the
+figure is still the August one, and the 71 operations added since (5 were removed) are unprobed. Regenerate the
 tables with `scripts/inventory.py`; re-run the probes with
 `scripts/probe_families.py`.
 
@@ -117,7 +117,7 @@ collection-level GET each and classifying the answer. Run 2026-08-31.
 | untestable — no instance of that type exists to address | 5 | 38 | 4% |
 | unmeasured — id-addressed only, mostly Voice and write-only | 16 | 49 | 6% |
 
-**748 of the 882 operations published in August (85%) were confirmed reachable.** 47 are refused. The rest are
+**748 of the 882 operations published in August (85%) were in a family whose probe answered.** 47 are refused. The rest are
 unmeasured rather than unavailable.
 
 Refused, and worth naming because each is a product boundary rather than a bug:
@@ -296,7 +296,8 @@ fail at the vendor with the opaque error this task exists to prevent.
 
 ### 5.3 Help Center supports cursor pagination the spec never declares
 
-The Help Center spec declares pagination on **0 of 96** GET operations. Live:
+In August 2026 the Help Center spec declared pagination on **0 of 96** GET operations; in the December
+pin it is 25 of 101. Live, in August:
 
 ```
 GET /api/v2/help_center/articles.json?page[size]=2
@@ -304,7 +305,7 @@ GET /api/v2/help_center/articles.json?page[size]=2
     meta: {has_more: true, after_cursor: "aQAA…", before_cursor: "aQAA…"}
 ```
 
-The Support spec is no better — 48 of 333 GETs declare paging. **Pagination
+The Support spec is little better: 73 of 362 GETs declare paging. **Pagination
 cannot be generated from the specs.** It must come from probing, and the
 generator must not infer "unpaginated" from silence.
 
@@ -454,9 +455,9 @@ visible to whatever reads the result — the fix belongs at the delivery layer t
 envelope for a consumer, not in the raw pass-through here (ADR-002).
 
 *Spec-derived, not probe-verified*: `specs/zendesk-support-oas.yaml`, operationId
-`ListTicketComments` (~line 16092) — "Returns a maximum of 100 records per page" (line 16108),
-"By default, comments are sorted by creation date in ascending order" (line 16112), and the
-offset-paging `sort_order` parameter table recording "Defaults to `asc`" (line 16124). This has
+`ListTicketComments` — "Returns a maximum of 100 records per page",
+"By default, comments are sorted by creation date in ascending order", and the
+offset-paging `sort_order` parameter table recording "Defaults to `asc`". This has
 not been measured against a live tenant with more than 100 comments on one ticket; unlike §5.4f,
 nothing here depends on a fact the docs could get wrong, only on the documented cap and sort
 order both holding as written.
@@ -526,8 +527,8 @@ here beyond what that module's docstring already states.*
 
 ## 6. What is not machine-readable
 
-- **No `x-` extensions anywhere.** The August specs carried no scope annotations, no
-  rate-limit hints, no plan-availability markers. csa-skilljar's local scope
+- **No rate limits and no plan availability.** The August specs carried no scope annotations
+  either, and no `x-` extensions; the December Help Center spec has one, `x-zoas-sensitive-data`. csa-skilljar's local scope
   pre-check has no equivalent input here; a scope→endpoint table must be built
   by hand or by probing.
   **Changed by 2026-12-22:** 609 of 700 Support operations and 186 of 188 in Help
@@ -559,7 +560,7 @@ Zendesk is retiring API tokens:
 | 2027-04-30 | all API tokens stop working permanently |
 
 OAuth supports `authorization_code`, `refresh_token`, and `client_credentials`,
-with **54 granular scopes** (`tickets:read`, `hc:write`, `auditlogs:read`,
+with **62 named scopes in the December 2026 Support spec, 59 of them granular** (`tickets:read`, `hc:write`, `auditlogs:read`,
 `impersonate`, …). Trap: *Zendesk issues a token for an unrecognised scope name
 and then 403s every request made with it* — so a typo produces a credential that
 looks valid and works for nothing. Any scope handling must compare requested

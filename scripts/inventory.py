@@ -54,20 +54,18 @@ def deref(doc: dict, node):
     return node
 
 
-def paging_of(doc: dict, op: dict) -> str:
-    """Which pagination the spec DECLARES. Not what the endpoint supports - the
-    Help Center spec declares none at all on 96 GETs that are all paginated."""
-    refs = {p.get("$ref", "").rsplit("/", 1)[-1] for p in op.get("parameters") or []}
-    if "CursorPaginationPage" in refs:
-        return "cursor"
+def paging_of(doc: dict, op: dict, item: dict) -> str:
+    """Which pagination the spec DECLARES, on the operation or on its path. Not what the endpoint
+    supports: before December 2026 the Help Center spec declared none on 96 GETs that are paginated."""
+    params = [*(item.get("parameters") or []), *(op.get("parameters") or [])]
+    refs = {p.get("$ref", "").rsplit("/", 1)[-1] for p in params}
+    names = {str((deref(doc, p) or {}).get("name")) for p in params}
     if "DualPaginationPage" in refs:
         return "dual"
-    if "Page" in refs or "PerPage" in refs:
-        return "offset"
-    names = {(deref(doc, p) or {}).get("name") for p in op.get("parameters") or []}
-    if "page" in names or "per_page" in names:
-        return "offset"
-    return ""
+    cursor = "CursorPaginationPage" in refs or any(n.startswith("page[") for n in names)
+    # The shared cursor parameter is itself called `page`, so on its own that name proves nothing.
+    offset = "per_page" in names or ("page" in names and "CursorPaginationPage" not in refs)
+    return "dual" if cursor and offset else "cursor" if cursor else "offset" if offset else ""
 
 
 def main() -> int:
@@ -88,7 +86,7 @@ def main() -> int:
                     "path": url,
                     "operation_id": op.get("operationId", ""),
                     "summary": (op.get("summary") or "").strip(),
-                    "paging": paging_of(doc, op),
+                    "paging": paging_of(doc, op, item),
                     "deprecated": "yes" if op.get("deprecated") else "",
                     "sideload": "yes" if any(
                         (deref(doc, p) or {}).get("name") == "include"

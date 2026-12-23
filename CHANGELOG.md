@@ -17,7 +17,7 @@ a PATCH bump means a fix with no surface change.
 ### Added
 - **A weekly check of Zendesk's published API documents** (#115): `scripts/api_review.py` and
   `.github/workflows/api-review.yml` compare `specs/` with what Zendesk publishes, and keep one issue open while
-  they differ.
+  there is something to review.
 
 ### Changed
 - **The API snapshots are current as of 2026-12-22** (#115): 948 operations, up from 882. Seven new families are

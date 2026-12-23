@@ -49,8 +49,9 @@ Not affiliated with or endorsed by Zendesk. Zendesk is a trademark of its owner.
 | Voice (Talk) | 60 | post-1.0 |
 | Live Chat, Messaging, AI Agents, Custom Data, Sales CRM | no published spec | post-1.0 |
 
-**888 of 948 machine-readable operations at 1.0.0** — which is coverage of the published
-specs, not of the API. The 60 deferred are all Voice. Status's three operations have no
+**888 of 948 machine-readable operations at 1.0.0** — which is the size of the Ticketing and Help
+Center specs, not a delivery count: 121 of them are refused or blocked in the
+[scoping triage](analysis/SCOPING-TRIAGE.md). The 60 deferred are all Voice. Status's three operations have no
 published spec and are not in the inventory at all, so they sit outside both figures — which
 is what made the earlier count wrong: 825 counted them in a numerator measured against a
 denominator that excludes them. Guarded by `scripts/check_counts.py`.
@@ -66,7 +67,7 @@ genuinely well built — ships **7 tools**. The largest ships ~47. Against 948 o
 More consequentially, the whole field shares four weaknesses:
 
 - **No capability policy.** OAuth scopes, fixed at client registration, are the only control.
-  Zendesk has **54 granular scopes**, which gives a local fail-closed policy layer something real
+  Zendesk has **about 60 granular scopes**, which gives a local fail-closed policy layer something real
   to bind to.
 - **Offset pagination everywhere.** Zendesk caps offset paging at 100 pages / 10,000 records and
   then returns HTTP 400. Large result sets truncate, and the tools present the truncation as an
@@ -136,13 +137,13 @@ written:
 2. **Search takes offset pagination only and stops at 1000 results**, while reporting a `count`
    of six figures. A tool that surfaces `count` as if the caller could page to it is lying.
    `search/export` is the cursor-paginated, uncapped alternative.
-3. **Pagination cannot be generated from the specs.** The Help Center spec declares paging on 0
-   of 96 GET operations, yet cursor paging demonstrably works. The generator must not read
+3. **Pagination cannot be generated from the specs.** The Help Center spec declares paging on 25
+   of 101 GET operations, and on none before December 2026, yet cursor paging demonstrably works. The generator must not read
    silence as "unpaginated".
 
 ## Deliberate exclusions
 
-Six families — 47 operations, 5% of the surface — are **out of scope and will not be built**:
+Six families — 47 operations when probed in August 2026, 5% of the surface — are **out of scope and will not be built**:
 IT Asset Management, Group SLA Policies, Workspaces, Ticket Form Statuses, Audit Logs, and
 Help Center Service Catalog Items. The development account cannot reach them (403: a plan
 boundary), so they cannot be tested, and this project does not ship API code it has never

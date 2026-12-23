@@ -448,8 +448,8 @@ class ApiBackend:
         # /api/v2/tickets/{ticket_id},ShowTicket,Show Ticket,,,yes - no .json
         # suffix. Confirmed against specs/zendesk-support-oas.yaml (operationId
         # ShowTicket), whose own response example's `url` field also omits it.
-        # Only the unrelated Countries family carries a .json suffix anywhere in
-        # the inventory; it is not a general convention to imitate here.
+        # Only the unrelated Countries and Time Zones families carry a .json suffix
+        # in the inventory; it is not a general convention to imitate here.
         return _defang_bodies(self._http.get(f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}"))
 
     def search_tickets(self, *, query: str, page: int = 1, per_page: int = 25) -> Envelope:

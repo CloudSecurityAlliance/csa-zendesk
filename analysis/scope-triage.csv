@@ -113,4 +113,4 @@ Email Notification Templates,later,Account-wide wording of the mail Zendesk send
 Organization Hierarchy,later,Two reads of the caller's own accessible organizations. Aimed at end users; no stated need.
 Time Zones,later,A reference list. No stated need.
 User Separation,never,Clones a person into another brand or moves their ticket history to someone else. No undo is documented.
-WhatsApp Templates,later,A channel we do not operate.
+WhatsApp Templates,later,Message templates for one channel. No stated need.

@@ -168,7 +168,7 @@ def test_api_backend_calls_the_documented_path():
     # Path from analysis/operation-inventory.csv row: ticketing,Tickets,GET,
     # /api/v2/tickets/{ticket_id},ShowTicket,Show Ticket,,,yes - confirmed
     # against specs/zendesk-support-oas.yaml. No .json suffix: that is a quirk
-    # of the unrelated Countries family (the only rows in the 883-row inventory
+    # of the unrelated Countries and Time Zones families (the only inventory rows
     # that carry one), not a convention ShowTicket follows.
     seen = {}
 

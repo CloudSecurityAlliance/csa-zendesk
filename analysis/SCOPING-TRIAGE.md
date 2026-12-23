@@ -108,9 +108,9 @@ The three large clusters:
 
 | Cluster | Families | Ops | Why deferred |
 |---|---:|---:|---|
-| **Help Center** | 19 | 188 | `GOALS.md` has it medium-term. The first loop is tickets and configuration. `Content Subscriptions` alone is 26 operations and `Votes` 19, for community features with no stated need. TODO **A6** — whether anyone localises — is still unanswered, which defers `Translations` (17) on its own terms |
+| **Help Center** | 18 | 185 | `GOALS.md` has it medium-term. The first loop is tickets and configuration. `Content Subscriptions` alone is 26 operations and `Votes` 19, for community features with no stated need. TODO **A6** — whether anyone localises — is still unanswered, which defers `Translations` (17) on its own terms |
 | **Custom objects** | 6 | ~53 | No custom objects are defined at CSA today. The whole cluster defers as a unit |
-| **Routing and channels** | 8 | ~45 | `Skill Based Routing` (18+3) is not configured; `X Channel`, `Channel Framework`, `Conversation Log` and `Omnichannel Routing Queues` are channels we do not operate |
+| **Routing and channels** | 8 | ~45 | `Skill Based Routing` (19+3) is not configured; `X Channel`, `Channel Framework`, `Conversation Log` and `Omnichannel Routing Queues` are channels we do not operate |
 
 New in December 2026, and deferred: `Applications` (Help Center), `Email Notification Templates`,
 `Organization Hierarchy`, `Time Zones` and `WhatsApp Templates`.
@@ -145,7 +145,7 @@ small thing to want. Nothing here changes that.
 problems, all the same shape: **a value assigned per family has leaked onto operations it cannot
 describe.**
 
-1. **15 of the 17 `outward_facing=yes` rows are reads.** A `GET` contacts nobody. The axis is being
+1. **18 of the 23 `outward_facing=yes` rows are reads** (15 of 17 before December 2026). A `GET` contacts nobody. The axis is being
    used to mean *"belongs to the end-user-facing surface"* — `Requests`, `Email Notifications` —
    rather than DEC-015's Reach, *"does the effect leave our boundary and touch a person"*.
 
