@@ -1,0 +1,44 @@
+{
+  "code": [
+    "src"
+  ],
+  "claims": [],
+  "sources": [
+    {
+      "file": "zendesk-support-oas.yaml",
+      "kind": "openapi",
+      "url": "https://developer.zendesk.com/zendesk/oas.yaml",
+      "checked": "2026-12-23",
+      "sha256": "7bea5ecf0a62caf7d6bb67e283de68b1bcfddb701d05d5f567acca7ecc80b99d",
+      "canonical_sha256": "3147603114a5426e3de9fa0307e8f5166cbbe80f4961ffb74bef3bc0d51a5d68",
+      "bytes": 2863376,
+      "operations": 700,
+      "schemas": 1031,
+      "version": "2.0.0"
+    },
+    {
+      "file": "zendesk-help-center-oas.yaml",
+      "kind": "openapi",
+      "url": "https://developer.zendesk.com/help_center/oas.yaml",
+      "checked": "2026-12-23",
+      "sha256": "f972b7aeb423b09f7d8e1671e3db923bc39df018c6a211247fb9752fcff1ac15",
+      "canonical_sha256": "37cd7c6c8e13cfb1424de028002d75c4a3494c8f84d3810cebfaed2e32f14a8a",
+      "bytes": 377844,
+      "operations": 188,
+      "schemas": 99,
+      "version": "2.0.0"
+    },
+    {
+      "file": "zendesk-voice-oas.yaml",
+      "kind": "openapi",
+      "url": "https://developer.zendesk.com/voice/oas.yaml",
+      "checked": "2026-12-23",
+      "sha256": "c36170cf328f1b24347ea815e5662269c3a2cd6f77ebf6f6b5ed40efaed3f848",
+      "canonical_sha256": "1c1ba2e180b61d4dccdc6fc98074e56f39fa4bb05490a5fde47ec96df3d899ab",
+      "bytes": 226747,
+      "operations": 60,
+      "schemas": 104,
+      "version": "2022-04-04"
+    }
+  ]
+}

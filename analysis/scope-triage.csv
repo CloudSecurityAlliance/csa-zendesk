@@ -107,3 +107,10 @@ Workspaces,blocked,ADR-001 — plan-gated.
 Ticket Form Statuses,blocked,ADR-001 — plan-gated.
 Audit Logs,blocked,ADR-001 — plan-gated. Flagged in WAITING-FOR-001 as the likeliest to be reopened.
 Service Catalog Items,blocked,ADR-001 — plan-gated.
+Applications,later,"Employee-service app catalogue in Help Center, added upstream by 2026-12. Defers with the rest of the Help Center."
+Brand User Migrations,never,"Moves people between brands, and Zendesk picks the action, which can be a merge. Same reason as the user merge exception, in batches of 100."
+Email Notification Templates,later,Account-wide wording of the mail Zendesk sends. High consequence and low frequency, like Account Settings.
+Organization Hierarchy,later,Two reads of the caller's own accessible organizations. Aimed at end users; no stated need.
+Time Zones,later,A reference list. No stated need.
+User Separation,never,Clones a person into another brand or moves their ticket history to someone else. No undo is documented.
+WhatsApp Templates,later,A channel we do not operate.

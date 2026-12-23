@@ -262,8 +262,8 @@ class HttpClient:
     def _envelope(response: httpx.Response) -> dict[str, Any]:
         """ZD-2: a 200 that looks wrong is an error - but "no content" is not "wrong".
 
-        Zendesk documents `204 No Content` for deletes (122 of the 882 inventoried
-        operations are DELETE), and a `200` can arrive with a zero-length body too -
+        Zendesk documents `204 No Content` for deletes (about one in eight inventoried
+        operations is a DELETE), and a `200` can arrive with a zero-length body too -
         the same situation by another status code. Both are a success with nothing
         to report, which is a different answer from a body of the *wrong shape*
         (an array, a bare string, a number, `null`): that case must keep failing.

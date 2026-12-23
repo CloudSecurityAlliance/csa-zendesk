@@ -17,6 +17,7 @@ tags:
   - name: IVR Routes
   - name: Phone numbers
   - name: Digital lines
+  - name: SIP lines
   - name: Lines
   - name: Voice Settings
   - name: Recordings
@@ -464,6 +465,9 @@ paths:
                 default:
                   value:
                     message: ElasticSearch is down
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/dashboard/agent_level_activity:
     get:
       operationId: GetAgentLevelActivity
@@ -517,6 +521,9 @@ paths:
                   value:
                     agents_activity:
                       agents: []
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/dashboard/queue_level_activity:
     get:
       operationId: GetQueueLevelActivity
@@ -569,6 +576,9 @@ paths:
                 default:
                   value:
                     message: ElasticSearch is down
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/digital_lines:
     post:
       operationId: CreateDigitalLine
@@ -592,7 +602,7 @@ paths:
                 value:
                   digital_line:
                     group_ids:
-                      - 21176241
+                      - 8883211761918
                     nickname: Awesome Digital Line
       responses:
         "201":
@@ -1131,6 +1141,14 @@ paths:
             examples:
               default:
                 $ref: '#/components/examples/IVRRouteCreateRequest'
+              fixture/context=default:
+                value:
+                  ivr_route:
+                    action: group
+                    keypress: "1"
+                    options:
+                      group_ids:
+                        - 8883211761918
       responses:
         "201":
           description: Successfully created
@@ -1185,6 +1203,14 @@ paths:
             examples:
               default:
                 $ref: '#/components/examples/IVRRouteCreateRequest'
+              fixture/context=default:
+                value:
+                  ivr_route:
+                    action: group
+                    keypress: "1"
+                    options:
+                      group_ids:
+                        - 8883211761918
       responses:
         "200":
           description: Successful response
@@ -1364,6 +1390,9 @@ paths:
         | Name | Type | Read-only | Mandatory | Description |
         | ---- | ---- | --------- | --------- | ----------- |
         | allow_outbound_calls | boolean | false | false | Whether outbound calls are allowed on this phone number |
+        | all_groups_access_enabled | boolean | false | false | If true, all groups can place outbound calls from this phone number and `outbound_calls_group_ids` is not enforced |
+        | auto_accept_enabled | boolean | false | false | If true, incoming calls to this phone number are automatically accepted after `auto_accept_time` seconds. Only present when the auto-accept feature is enabled for the account |
+        | auto_accept_time | integer | false | false | Number of seconds to wait before automatically accepting an offered call when `auto_accept_enabled` is true. Allowed values are 0, 5, or 10; with the `voice_auto_accept_extended_delays` feature flag enabled for the account, 15 and 20 are also allowed. 0 accepts the call immediately. When both `auto_accept_enabled` and `call_offering_duration` are enabled for the account, `auto_accept_time` must be shorter than `call_offering_duration`. Only present when the auto-accept feature is enabled for the account |
         | average_wait_time_message_enabled | boolean | false | false | Whether average wait time message is enabled on this phone number |
         | call_offering_duration | integer | false | false | How long the call is offered to an agent for this phone number (in seconds) |
         | call_recording_delete_after | string | false | false | Length of time before call recordings are deleted. Allowed values are 'never', '1.days', '1.weeks', '2.weeks', '1.months', '2.months', '3.months', '6.months', '1.years', and '2.years' |
@@ -1374,6 +1403,7 @@ paths:
         | forwarding_caller_id | string | false | false | Sets the caller ID shown on calls forwarded by IVR or overflow. The default value is "caller_number". Other values are "talk_number" and "talk_number_for_anonymous" |
         | maximum_queue_size | integer | false | false | Maximum number of phone calls allowed in the queue before being directed to voicemail |
         | maximum_queue_wait_time | integer | false | false | Maximum wait time that a phone call can be allocated to the queue (in minutes) |
+        | outbound_calls_group_ids | array | false | false | IDs of the groups allowed to place outbound calls from this phone number. Enforced only when `all_groups_access_enabled` is false |
         | overflow_number | object | false | false | Defines an overflow number used when a call cannot currently be taken by any agents or answered by voicemail. For an example of this object, see [Overflow number example](#overflow-number-example)  |
         | priority | integer | false | false | Priority of this phone number |
         | voicemail | boolean | false | false | If true, voicemail is enabled for this phone number |
@@ -1489,7 +1519,8 @@ paths:
       summary: Show Voice Settings
       description: |-
         #### Allowed For
-        - Agents
+        - Admins
+        - Agents with `Can manage channels` permission
       responses:
         "200":
           description: Successful response
@@ -1507,7 +1538,8 @@ paths:
       summary: Update Voice Settings
       description: |-
         #### Allowed For
-        - Agents
+        - Admins
+        - Agents with `Can manage channels` permission
       requestBody:
         content:
           application/json:
@@ -1553,6 +1585,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/AccountOverviewResponse'
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/stats/agents_activity:
     get:
       operationId: ListAgentsActivity
@@ -1583,6 +1618,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/AgentsActivityResponse'
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/stats/agents_overview:
     get:
       operationId: ShowAgentsOverview
@@ -1602,6 +1640,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/AgentsOverviewResponse'
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/stats/current_queue_activity:
     get:
       operationId: ShowCurrentQueueActivity
@@ -1628,6 +1669,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CurrentQueueActivityResponse'
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/stats/incremental/calls:
     get:
       operationId: GetIncrementalCallsExport
@@ -1656,6 +1700,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/IncrementalCallsExportResponse'
+      security:
+        - oauth2:
+            - read
   /api/v2/channels/voice/stats/incremental/legs:
     get:
       operationId: GetIncrementalCallLegsExport
@@ -1686,6 +1733,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/IncrementalCallLegsExportResponse'
+      security:
+        - oauth2:
+            - read
 components:
   schemas:
     AccountOverviewBaseObject:
@@ -2870,7 +2920,7 @@ components:
             type: integer
         sip_line_ids:
           type: array
-          description: The list of ids of all the SIP lines configured with this IVR (requires voice_sip_ids_on_ivr feature flag)
+          description: The list of ids of all the SIP lines configured with this IVR
           items:
             type: integer
     IVRMenuInput:
@@ -2980,12 +3030,12 @@ components:
           readOnly: true
         sip_line_ids:
           type: array
-          description: The list of ids of all the SIP lines configured with this IVR (requires voice_sip_ids_on_ivr feature flag)
+          description: The list of ids of all the SIP lines configured with this IVR
           items:
             type: integer
         sip_line_names:
           type: array
-          description: The list of the names of all the SIP lines configured with this IVR (requires voice_sip_ids_on_ivr feature flag)
+          description: The list of the names of all the SIP lines configured with this IVR
           items:
             type: string
           readOnly: true
@@ -3156,9 +3206,17 @@ components:
         agent_id:
           type: integer
           description: Id of the agent associated with this part of the call. When agent_id is positive, then user_id must be 0 and the type is “agent_leg”
+        ai_agent_id:
+          type: string
+          description: Id of the AI agent associated with this leg. Present only on legs of type ai_agent; when present, agent_id and user_id are 0. Null if the leg's line has no AI agent (bot) assigned
+          nullable: true
+        ai_agent_name:
+          type: string
+          description: Name of the AI agent that handled the call, as configured on the call's phone number. Present only on customer legs. Null if the call was not handled by an AI agent, or if the call has a dedicated ai_agent leg (see ai_agent_id on that leg instead)
+          nullable: true
         available_via:
           type: string
-          description: Ways the agent is available for incoming calls.
+          description: Ways the agent is available for incoming calls. It is null for customer and ai_agent legs
           enum:
             - null
             - browser
@@ -3223,7 +3281,7 @@ components:
           description: How long in seconds the leg existed
         forwarded_to:
           type: string
-          description: 'Phone number the call was forwarded to. Example: "+1311123456789". It can be null on customer leg'
+          description: 'Phone number the call was forwarded to. Example: "+1311123456789". It can be null on customer and ai_agent legs'
           nullable: true
         hold_time:
           type: integer
@@ -3240,8 +3298,11 @@ components:
           description: |-
             A summary of the leg's quality issues related to the call provided to
             Zendesk from Twilio. Until the information is made available by Twilio,
-            the array contains "information_not_available". If there are no issues,
-            the array contains "none".
+            or if call quality information is disabled or has expired for the
+            account, the array contains "information_not_available". If there are no
+            issues, the array contains "none". The array can also contain
+            informational labels such as "hd_audio" and "downsampled", which do not
+            indicate degraded quality.
           items:
             type: string
             enum:
@@ -3252,6 +3313,9 @@ components:
               - high_packet_loss
               - high_pdd
               - high_latency
+              - pstn_short_duration
+              - hd_audio
+              - downsampled
         talk_time:
           type: integer
           description: How long in seconds the agent was in conference with the customer for this leg
@@ -3273,17 +3337,18 @@ components:
             - agent
             - external
             - supervisor
+            - ai_agent
         updated_at:
           type: string
           format: date-time
           description: When the leg object was last updated
         user_id:
           type: integer
-          description: Id of the customer or user associated with this part of the call. When user_id is positive then agent_id must be 0 and the type is “customer_leg”
+          description: Id of the customer or user associated with this part of the call. When user_id is positive then agent_id must be 0 and the type is “customer_leg”. It is 0 for ai_agent legs; the AI agent identity is carried in ai_agent_id instead
           nullable: true
         wrap_up_time:
           type: integer
-          description: How long in seconds the leg was in wrap up. It can be null on customer leg
+          description: How long in seconds the leg was in wrap up. It can be null on customer and ai_agent legs
           nullable: true
     IncrementalCallLegsExportResponse:
       type: object
@@ -3302,6 +3367,14 @@ components:
         agent_id:
           type: integer
           description: The id of the first agent who picked up the call
+          nullable: true
+        ai_agent:
+          type: string
+          description: Name of the AI agent that handled the call, as configured on the call's phone number. The value is null if the call was not handled by an AI agent
+          nullable: true
+        ai_agent_time_spent:
+          type: integer
+          description: How long in seconds the customer was in conference with an AI Agent. The value is 0 if the call never entered the AI Agent state, and null if the call has no customer leg
           nullable: true
         call_channel:
           type: string
@@ -3485,7 +3558,7 @@ components:
           nullable: true
         quality_issues:
           type: array
-          description: A summary of the leg's quality issues related to the call provided to Zendesk from Twilio. Until the information is made available by Twilio, the array contains "information_not_available". If there are no issues, the array contains "none"
+          description: A summary of the leg's quality issues related to the call provided to Zendesk from Twilio. Until the information is made available by Twilio, or if call quality information is disabled or has expired for the account, the array contains "information_not_available". If there are no issues, the array contains "none". The array can also contain informational labels such as "hd_audio" and "downsampled", which do not indicate degraded quality.
           items:
             type: string
             enum:
@@ -3494,6 +3567,9 @@ components:
               - high_packet_loss
               - high_pdd
               - high_latency
+              - pstn_short_duration
+              - hd_audio
+              - downsampled
               - information_not_available
               - none
           nullable: true
@@ -3827,11 +3903,13 @@ components:
           description: If true, incoming calls on this phone number are automatically accepted after `auto_accept_time` seconds. Only present when the auto-accept feature is enabled for the account.
         auto_accept_time:
           type: integer
-          description: Number of seconds to wait before automatically accepting an offered call when `auto_accept_enabled` is true. Allowed values are 0, 5, or 10; 0 accepts the call immediately. Only present when the auto-accept feature is enabled for the account.
+          description: Number of seconds to wait before automatically accepting an offered call when `auto_accept_enabled` is true. Allowed values are 0, 5, or 10; with the `voice_auto_accept_extended_delays` feature flag enabled for the account, 15 and 20 are also allowed. 0 accepts the call immediately. When both `auto_accept_enabled` and `call_offering_duration` are enabled for the account, `auto_accept_time` must be shorter than `call_offering_duration`. Only present when the auto-accept feature is enabled for the account.
           enum:
             - 0
             - 5
             - 10
+            - 15
+            - 20
         average_wait_time_message_enabled:
           type: boolean
           description: Whether average wait time message is enabled on this phone number
@@ -3995,6 +4073,245 @@ components:
           description: Valid types are `call` or `voicemail`
       required:
         - call_id
+    SIPLineCreateRequest:
+      type: object
+      properties:
+        sip_line:
+          type: object
+          properties:
+            brand_id:
+              type: integer
+              description: ID of brand associated with the SIP line
+            call_recording_consent:
+              type: string
+              description: What call recording consent is set to
+            default_group_id:
+              type: integer
+              description: Default group id. *Writeable on most of plans.* See [Managing Zendesk Talk lines](https://support.zendesk.com/hc/en-us/articles/4408881907994) in Zendesk help.
+            greeting_ids:
+              type: array
+              description: Custom greetings associated with the SIP line. See [Create Greetings](/api-reference/voice/talk-api/greetings/#create-greeting) in the Talk API docs and [Managing outgoing greetings](https://support.zendesk.com/hc/en-us/articles/4408821594650) in Zendesk help
+              items:
+                type: integer
+            group_ids:
+              type: array
+              description: Array of associated groups. *Writeable on most plans.* If omnichannel routing is enabled, only the first group_id provided is accepted for routing purposes. See [Managing Zendesk Talk lines](https://support.zendesk.com/hc/en-us/articles/4408881907994) in Zendesk help.
+              items:
+                type: integer
+            ip_addresses:
+              type: array
+              description: IP addresses allowed to make calls to this SIP line. Each entry is an IP address with a CIDR prefix length, for example `192.0.2.0/32`
+              items:
+                type: string
+            nickname:
+              type: string
+              description: The nickname of the SIP line
+            recorded:
+              type: boolean
+              description: Whether calls for the line are recorded or not
+            secure_media:
+              type: boolean
+              description: Whether secure media is enabled for the SIP line
+            settings:
+              $ref: '#/components/schemas/PhoneNumberSettingsObject'
+            sip_uri:
+              type: string
+              description: The SIP URI for the SIP line. Must end with the Zendesk SIP URI suffix
+            transcription:
+              type: boolean
+              description: Whether calls for the line are transcribed or not
+    SIPLineObject:
+      title: SIP lines
+      type: object
+      allOf:
+        - type: object
+          properties:
+            ai_agent_enabled:
+              type: boolean
+              description: Whether AI Agent is enabled for this line
+              readOnly: true
+            bot_id:
+              type: string
+              description: The AI Agent bot associated with this line
+              nullable: true
+              readOnly: true
+            brand_id:
+              type: integer
+              description: ID of brand associated with the SIP line
+              nullable: true
+            call_recording_consent:
+              type: string
+              description: What call recording consent is set to
+            categorised_greetings_with_sub_settings:
+              type: object
+              description: The id and any settings associated with each greeting category. If the category has no settings, it defaults to the category name. See [Managing outgoing greetings](https://support.zendesk.com/hc/en-us/articles/4408821594650) in Zendesk help
+              additionalProperties: true
+              readOnly: true
+            created_at:
+              type: string
+              format: date-time
+              description: The date and time the SIP line was created
+              readOnly: true
+            default_greeting_ids:
+              type: array
+              description: The names of default system greetings associated with the SIP line. See [Managing outgoing greetings](https://support.zendesk.com/hc/en-us/articles/4408821594650) in Zendesk help
+              items:
+                type: string
+              readOnly: true
+            default_group_id:
+              type: integer
+              description: Default group id. *Writeable on most of the plans.* See [Managing Zendesk Talk lines](https://support.zendesk.com/hc/en-us/articles/4408881907994) in Zendesk help.
+              nullable: true
+            greeting_ids:
+              type: array
+              description: Custom greetings associated with the SIP line. See [Create Greetings](/api-reference/voice/talk-api/greetings/#create-greeting) in the Talk API docs and [Managing outgoing greetings](https://support.zendesk.com/hc/en-us/articles/4408821594650) in Zendesk help
+              items:
+                type: integer
+            group_ids:
+              type: array
+              description: An array of associated groups. *Writeable on most plans.* If omnichannel routing is enabled, only the first group_id provided is accepted for routing purposes. See [Managing Zendesk Talk lines](https://support.zendesk.com/hc/en-us/articles/4408881907994) in Zendesk help.
+              items:
+                type: integer
+            id:
+              type: integer
+              description: Automatically assigned upon creation
+              readOnly: true
+            ip_addresses:
+              type: array
+              description: IP addresses allowed to make calls to this SIP line. Each entry is an IP address with a CIDR prefix length, for example `192.0.2.0/32`
+              items:
+                type: string
+              readOnly: true
+            ivr_id:
+              type: integer
+              description: ID of the IVR associated with the SIP line
+              nullable: true
+              readOnly: true
+            line_type:
+              type: string
+              description: The type of line, either `phone`, `digital`, or `sip`
+            nickname:
+              type: string
+              description: The nickname of the SIP line
+              nullable: true
+            outbound_number:
+              type: integer
+              description: The outbound number phone number id if outbound is to be enabled
+              nullable: true
+            priority:
+              type: integer
+              description: Level of priority associated with the SIP line
+            recorded:
+              type: boolean
+              description: Whether calls for the line are recorded or not
+            schedule_id:
+              type: integer
+              description: ID of schedule associated with the SIP line
+              nullable: true
+            secure_media:
+              type: boolean
+              description: Whether secure media is enabled for the SIP line
+              nullable: true
+            sip_uri:
+              type: string
+              description: The SIP URI for the SIP line
+              readOnly: true
+            transcription:
+              type: boolean
+              description: Whether calls for the line are transcribed or not
+              nullable: true
+      example:
+        brand_id: 1
+        call_recording_consent: always
+        categorised_greetings_with_sub_settings:
+          "1":
+            voicemail_off_inside_business_hours: voicemail_en_voicemail_config
+            voicemail_off_outside_business_hours: voicemail_en_voicemail_config
+            voicemail_on_inside_business_hours: voicemail_en
+          "2":
+            voicemail_off: available_en_voicemail_config
+            voicemail_on: available_en
+        created_at: "2020-07-06T15:36:01Z"
+        default_greeting_ids:
+          - voicemail_en
+          - available_en
+        default_group_id: 1
+        greeting_ids:
+          - 1
+          - 2
+        group_ids:
+          - 1
+          - 2
+        id: 10081
+        ip_addresses:
+          - 192.0.2.0/32
+        line_type: sip
+        nickname: Awesome SIP Line
+        recorded: true
+        secure_media: false
+        sip_uri: awesome-sip-line-zendesk.sip.twilio.com
+        transcription: false
+    SIPLineResponse:
+      type: object
+      properties:
+        sip_line:
+          $ref: '#/components/schemas/SIPLineObject'
+    SIPLineUpdateRequest:
+      type: object
+      properties:
+        sip_line:
+          type: object
+          properties:
+            bot_id:
+              type: string
+              description: The AI Agent bot associated with this line
+              nullable: true
+            brand_id:
+              type: integer
+              description: ID of brand associated with the SIP line
+            call_recording_consent:
+              type: string
+              description: What call recording consent is set to
+            default_group_id:
+              type: integer
+              description: Default group id. *Writeable on most of plans.* See [Managing Zendesk Talk lines](https://support.zendesk.com/hc/en-us/articles/4408881907994) in Zendesk help.
+            greeting_ids:
+              type: array
+              description: Custom greetings associated with the SIP line. See [Create Greetings](/api-reference/voice/talk-api/greetings/#create-greeting) in the Talk API docs and [Managing outgoing greetings](https://support.zendesk.com/hc/en-us/articles/4408821594650) in Zendesk help
+              items:
+                type: integer
+            group_ids:
+              type: array
+              description: Array of associated groups. *Writeable on most plans.* If omnichannel routing is enabled, only the first group_id provided is accepted for routing purposes. See [Managing Zendesk Talk lines](https://support.zendesk.com/hc/en-us/articles/4408881907994) in Zendesk help.
+              items:
+                type: integer
+            ip_addresses:
+              type: array
+              description: IP addresses allowed to make calls to this SIP line. Each entry is an IP address with a CIDR prefix length, for example `192.0.2.0/32`
+              items:
+                type: string
+            ivr_id:
+              type: integer
+              description: ID of IVR associated with the SIP line
+              nullable: true
+            nickname:
+              type: string
+              description: The nickname of the line
+            recorded:
+              type: boolean
+              description: Whether calls for the line are recorded or not
+            schedule_id:
+              type: integer
+              description: ID of schedule associated with the SIP line
+              nullable: true
+            secure_media:
+              type: boolean
+              description: Whether secure media is enabled for the SIP line
+            settings:
+              $ref: '#/components/schemas/PhoneNumberSettingsObject'
+            transcription:
+              type: boolean
+              description: Whether calls for the line are transcribed or not
     TalkEmbeddableWebObject:
       type: object
       properties:
@@ -4344,6 +4661,79 @@ components:
           $ref: '#/components/schemas/TpeCallObject'
       required:
         - call
+    TpeTranscriptionCreateRequest:
+      type: object
+      properties:
+        payload:
+          type: object
+          description: Transcript in Amazon Connect Contact Lens format
+          properties:
+            AgentId:
+              type: integer
+            CallId:
+              type: integer
+            Segments:
+              type: array
+              items:
+                type: object
+                properties:
+                  Transcript:
+                    type: object
+                    properties:
+                      BeginOffsetMillis:
+                        type: integer
+                      Content:
+                        type: string
+                      EndOffsetMillis:
+                        type: integer
+                      Id:
+                        type: string
+                      IssuesDetected:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            CharacterOffsets:
+                              type: object
+                              properties:
+                                BeginOffsetChar:
+                                  type: integer
+                                EndOffsetChar:
+                                  type: integer
+                      ParticipantId:
+                        type: string
+                      ParticipantRole:
+                        type: string
+                      Sentiment:
+                        type: string
+            TicketId:
+              type: integer
+        schema:
+          type: string
+          description: |-
+            Format of `payload`. The payload follows the Amazon Connect Contact Lens
+            transcript format — the value labels which product sent the transcription.
+
+            Only accepted when the account setting "Allow access to the post-call
+            transcriptions endpoint" is enabled (Monitor) and the
+            `cc_native_qa_phase1` feature flag is on for the account.
+          enum:
+            - tpe-partner
+        status:
+          type: string
+          description: |-
+            Value of the Contact Center "Include call transcript on the ticket" setting,
+            shared by the Contact Center app so Voice does not have to fetch the setting
+            (TALK-22331). Optional.
+
+            When it is `not_posted_to_ticket` ("Don't include call transcript"), the
+            transcription is still stored and processed (and the live transcription is
+            replaced with the post-call transcript), but neither the transcript nor its
+            summary is posted to the ticket. Other values keep the legacy
+            post-to-ticket behaviour.
+      required:
+        - schema
+        - payload
     TpeVoiceComment:
       type: object
       properties:
@@ -4507,6 +4897,40 @@ components:
       properties:
         transcription:
           $ref: '#/components/schemas/TranscriptionObject'
+    VoiceOnboardingSettingsResponse:
+      type: object
+      allOf:
+        - type: object
+          properties:
+            voice_settings:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    description: Name of the onboarding setting
+                    enum:
+                      - owner_onboarding_complete
+                      - call_us_now_opt_in
+                  value:
+                    type: boolean
+                    description: Current value of the setting
+        - $ref: '#/components/schemas/PaginationObject'
+    VoiceOnboardingSettingsUpdateRequest:
+      type: object
+      properties:
+        settings:
+          type: object
+          properties:
+            call_us_now_opt_in:
+              type: boolean
+              description: When true, the account has opted in to Call Us Now
+            owner_onboarding_complete:
+              type: boolean
+              description: When true, the account owner has completed Voice onboarding
+      required:
+        - settings
     VoiceSettingsObject:
       title: Voice Settings
       type: object
@@ -4518,6 +4942,17 @@ components:
           type: boolean
           description: Legacy setting, now controlled for most accounts on a per-number basis. When true, talk agents have time after each call to finish adding details to the ticket
           readOnly: true
+        call_quality_expired_on:
+          type: string
+          format: date-time
+          description: Date and time when call quality metrics expired for the account
+          nullable: true
+          readOnly: true
+        call_quality_expires_on:
+          type: string
+          format: date-time
+          description: Date and time when call quality metrics expire for the account
+          nullable: true
         knowledge_suggestions_enabled:
           type: boolean
           description: When true, Knowledge Suggestions will be enabled for voice calls
@@ -4587,6 +5022,11 @@ components:
             agent_confirmation_when_forwarding:
               type: boolean
               description: When true, agents must press a key to answer calls forwarded to their phones. This prevents calls from forwarding to an agent's personal voicemail if they do not take the call
+            call_quality_expires_on:
+              type: string
+              format: date
+              description: Date when call quality metrics expire for the account
+              nullable: true
             knowledge_suggestions_enabled:
               type: boolean
               description: When true, Knowledge Suggestions will be enabled for voice calls
@@ -4671,7 +5111,7 @@ components:
         default:
           value: 385473779372
         fixture/response=200:
-          value: 120077332
+          value: 8883181269118
     CallID:
       name: call_id
       in: path
@@ -4789,6 +5229,18 @@ components:
         type: array
         items:
           type: integer
+    SIPLineID:
+      name: sip_line_id
+      in: path
+      description: ID of a SIP line
+      required: true
+      schema:
+        type: integer
+      examples:
+        default:
+          value: 1
+        fixture/context=default:
+          externalValue: zoas-cache:/CreateSIPLine/201/application/json#/sip_line/id
     StartTime:
       name: start_time
       in: query
@@ -5261,7 +5713,7 @@ components:
           keypress: "1"
           options:
             group_ids:
-              - 21176241
+              - 1
     IVRRouteResponse:
       value:
         ivr_route:
@@ -5272,7 +5724,7 @@ components:
           option_text: Support Group
           options:
             group_ids:
-              - 21176241
+              - 1
     IVRRoutesResponse:
       value:
         count: 1
@@ -5284,7 +5736,7 @@ components:
             option_text: Support Group
             options:
               group_ids:
-                - 21176241
+                - 1
         next_page: null
         previous_page: null
     IVRUpdateRequest:
@@ -5321,7 +5773,7 @@ components:
         previous_page: null
     IncrementalCallLegsExportResponse:
       value:
-        count: 2
+        count: 3
         end_time: 1547635159
         legs:
           - agent_id: 0
@@ -5351,6 +5803,7 @@ components:
             user_id: 10032
             wrap_up_time: null
           - agent_id: 10011
+            ai_agent_name: null
             available_via: browser
             call_charge: "0.003"
             call_id: 10217
@@ -5376,11 +5829,41 @@ components:
             updated_at: "2019-01-16T10:39:19Z"
             user_id: 0
             wrap_up_time: 0
+          - agent_id: 0
+            ai_agent_id: bot_123
+            ai_agent_name: null
+            available_via: null
+            call_charge: "0.000000"
+            call_id: 10217
+            completion_status: completed
+            conference_from: null
+            conference_time: null
+            conference_to: null
+            consultation_from: null
+            consultation_time: null
+            consultation_to: null
+            created_at: "2019-01-16T10:37:35Z"
+            duration: 45
+            forwarded_to: null
+            hold_time: 0
+            id: 10411
+            minutes_billed: 1
+            quality_issues:
+              - none
+            talk_time: 0
+            transferred_from: null
+            transferred_to: null
+            type: ai_agent
+            updated_at: "2019-01-16T10:39:19Z"
+            user_id: 0
+            wrap_up_time: null
         next_page: https://subdomain.zendesk.com/api/v2/channels/voice/stats/incremental/legs.json?start_time=1547635159
     IncrementalCallsExportResponse:
       value:
         calls:
           - agent_id: 10011
+            ai_agent: null
+            ai_agent_time_spent: 0
             call_charge: "0.025"
             call_recording_consent: opt_in
             call_recording_consent_action: caller_opted_in
@@ -5615,6 +6098,56 @@ components:
             toll_free: false
             transcription: false
         previous_page: null
+    SIPLineCreateRequest:
+      value:
+        sip_line:
+          group_ids:
+            - 1
+          ip_addresses:
+            - 192.0.2.0/32
+          nickname: Awesome SIP Line
+          settings:
+            wrap_up_enabled: false
+          sip_uri: awesome-sip-line-zendesk.sip.twilio.com
+    SIPLineResponse:
+      value:
+        sip_line:
+          ai_agent_enabled: false
+          bot_id: null
+          brand_id: 1
+          call_recording_consent: always
+          categorised_greetings_with_sub_settings:
+            "1":
+              voicemail_off_inside_business_hours: voicemail_en_voicemail_config
+              voicemail_off_outside_business_hours: voicemail_en_voicemail_config
+              voicemail_on_inside_business_hours: voicemail_en
+            "2":
+              voicemail_off: available_en_voicemail_config
+              voicemail_on: available_en
+          created_at: "2020-07-06T15:36:01Z"
+          default_greeting_ids:
+            - voicemail_en
+            - available_en
+          default_group_id: 1
+          greeting_ids:
+            - 1
+            - 2
+          group_ids:
+            - 1
+            - 2
+          id: 10081
+          ip_addresses:
+            - 192.0.2.0/32
+          line_type: sip
+          nickname: Awesome SIP Line
+          recorded: true
+          secure_media: false
+          sip_uri: awesome-sip-line-zendesk.sip.twilio.com
+          transcription: false
+    SIPLineUpdateRequest:
+      value:
+        sip_line:
+          nickname: Awesome SIP Line
     TalkEmbeddableWebResponse:
       value:
         talk_embeddable:
@@ -5728,6 +6261,23 @@ components:
           ticket_id: 37987922
           to_line: "+149488484873"
           to_line_nickname: Technical Support
+    TpeTranscriptionCreateRequest:
+      value:
+        payload:
+          AgentId: 456
+          CallId: 900016500386
+          Segments:
+            - Transcript:
+                BeginOffsetMillis: 0
+                Content: Hello, how can I help?
+                EndOffsetMillis: 1440
+                Id: a1b2c3
+                ParticipantId: AGENT
+                ParticipantRole: AGENT
+                Sentiment: NEUTRAL
+          TicketId: 123
+        schema: tpe-partner
+        status: redacted
     TpeVoiceCommentCreateRequest:
       value:
         call_fields:
@@ -5768,11 +6318,27 @@ components:
               start: 1.44
               text: I have a question about my invoice.
           summary: Customer asked about billing. Agent explained the invoice line items.
+    VoiceOnboardingSettingsResponse:
+      value:
+        count: 2
+        next_page: null
+        previous_page: null
+        voice_settings:
+          - name: owner_onboarding_complete
+            value: true
+          - name: call_us_now_opt_in
+            value: false
+    VoiceOnboardingSettingsUpdateRequest:
+      value:
+        settings:
+          owner_onboarding_complete: true
     VoiceSettingsResponse:
       value:
         settings:
           agent_confirmation_when_forwarding: true
           agent_wrap_up_after_calls: true
+          call_quality_expired_on: null
+          call_quality_expires_on: "2026-12-01T00:00:00.000Z"
           knowledge_suggestions_enabled: false
           knowledge_suggestions_group_ids: []
           maximum_queue_size: 10
@@ -5806,5 +6372,19 @@ components:
     basicAuth:
       type: http
       scheme: basic
+    oauth2:
+      type: oauth2
+      description: |
+        Zendesk OAuth 2.0 access tokens. When an operation lists multiple
+        scopes, a token needs only one of the scopes to authorize the request.
+        This behavior differs from the OpenAPI specification, in which all
+        scopes listed for a security scheme are required.
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth/authorizations/new
+          tokenUrl: /oauth/tokens
+          refreshUrl: /oauth/tokens
+          scopes:
+            read: Read all data. Gives access to GET endpoints, including permission to sideload related resources.
 security:
   - basicAuth: []

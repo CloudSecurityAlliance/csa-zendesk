@@ -5,6 +5,8 @@
 same job for `README.md`, which states counts derived from `analysis/` and had no
 guard at all.
 
+(The figures below are the August 2026 ones.)
+
 It was written because the README said **825 of 882 machine-readable operations**,
 and the two numbers came from different sets. 882 is the inventory: ticketing 640
 + help_center 182 + voice 60. Status's three operations have no published spec and

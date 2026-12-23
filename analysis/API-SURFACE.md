@@ -3,7 +3,9 @@
 What exists, what this account can reach, and what `csa-zendesk` covers at 1.0.0.
 
 Compiled 2026-08-30 from three OpenAPI snapshots in `specs/` plus 60-odd live
-read-only probes against `the CSA tenant`. Regenerate the
+read-only probes against `the CSA tenant`. **Operation counts were refreshed on
+2026-12-22 from new snapshots. The probes were not re-run,** so every reachability
+figure is still the August one, and the 66 net new operations are unprobed. Regenerate the
 tables with `scripts/inventory.py`; re-run the probes with
 `scripts/probe_families.py`.
 
@@ -17,7 +19,7 @@ of them are silent-failure shapes.
 
 | Source | What it gave us |
 |---|---|
-| `specs/*.yaml` (3 files, 2.3 MB) | 882 operations, 601 paths, 125 families, 635 schemas |
+| `specs/*.yaml` (3 files, 3.5 MB) | 948 operations, 653 paths, 132 families |
 | Live probes (GET only, 49 families) | Which families this account can actually reach, and how they behave |
 | Prose docs | Rate limits, the API-token retirement timeline, OAuth scopes, Status API |
 
@@ -25,8 +27,8 @@ Zendesk publishes the specs but does not advertise them. They are not linked
 from the API reference; all three were found by probing URL shapes:
 
 ```
-https://developer.zendesk.com/zendesk/oas.yaml        Support      640 ops
-https://developer.zendesk.com/help_center/oas.yaml    Help Center  182 ops
+https://developer.zendesk.com/zendesk/oas.yaml        Support      700 ops
+https://developer.zendesk.com/help_center/oas.yaml    Help Center  188 ops
 https://developer.zendesk.com/voice/oas.yaml          Voice         60 ops
 ```
 
@@ -42,8 +44,8 @@ Per <https://developer.zendesk.com/api-reference/>, with our disposition.
 
 | Capability | Spec? | Ops | Reachable here | 1.0.0 |
 |---|---|---:|---|---|
-| **Ticketing** | yes | 640 | yes | **in scope** |
-| **Help Center** | yes | 182 | yes | **in scope** |
+| **Ticketing** | yes | 700 | yes | **in scope** |
+| **Help Center** | yes | 188 | yes | **in scope** |
 | **Status** | no (3 documented) | 3 | yes, unauthenticated | **in scope** |
 | Voice (Talk) | yes | 60 | partly — 1 phone number, some 404s | post-1.0 |
 | Live Chat | no | ? | no — 404 on this host; separate API | post-1.0 |
@@ -53,16 +55,16 @@ Per <https://developer.zendesk.com/api-reference/>, with our disposition.
 | Omnichannel | partly in Ticketing | — | yes, 0 queues | post-1.0 |
 | Sales CRM | no | ? | separate product, not owned | out of scope |
 
-**1.0.0 = 825 of 882 machine-readable operations (94%), plus the 3 Status
-endpoints.** The 57 deferred are Voice.
+**1.0.0 = 888 of 948 machine-readable operations (94%), plus the 3 Status
+endpoints.** The 60 deferred are Voice.
 
 But read that as *coverage of the specs*, not coverage of the API. The Help Center spec turns out
-to describe about 18 of roughly 30 documented families — see §4b. The percentage is honest about
+to describe 19 of roughly 30 documented families — see §4b. The percentage is honest about
 what can be generated; it overstates what is reachable.
 
 ---
 
-## 3. Ticketing — 90 families, 640 operations
+## 3. Ticketing — 96 families, 700 operations
 
 Full per-operation detail: `analysis/operation-inventory.csv`.
 `probe` is the live status where a representative GET was issued; `-` means not
@@ -72,12 +74,12 @@ probed, not that it is unavailable.
 
 | Family | Ops | R/W | Probe | Note |
 |---|---:|---|---|---|
-| Tickets | 35 | 21/14 | 200 | **a six-figure total tickets** (search count) |
-| Users | 32 | 18/14 | 200 | |
+| Tickets | 36 | 22/14 | 200 | **a six-figure total tickets** (search count) |
+| Users | 36 | 19/17 | 200 | |
 | Macros | 22 | 15/7 | 200 | |
 | Views | 20 | 13/7 | 200 | |
 | Organizations | 19 | 11/8 | 200 | |
-| Skill Based Routing | 18 | 9/9 | 200 | 0 attributes configured |
+| Skill Based Routing | 19 | 9/10 | 200 | 0 attributes configured |
 | Tags | 16 | 6/10 | 200 | offset paging only |
 | Triggers | 15 | 8/7 | 200 | trigger categories |
 | Groups | 12 | 9/3 | 200 | |
@@ -86,8 +88,8 @@ probed, not that it is unavailable.
 | Automations | 9 | 4/5 | 200 | |
 | Brands | 9 | 4/5 | 200 | a brand |
 | Suspended Tickets | 9 | 2/7 | 200 | |
-| Custom Ticket Statuses | 7 | 2/5 | 200 | the five built-in statuses |
-| SLA Policies | 7 | 3/4 | 200 | 0 policies |
+| Custom Ticket Statuses | 8 | 3/5 | 200 | the five built-in statuses |
+| SLA Policies | 8 | 4/4 | 200 | 0 policies |
 | Custom Objects | 6 | 3/3 | 200 | 0 defined |
 | Dynamic Content | 6 | 3/3 | 200 | 0 items |
 | Trigger Categories | 6 | 2/4 | 200 | 21 |
@@ -115,7 +117,7 @@ collection-level GET each and classifying the answer. Run 2026-08-31.
 | untestable — no instance of that type exists to address | 5 | 38 | 4% |
 | unmeasured — id-addressed only, mostly Voice and write-only | 16 | 49 | 6% |
 
-**748 of 882 operations (85%) are confirmed reachable.** 47 are refused. The rest are
+**748 of the 882 operations published in August (85%) were confirmed reachable.** 47 are refused. The rest are
 unmeasured rather than unavailable.
 
 Refused, and worth naming because each is a product boundary rather than a bug:
@@ -161,9 +163,9 @@ Unmeasured is not unavailable. See the CSV for the full path list.
 
 ---
 
-## 4. Help Center — 18 families, 182 operations
+## 4. Help Center — 19 families, 188 operations
 
-Every family probed returned 200. The knowledge base is live at
+Every family probed returned 200. `Applications` is new since the probes. The knowledge base is live at
 `support.cloudsecurityalliance.org`.
 
 | Family | Ops | R/W | Probe |
@@ -181,6 +183,7 @@ Every family probed returned 200. The knowledge base is live at
 | Post Comments | 7 | 4/3 | — |
 | Posts | 7 | 4/3 | — |
 | Help Center Search | 6 | 6/0 | 200 — hits |
+| Applications | 6 | 5/1 | — |
 | Topics | 5 | 2/3 | — |
 | Service Catalog Items | 3 | 3/0 | — |
 | User Subscriptions | 3 | 1/2 | — |
@@ -191,7 +194,7 @@ Every family probed returned 200. The knowledge base is live at
 
 ## 4b. Help Center coverage is narrower than the operation count suggests
 
-**The published Help Center spec is incomplete.** It declares 18 families and 182 operations;
+**The published Help Center spec is incomplete.** It declares 19 families and 188 operations;
 the Help Center API reference documents roughly **30**. The spec is missing about a dozen,
 including several that are live on this account.
 
@@ -233,7 +236,7 @@ article-search endpoint is the one to start from.
 
 ### What this means for scope
 
-1.0.0 still covers Help Center, but **"182 operations" is the size of the *spec*, not of the
+1.0.0 still covers Help Center, but **"188 operations" is the size of the *spec*, not of the
 API.** Roughly a dozen families need hand-written backend methods, because there is nothing to
 generate them from — the same position the whole project is in for Live Chat and Messaging, just
 inside a capability we had assumed was fully described.
@@ -523,14 +526,17 @@ here beyond what that module's docstring already states.*
 
 ## 6. What is not machine-readable
 
-- **No `x-` extensions anywhere.** The specs carry no scope annotations, no
+- **No `x-` extensions anywhere.** The August specs carried no scope annotations, no
   rate-limit hints, no plan-availability markers. csa-skilljar's local scope
   pre-check has no equivalent input here; a scope→endpoint table must be built
   by hand or by probing.
+  **Changed by 2026-12-22:** 609 of 700 Support operations and 186 of 188 in Help
+  Center now name the OAuth scopes they accept (for example `tickets:read`), so most of
+  that table can be generated.
 - **The specs will not load with `yaml.safe_load`.** Trigger-condition examples
   contain a bare `=` scalar, which YAML 1.1 resolves to `tag:yaml.org,2002:value`.
   `scripts/inventory.py` carries the one-line constructor. The file is not corrupt.
-- **9 of 640 Support operations have no description.** Tool docstrings are
+- **8 of 700 Support operations have no description.** Tool docstrings are
   hand-written regardless — they are the model-facing contract — but the specs
   cannot supply them.
 
@@ -744,11 +750,10 @@ command at all, because its success message would have been misleading. The life
 ## 8. Re-checking this document
 
 ```bash
-# refresh the snapshots, then diff
-curl -s -o specs/zendesk-support-oas.yaml     https://developer.zendesk.com/zendesk/oas.yaml
-curl -s -o specs/zendesk-help-center-oas.yaml https://developer.zendesk.com/help_center/oas.yaml
-curl -s -o specs/zendesk-voice-oas.yaml       https://developer.zendesk.com/voice/oas.yaml
-python3 scripts/inventory.py                  # 882 operations as of 2026-08-30
+# compare the snapshots with what Zendesk publishes now; the report ends with the command to re-pin
+python3 scripts/api_review.py check
+python3 scripts/inventory.py                  # 948 operations as of 2026-12-22
+python3 scripts/classify_operations.py && python3 scripts/triage.py   # a new family fails until it is scoped
 
 set -a; . ./.env; set +a
 python3 scripts/probe_families.py             # 43/49 families reachable as of 2026-08-30
