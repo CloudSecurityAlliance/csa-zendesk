@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-17
 **Status:** First pass, for review. Family-level with per-operation exceptions.
+**Refreshed:** 2026-12-22, on new upstream specs (#115): seven new families, two new exceptions.
 **Specified by:** [`docs/superpowers/specs/2026-09-17-csa-zendesk-whole-project-design.md`](../docs/superpowers/specs/2026-09-17-csa-zendesk-whole-project-design.md) §3 (B0c)
 
 Every count below is produced by `scripts/triage.py` from `scope-triage.csv` and
@@ -10,11 +11,11 @@ default — silently defaulting is how an operation gets built with nobody havin
 
 ```
 bucket     families  operations   share
-now              33         335    40.8%
-later            56         387    47.1%
-never             9          48     5.8%
-blocked          10          52     6.3%
-total           108         822
+now              33         341    38.4%
+later            61         426    48.0%
+never            11          66     7.4%
+blocked          10          55     6.2%
+total           115         888
 ```
 
 **Two fifths of the reachable surface is admitted.** The other three fifths is deferred, refused or
@@ -22,7 +23,7 @@ plan-gated — and before this pass, all of it was implicitly in scope.
 
 ---
 
-## Never — 9 families and 8 individual operations
+## Never — 11 families and 10 individual operations
 
 The bucket that did not exist before. These are not untestable, not post-1.0, and not someone else's
 job. They are operations **this tool should not make possible**, and because they are never
@@ -35,15 +36,17 @@ reach them. It is the only layer of the design that is not a runtime check.
 |---|---:|---|
 | **API Tokens** | 4 | Minting or revoking API credentials. An agent that can mint a credential can escape its own gate — this is the clearest case in the list |
 | **OAuth Clients** | 7 | Credential infrastructure, same reason |
-| **OAuth Tokens** | 5 | Same |
+| **OAuth Tokens** | 6 | Same |
 | **Grant Type Tokens** | 1 | Same |
 | **User Passwords** | 3 | Setting or changing a person's password is credential manipulation, not support |
 | **Custom Roles** | 5 | Changes who may do what in Zendesk. Privilege escalation by definition, and a human decision |
 | **Sessions** | 8 | Deleting sessions force-logs-out real people; reading them is surveillance of staff. Neither is support |
 | **Deletion Schedules** | 5 | Configures automatic permanent deletion of customer data. Irreversible by design and on a timer |
 | **Reseller** | 2 | Account provisioning and billing. Nothing in the support loop needs it and the blast radius is the account |
+| **Brand User Migrations** | 12 | Moves people between brands, up to 100 at a time. Zendesk picks the action, and it can be a merge, which this table already refuses for one person |
+| **User Separation** | 3 | Clones a person into another brand, or moves their ticket history to someone else. No undo is documented |
 
-Four of the nine are credential infrastructure. That is not a coincidence: the ability to mint a
+Four of the eleven are credential infrastructure. That is not a coincidence: the ability to mint a
 credential is the ability to become a different principal, which defeats every other control in the
 design at once.
 
@@ -59,8 +62,10 @@ design at once.
 | `PUT /tickets/{ticket_id}/mark_as_spam` | Suspends the requester. Punitive, and it reaches a real person |
 | `DELETE /suspended_tickets/{id}` | Destroys a suspended ticket before anyone has read it |
 | `DELETE /suspended_tickets/destroy_many` | The bulk form |
+| `POST /users/{user_id}/suspension` | Suspends a person. Punitive, and it reaches a real person |
+| `PUT /users/{user_id}/suspension` | Changes which channels a person is suspended from |
 
-`Tickets`, `Users`, `Organizations` and `Suspended Tickets` are all admitted families. Eight
+`Tickets`, `Users`, `Organizations` and `Suspended Tickets` are all admitted families. Ten
 operations inside them are not, which is why the triage needs per-operation exceptions rather than
 family-level assignment alone.
 
@@ -70,7 +75,7 @@ that cannot be revisited is a decision nobody made on purpose.
 
 ---
 
-## Now — 33 families, 335 operations
+## Now — 33 families, 341 operations
 
 Admitted because they serve one of the two loops the server exists for.
 
@@ -95,7 +100,7 @@ on the refusals — which is the shape to expect, since nobody builds what nobod
 
 ---
 
-## Later — 56 families, 387 operations
+## Later — 61 families, 426 operations
 
 Classified, not generated. Admitting one later is a build step, not a redesign.
 
@@ -103,9 +108,12 @@ The three large clusters:
 
 | Cluster | Families | Ops | Why deferred |
 |---|---:|---:|---|
-| **Help Center** | 18 | 182 | `GOALS.md` has it medium-term. The first loop is tickets and configuration. `Content Subscriptions` alone is 26 operations and `Votes` 19, for community features with no stated need. TODO **A6** — whether anyone localises — is still unanswered, which defers `Translations` (17) on its own terms |
-| **Custom objects** | 6 | ~53 | No custom objects are defined at CSA today. The whole cluster defers as a unit |
-| **Routing and channels** | 8 | ~45 | `Skill Based Routing` (18+3) is not configured; `X Channel`, `Channel Framework`, `Conversation Log` and `Omnichannel Routing Queues` are channels we do not operate |
+| **Help Center** | 18 | 185 | `GOALS.md` has it medium-term. The first loop is tickets and configuration. `Content Subscriptions` alone is 26 operations and `Votes` 19, for community features with no stated need. TODO **A6** — whether anyone localises — is still unanswered, which defers `Translations` (17) on its own terms |
+| **Custom objects** | 6 | ~53 | No stated need. The whole cluster defers as a unit |
+| **Routing and channels** | 8 | ~45 | `Skill Based Routing` (19+3), `X Channel`, `Channel Framework`, `Conversation Log` and `Omnichannel Routing Queues` have no stated need in a ticket-first project |
+
+New in December 2026, and deferred: `Applications` (Help Center), `Email Notification Templates`,
+`Organization Hierarchy`, `Time Zones` and `WhatsApp Templates`.
 
 Two deferrals worth naming individually because they look like `now` and are not:
 
@@ -119,10 +127,10 @@ Two deferrals worth naming individually because they look like `now` and are not
 
 ---
 
-## Blocked — 10 families, 52 operations
+## Blocked — 10 families, 55 operations
 
 `ADR-001`'s exclusion, unchanged, on `WAITING-FOR-001`'s existing triggers. The five ITAM families
-(23 operations) plus `Group SLA Policies`, `Workspaces`, `Ticket Form Statuses`, `Audit Logs` and
+(30 operations) plus `Group SLA Policies`, `Workspaces`, `Ticket Form Statuses`, `Audit Logs` and
 `Service Catalog Items`.
 
 `WAITING-FOR-001` already names `Audit Logs` as the likeliest to reopen — *"who changed what in
@@ -137,7 +145,7 @@ small thing to want. Nothing here changes that.
 problems, all the same shape: **a value assigned per family has leaked onto operations it cannot
 describe.**
 
-1. **15 of the 17 `outward_facing=yes` rows are reads.** A `GET` contacts nobody. The axis is being
+1. **18 of the 23 `outward_facing=yes` rows are reads** (15 of 17 before December 2026). A `GET` contacts nobody. The axis is being
    used to mean *"belongs to the end-user-facing surface"* — `Requests`, `Email Notifications` —
    rather than DEC-015's Reach, *"does the effect leave our boundary and touch a person"*.
 

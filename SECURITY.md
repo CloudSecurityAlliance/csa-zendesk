@@ -44,7 +44,7 @@ the tokens live in a token file, mode `0600`, holding a credential and nothing e
 ([ADR-009](DECISIONS-ADR/ADR-009.md)). Reasons this shape was chosen over `client_credentials`,
 beyond the coming deprecation:
 
-- Zendesk offers **54 granular scopes**, so a deployment can be narrowed to what it needs.
+- Zendesk offers **about 60 granular scopes**, so a deployment can be narrowed to what it needs.
 - Per-operator `authorization_code` means writes carry the operator's identity — their name on a
   public reply, their entry in the audit log — which `client_credentials` cannot do, because
   those tokens are attributed to whoever created the client.

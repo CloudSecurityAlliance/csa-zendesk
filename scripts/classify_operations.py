@@ -30,6 +30,9 @@ BULK = re.compile(r"_many|/bulk|/import|create_many|update_many|destroy_many", r
 # The API's own vocabulary for the point of no return.
 PERMANENT = re.compile(r"permanently|/deleted_tickets/|/deleted_users/|purge|obfuscate", re.I)
 MERGE = re.compile(r"/merge$|/merge\.json$", re.I)
+# Zendesk's user migrations: it picks the action itself (update, clone, merge or move references),
+# and documents no undo. The GET on the same path is only a preview.
+MIGRATE = re.compile(r"/users/[^/]+/(clone|migrate|move_references)$|/users/migrate_many$", re.I)
 SUSPEND = re.compile(r"mark_as_spam|suspend", re.I)
 OUTWARD = re.compile(r"side_conversation|/notify|email_notification|satisfaction_ratings/"
                      r"|/requests|send", re.I)
@@ -57,6 +60,8 @@ def recoverability(row: dict) -> str:
     if PERMANENT.search(blob):
         return "irreversible-permanent"
     if MERGE.search(row["path"]) or SUSPEND.search(blob):
+        return "irreversible"
+    if row["method"] != "GET" and MIGRATE.search(row["path"]):
         return "irreversible"
     if row["method"] == "DELETE":
         return "recoverable-with-effort"   # Zendesk soft-deletes most things first

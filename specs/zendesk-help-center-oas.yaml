@@ -20,8 +20,11 @@ tags:
   - name: Post Comments
   - name: Content Subscriptions
   - name: User Subscriptions
+  - name: Users
+    description: Help Center user contribution statistics
   - name: User Images
   - name: Service Catalog Items
+  - name: Applications
   - name: Help Centers
     description: Manage Help Center instances
   - name: Internal Theming
@@ -71,6 +74,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreatePost
       tags:
@@ -108,6 +114,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/posts/{post_id}:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -140,6 +149,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdatePost
       tags:
@@ -160,6 +172,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeletePost
       tags:
@@ -173,6 +188,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/posts/{post_id}/comments:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -217,6 +235,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostCommentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreatePostComment
       tags:
@@ -247,6 +268,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostCommentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/posts/{post_id}/comments/{comment_id}/down:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -280,6 +304,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/community/posts/{post_id}/comments/{comment_id}/up:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -313,6 +342,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/community/posts/{post_id}/comments/{comment_id}/votes:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -345,6 +379,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/community/posts/{post_id}/comments/{post_comment_id}:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -379,6 +416,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostCommentResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdatePostComment
       tags:
@@ -401,6 +441,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostCommentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeletePostComment
       tags:
@@ -416,6 +459,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/posts/{post_id}/down:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -448,6 +494,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/community/posts/{post_id}/subscriptions:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -483,6 +534,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreatePostSubscription
       tags:
@@ -522,6 +576,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/posts/{post_id}/subscriptions/{subscription_id}:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -555,6 +612,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeletePostSubscription
       tags:
@@ -569,6 +629,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/posts/{post_id}/up:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -601,6 +664,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/community/posts/{post_id}/votes:
     parameters:
       - $ref: '#/components/parameters/PostId'
@@ -632,6 +700,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/community/topics:
     get:
       operationId: ListTopics
@@ -661,6 +732,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateTopic
       tags:
@@ -689,6 +763,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/topics/{topic_id}:
     parameters:
       - $ref: '#/components/parameters/TopicId'
@@ -713,6 +790,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateTopic
       tags:
@@ -732,6 +812,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteTopic
       tags:
@@ -744,6 +827,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/topics/{topic_id}/posts:
     parameters:
       - $ref: '#/components/parameters/TopicId'
@@ -786,6 +872,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/community/topics/{topic_id}/subscriptions:
     parameters:
       - $ref: '#/components/parameters/TopicId'
@@ -828,6 +917,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateTopicSubscription
       tags:
@@ -860,6 +952,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/topics/{topic_id}/subscriptions/{subscription_id}:
     parameters:
       - $ref: '#/components/parameters/TopicId'
@@ -893,6 +988,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateTopicSubscription
       tags:
@@ -912,6 +1010,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TopicSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteTopicSubscription
       tags:
@@ -926,6 +1027,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/community/users/{user_id}/comments:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -970,6 +1074,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostCommentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/community/users/{user_id}/posts:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -1012,6 +1119,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/guide/search:
     get:
       operationId: UnifiedSearch
@@ -1095,6 +1205,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UnifiedSearchResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/guide/user_images:
     post:
       operationId: CreateUserImage
@@ -1127,6 +1240,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CreateuserImageResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/guide/user_images/uploads:
     post:
       operationId: RequestUserImageUpload
@@ -1191,6 +1307,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/RequestUserImageUploadResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1200,6 +1319,13 @@ paths:
         - Articles
       summary: List Articles by Locale
       parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/PageAfter'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageBefore'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/PageSize'
         - name: sort_by
           in: query
           description: Sorts the articles by one of the accepted values
@@ -1240,6 +1366,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1272,6 +1401,10 @@ paths:
         Unlike other sideloads, translations are embedded within the article because they're
         not shared between resources.
         Section and category translations are only sideloaded if present.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/SortOrder'
+        - $ref: '#/components/parameters/Include'
       responses:
         "200":
           description: OK Response
@@ -1282,6 +1415,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateArticle
       tags:
@@ -1297,6 +1433,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: ArchiveArticle
       tags:
@@ -1311,6 +1450,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles/{article_id}/attachments:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1345,6 +1487,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleAttachmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}/attachments/block:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1371,6 +1516,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BlockArticleAttachmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}/attachments/inline:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1397,6 +1545,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/InlineArticleAttachmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}/bulk_attachments:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1425,6 +1576,11 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}/comments:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1461,6 +1617,13 @@ paths:
         |---------------|--------------
         | users         | authors
         | articles      | articles
+      parameters:
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/SortOrder'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/SortBy'
       responses:
         "200":
           description: description
@@ -1471,6 +1634,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleComment
       tags:
@@ -1504,6 +1670,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles/{article_id}/comments/{comment_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1532,6 +1701,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateComment
       tags:
@@ -1552,6 +1724,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteComment
       tags:
@@ -1565,6 +1740,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles/{article_id}/comments/{comment_id}/votes:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1600,6 +1778,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}/labels:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1632,6 +1813,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleLabelsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleLabel
       tags:
@@ -1651,6 +1835,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleLabelResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles/{article_id}/labels/{label_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1670,6 +1857,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles/{article_id}/source_locale:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1699,6 +1889,11 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}/subscriptions:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1749,6 +1944,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleSubscription
       tags:
@@ -1781,6 +1979,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles/{article_id}/subscriptions/{subscription_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1818,6 +2019,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeleteArticleSubscription
       tags:
@@ -1832,6 +2036,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/articles/{article_id}/up:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1848,6 +2055,7 @@ paths:
         #### Allowed for
 
         * End users
+        * Anonymous users (for voting)
       responses:
         "200":
           description: OK Response
@@ -1865,6 +2073,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/articles/{article_id}/votes:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1899,6 +2112,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/categories:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -1958,6 +2174,11 @@ paths:
         Translations are embedded within the category because they're
         not shared between resources.
       parameters:
+        - $ref: '#/components/parameters/PageAfter'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Page'
         - name: sort_by
           in: query
           description: Sorts the results by one of the accepted values
@@ -1985,6 +2206,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoriesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateCategory
       tags:
@@ -2015,6 +2239,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoryResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/categories/{category_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2051,6 +2278,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoryResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateCategory
       tags:
@@ -2073,6 +2303,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoryResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteCategory
       tags:
@@ -2087,6 +2320,9 @@ paths:
       responses:
         "204":
           description: No content
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/categories/{category_id}/articles:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2097,6 +2333,11 @@ paths:
         - Articles
       summary: List Articles in Category by Locale
       parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/PageAfter'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
         - name: sort_by
           in: query
           description: Sorts the articles by one of the accepted values
@@ -2137,6 +2378,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/categories/{category_id}/sections:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2201,6 +2445,10 @@ paths:
         not shared between resources.
         Category translations are only sideloaded if categories are.
       parameters:
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageAfter'
         - name: sort_by
           in: query
           description: Sorts the results by one of the accepted values
@@ -2228,6 +2476,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateSection
       tags:
@@ -2269,6 +2520,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BadRequestCreateSection'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/categories/{category_id}/source_locale:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2294,6 +2548,11 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/community/posts/{post_id}/comments/{post_comment_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2321,6 +2580,7 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/PostCommentResponseExample'
+      security: []
   /api/v2/help_center/{locale}/sections:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2384,6 +2644,11 @@ paths:
         not shared between resources.
         Category translations are only sideloaded if categories are.
       parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageAfter'
         - name: sort_by
           in: query
           description: Sorts the results by one of the accepted values
@@ -2411,6 +2676,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/{locale}/sections/{section_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2448,6 +2716,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateSection
       tags:
@@ -2498,6 +2769,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BadRequestUpdateSection'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteSection
       tags:
@@ -2512,6 +2786,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/sections/{section_id}/articles:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2522,6 +2799,11 @@ paths:
         - Articles
       summary: List Articles in Section by Locale
       parameters:
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/PageAfter'
+        - $ref: '#/components/parameters/Page'
         - name: sort_by
           in: query
           description: Sorts the articles by one of the accepted values
@@ -2562,6 +2844,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticle
       tags:
@@ -2592,6 +2877,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/sections/{section_id}/source_locale:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2620,6 +2908,9 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/sections/{section_id}/subscriptions:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2669,6 +2960,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateSectionSubscription
       tags:
@@ -2700,6 +2994,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/{locale}/sections/{section_id}/subscriptions/{subscription_id}:
     parameters:
       - $ref: '#/components/parameters/OptionalLocale'
@@ -2735,6 +3032,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeleteSectionSubscription
       tags:
@@ -2749,6 +3049,9 @@ paths:
       responses:
         "204":
           description: delete body
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles:
     get:
       operationId: ListArticlesNoLocale
@@ -2756,6 +3059,12 @@ paths:
         - Articles
       summary: List Articles
       parameters:
+        - $ref: '#/components/parameters/PageAfter'
+        - $ref: '#/components/parameters/LocaleQuery'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/PageSize'
         - name: sort_by
           in: query
           description: Sorts the articles by one of the accepted values
@@ -2796,6 +3105,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -2835,11 +3147,23 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateArticleNoLocale
       tags:
         - Articles
       summary: Update Article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArticleUpdateRequest'
+            examples:
+              default:
+                $ref: '#/components/examples/ArticleUpdateRequestExample'
       responses:
         "200":
           description: OK Response
@@ -2850,6 +3174,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: ArchiveArticleNoLocale
       tags:
@@ -2864,6 +3191,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/attachments:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -2897,6 +3227,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleAttachmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleAttachment
       tags:
@@ -2935,6 +3268,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleAttachmentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/attachments/{article_attachment_id}:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -2963,6 +3299,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleAttachmentResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/attachments/block:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -2988,6 +3327,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BlockArticleAttachmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/attachments/inline:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3013,6 +3355,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/InlineArticleAttachmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/bulk_attachments:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3040,6 +3385,11 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/comments:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3072,6 +3422,12 @@ paths:
         |---------------|--------------
         | users         | authors
         | articles      | articles
+      parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/SortOrder'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/Page'
       responses:
         "200":
           description: description
@@ -3082,6 +3438,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleCommentNoLocale
       tags:
@@ -3115,6 +3474,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/comments/{comment_id}:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3140,6 +3502,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateArticleCommentNoLocale
       tags:
@@ -3160,6 +3525,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteArticleCommentNoLocale
       tags:
@@ -3173,6 +3541,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/comments/{comment_id}/down:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3206,6 +3577,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/comments/{comment_id}/up:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3239,6 +3615,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/comments/{comment_id}/votes:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3271,6 +3652,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/down:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3286,6 +3670,7 @@ paths:
         #### Allowed for
 
         * End users
+        * Anonymous users - when anonymous voting feature has been enabled
       responses:
         "200":
           description: OK Response
@@ -3303,6 +3688,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/labels:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3334,6 +3724,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleLabelsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleLabelNoLocale
       tags:
@@ -3353,6 +3746,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleLabelResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/labels/{label_id}:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3371,6 +3767,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/source_locale:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3399,6 +3798,11 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/subscriptions:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3446,6 +3850,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleSubscriptionNoLocale
       tags:
@@ -3478,6 +3885,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/subscriptions/{subscription_id}:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3510,6 +3920,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeleteArticleSubscriptionNoLocale
       tags:
@@ -3524,6 +3937,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/translations:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3548,6 +3964,10 @@ paths:
 
         See [Pagination](/api-reference/introduction/pagination/).
       parameters:
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/SortOrder'
+        - $ref: '#/components/parameters/PerPage'
         - name: locales
           in: query
           description: |
@@ -3578,6 +3998,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateTranslation
       tags:
@@ -3610,6 +4033,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/translations/{locale}:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3633,6 +4059,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateTranslation
       tags:
@@ -3660,6 +4089,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/translations/missing:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3691,6 +4123,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/MissingTranslationsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/{article_id}/up:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3706,6 +4143,7 @@ paths:
         #### Allowed for
 
         * End users
+        * Anonymous users - when anonymous voting feature has been enabled
       responses:
         "200":
           description: OK Response
@@ -3723,6 +4161,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleUpVoteResponseExample'
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/{article_id}/votes:
     parameters:
       - $ref: '#/components/parameters/ArticleId'
@@ -3754,6 +4197,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/attachments:
     post:
       operationId: CreateAttachment
@@ -3790,6 +4236,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleAttachmentResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/attachments/{article_attachment_id}:
     parameters:
       - $ref: '#/components/parameters/ArticleAttachmentId'
@@ -3817,6 +4266,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleAttachmentResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeleteArticleAttachment
       tags:
@@ -3829,6 +4281,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/embeddable_search:
     get:
       operationId: EmbeddableArticleSearch
@@ -4025,6 +4480,9 @@ paths:
               schema:
                 type: string
               example: You have exceeded the limit per minute of Embeddable Search requested by an account. Please try again in 1 minute.
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/labels:
     get:
       operationId: ListAllArticleLabels
@@ -4054,6 +4512,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleLabelsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/articles/labels/{label_id}:
     parameters:
       - $ref: '#/components/parameters/LabelId'
@@ -4078,6 +4539,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleLabelResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeleteLabel
       tags:
@@ -4092,6 +4556,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/articles/search:
     get:
       operationId: ArticleSearch
@@ -4231,6 +4698,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleSearchResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/categories:
     get:
       operationId: ListCategoriesNoLocale
@@ -4286,6 +4756,10 @@ paths:
         Translations are embedded within the category because they're
         not shared between resources.
       parameters:
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
         - name: sort_by
           in: query
           description: Sorts the results by one of the accepted values
@@ -4313,19 +4787,48 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoriesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateCategoryNoLocale
       tags:
         - Categories
       summary: Create Category
       description: |
-        You must specify a category name and locale. The locale can be omitted if it's specified
-        in the URL. Optionally, you can specify multiple [translations](/api-reference/help_center/help-center-api/translations) for
-        the category. The specified locales must be enabled for the current Help Center.
+        You must specify a category name and locale, unless you specify multiple
+        [translations](/api-reference/help_center/help-center-api/translations) instead — in that
+        case the name and locale are taken from the translations and the top-level `name`/`locale`
+        fields are not needed. The locale can also be omitted if it's specified in the URL. The
+        specified locales must be enabled for the current Help Center.
 
         #### Allowed for
 
         * Help Center managers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryPostRequest'
+            examples:
+              default:
+                value:
+                  category:
+                    description: This category contains a collection of super hero tricks
+                    locale: en-us
+                    name: Super Hero Tricks
+                    position: 2
+              translations:
+                value:
+                  category:
+                    position: 2
+                    translations:
+                      - body: This category contains a collection of Super Hero tricks
+                        locale: en-us
+                        title: Super Hero Tricks
+                      - body: Cette categorie contient une collection de trucs super heros
+                        locale: fr
+                        title: Trucs Super Heros
       responses:
         "201":
           description: OK Response
@@ -4343,6 +4846,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoryResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/categories/{category_id}:
     parameters:
       - $ref: '#/components/parameters/CategoryId'
@@ -4376,6 +4882,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoryResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateCategoryNoLocale
       tags:
@@ -4388,6 +4897,16 @@ paths:
         #### Allowed for
 
         * Help Center managers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryPutRequest'
+            examples:
+              default:
+                value:
+                  category:
+                    position: 2
       responses:
         "200":
           description: OK Response
@@ -4398,6 +4917,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CategoryResponseExample'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteCategoryNoLocale
       tags:
@@ -4412,6 +4934,9 @@ paths:
       responses:
         "204":
           description: No content
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/categories/{category_id}/articles:
     parameters:
       - $ref: '#/components/parameters/CategoryId'
@@ -4461,6 +4986,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/categories/{category_id}/sections:
     parameters:
       - $ref: '#/components/parameters/CategoryId'
@@ -4549,6 +5077,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateSectionByCategory
       tags:
@@ -4564,6 +5095,34 @@ paths:
         #### Allowed for
 
         * Agents
+
+        `user_segment_id` and `manageable_by` are not accepted on this endpoint. Sending
+        either one returns a `422 Unprocessable Content`, even though they are valid
+        section properties elsewhere.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionPostRequest'
+            examples:
+              default:
+                value:
+                  section:
+                    description: This section contains articles on flight instruments
+                    locale: en-us
+                    name: Avionics
+                    position: 2
+              translations:
+                value:
+                  section:
+                    position: 2
+                    translations:
+                      - body: This section contains articles on flight instruments
+                        locale: en-us
+                        title: Avionics
+                      - body: Cette section contient des articles sur les instruments de vol
+                        locale: fr
+                        title: Avionique
       responses:
         "201":
           description: description
@@ -4590,6 +5149,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BadRequestCreateSection'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/categories/{category_id}/source_locale:
     parameters:
       - $ref: '#/components/parameters/CategoryId'
@@ -4614,6 +5176,11 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/categories/{category_id}/translations:
     parameters:
       - $ref: '#/components/parameters/CategoryId'
@@ -4668,6 +5235,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateTranslationByCategoryNoLocale
       tags:
@@ -4698,6 +5268,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/categories/{category_id}/translations/{locale}:
     parameters:
       - $ref: '#/components/parameters/CategoryId'
@@ -4721,6 +5294,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateTranslationByCategoryNoLocale
       tags:
@@ -4748,6 +5324,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/categories/{category_id}/translations/missing:
     parameters:
       - $ref: '#/components/parameters/CategoryId'
@@ -4779,6 +5358,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/MissingTranslationsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
+        - oauth2:
+            - hc:write
   /api/v2/help_center/community_posts/search:
     get:
       operationId: CommunityPostSearch
@@ -4871,6 +5455,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommunityPostSearchResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/deflection/suggestions:
     get:
       operationId: ListDeflectionSuggestions
@@ -4904,6 +5491,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/DeflectionSuggestionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/incremental/articles:
     get:
       operationId: ListArticlesIncremental
@@ -4911,6 +5501,10 @@ paths:
         - Articles
       summary: List Articles Incrementally
       parameters:
+        - $ref: '#/components/parameters/LocaleQuery'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
         - name: sort_by
           in: query
           description: Sorts the articles by one of the accepted values
@@ -4951,6 +5545,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
+        - oauth2:
+            - hc:write
   /api/v2/help_center/locales:
     get:
       operationId: ListLocales
@@ -4971,6 +5570,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/LocalesWithDefaultResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/sections:
     get:
       operationId: ListSectionsNoLocale
@@ -5030,6 +5632,12 @@ paths:
         not shared between resources.
         Category translations are only sideloaded if categories are.
       parameters:
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/LocaleQuery'
+        - $ref: '#/components/parameters/PageAfter'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/PageSize'
         - name: sort_by
           in: query
           description: Sorts the results by one of the accepted values
@@ -5057,6 +5665,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/sections/{section_id}:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5091,6 +5702,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateSectionNoLocale
       tags:
@@ -5141,6 +5755,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BadRequestUpdateSection'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteSectionNoLocale
       tags:
@@ -5155,6 +5772,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/sections/{section_id}/articles:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5164,6 +5784,10 @@ paths:
         - Articles
       summary: List Articles in Section
       parameters:
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/LocaleQuery'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/PerPage'
         - name: sort_by
           in: query
           description: Sorts the articles by one of the accepted values
@@ -5204,6 +5828,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateArticleBySection
       tags:
@@ -5234,6 +5861,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticleResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/sections/{section_id}/source_locale:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5261,6 +5891,11 @@ paths:
                 description: Empty response
                 example: ""
               example: ""
+      security:
+        - oauth2:
+            - hc:write
+        - oauth2:
+            - hc:read
   /api/v2/help_center/sections/{section_id}/subscriptions:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5297,6 +5932,12 @@ paths:
 
         To sideload the section translations, specify the `translations` sideload in
         addition to `sections`.
+      parameters:
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/PageAfter'
+        - $ref: '#/components/parameters/PerPage'
       responses:
         "200":
           description: OK Response
@@ -5307,6 +5948,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateSectionSubscriptionNoLocale
       tags:
@@ -5338,6 +5982,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/sections/{section_id}/subscriptions/{subscription_id}:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5370,6 +6017,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/SectionSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeleteSectionSubscriptionNoLocale
       tags:
@@ -5384,6 +6034,9 @@ paths:
       responses:
         "204":
           description: delete body
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/sections/{section_id}/translations:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5438,6 +6091,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateTranslationBySectionNoLocale
       tags:
@@ -5468,6 +6124,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/sections/{section_id}/translations/{locale}:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5491,6 +6150,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateTranslationBySectionNoLocale
       tags:
@@ -5518,6 +6180,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/TranslationResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/sections/{section_id}/translations/missing:
     parameters:
       - $ref: '#/components/parameters/SectionId'
@@ -5549,6 +6214,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/MissingTranslationsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
+        - oauth2:
+            - hc:write
   /api/v2/help_center/service_catalog/items:
     parameters:
       - $ref: '#/components/parameters/PageAfter'
@@ -5581,6 +6251,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ServiceCatalogItemsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/service_catalog/items/{item_id}:
     parameters:
       - $ref: '#/components/parameters/ItemId'
@@ -5605,6 +6278,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ServiceCatalogItemResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/service_catalog/items/search:
     parameters:
       - $ref: '#/components/parameters/ServiceCatalogItemsSearchQuery'
@@ -5638,6 +6314,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ServiceCatalogItemsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/sessions:
     get:
       operationId: ShowHelpCenterSession
@@ -5658,6 +6337,7 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/HelpCenterSessionResponseExample'
+      security: []
   /api/v2/help_center/translations/{translation_id}:
     parameters:
       - $ref: '#/components/parameters/TranslationId'
@@ -5675,6 +6355,9 @@ paths:
       responses:
         "204":
           description: Delete response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/user_segments:
     get:
       operationId: ListUserSegments
@@ -5716,6 +6399,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSegmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateUserSegment
       tags:
@@ -5744,6 +6430,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BadRequestCreateUserSegment'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/user_segments/{user_segment_id}:
     parameters:
       - $ref: '#/components/parameters/UserSegmentId'
@@ -5773,6 +6462,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSegmentResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     put:
       operationId: UpdateUserSegment
       tags:
@@ -5801,6 +6493,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/BadRequestUpdateUserSegment'
+      security:
+        - oauth2:
+            - hc:write
     delete:
       operationId: DeleteUserSegment
       tags:
@@ -5813,6 +6508,9 @@ paths:
       responses:
         "204":
           description: Response when the object was deleted
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/user_segments/{user_segment_id}/sections:
     parameters:
       - $ref: '#/components/parameters/UserSegmentId'
@@ -5839,6 +6537,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSegmentSectionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/user_segments/{user_segment_id}/topics:
     parameters:
       - $ref: '#/components/parameters/UserSegmentId'
@@ -5872,6 +6573,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSegmentTopicsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/user_segments/applicable:
     get:
       operationId: ListUserSegmentsApplicable
@@ -5913,6 +6617,11 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSegmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
+        - oauth2:
+            - hc:write
   /api/v2/help_center/users/{user_id}/articles:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -5922,6 +6631,10 @@ paths:
         - Articles
       summary: List Articles by User
       parameters:
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/LocaleQuery'
+        - $ref: '#/components/parameters/PerPage'
         - name: sort_by
           in: query
           description: Sorts the articles by one of the accepted values
@@ -5962,6 +6675,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ArticlesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/users/{user_id}/comments:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -5992,6 +6708,10 @@ paths:
         |---------------|--------------
         | users         | authors
         | articles      | articles
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Include'
       responses:
         "200":
           description: description
@@ -6002,6 +6722,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/CommentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/users/{user_id}/subscriptions:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -6037,6 +6760,10 @@ paths:
         | questions     | questions     | question subscriptions
         | topics        | topics        | topic subscriptions
         | translations  | translations  | article or section subscriptions
+      parameters:
+        - $ref: '#/components/parameters/Include'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
       responses:
         "200":
           description: OK Response
@@ -6047,6 +6774,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/ContentSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/users/{user_id}/user_segments:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -6074,6 +6804,9 @@ paths:
 
         See [Pagination](/api-reference/introduction/pagination/).
       parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
         - name: built_in
           in: query
           description: Only built_in user segments if true, only custom user segments if false
@@ -6090,6 +6823,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSegmentsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/users/{user_id}/user_subscriptions:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -6144,6 +6880,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSubscriptionsResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     post:
       operationId: CreateUserSubscriptionByUserId
       tags:
@@ -6194,6 +6933,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserSubscriptionResponseExample'
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/users/{user_id}/user_subscriptions/{subscription_id}:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -6214,6 +6956,9 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
   /api/v2/help_center/users/{user_id}/votes:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -6249,6 +6994,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/votes:
     get:
       operationId: ListVotesNoUser
@@ -6278,6 +7026,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/UserVotesResponseExample'
+      security:
+        - oauth2:
+            - hc:read
   /api/v2/help_center/votes/{vote_id}:
     parameters:
       - $ref: '#/components/parameters/VoteId'
@@ -6313,6 +7064,9 @@ paths:
               examples:
                 default:
                   $ref: '#/components/examples/VoteResponseExample'
+      security:
+        - oauth2:
+            - hc:read
     delete:
       operationId: DeleteVote
       tags:
@@ -6325,6 +7079,408 @@ paths:
       responses:
         "204":
           description: Default success response
+      security:
+        - oauth2:
+            - hc:write
+  /hc/api/v2/applications:
+    get:
+      operationId: ListApplications
+      tags:
+        - Applications
+      summary: List Applications
+      description: |
+        Lists the employee-facing application catalog: applications synced from the
+        account's identity provider, paginated and optionally filtered. Proxied by
+        Help Center to the saas-management service; applications an admin has
+        hidden from employees are excluded upstream.
+
+        #### Allowed for
+
+        * Agents, admins
+
+        #### Pagination
+
+        * Offset pagination (page and per_page)
+      parameters:
+        - name: page
+          in: query
+          description: 1-based page number. Rejected (400) if not a positive integer.
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+          example: 1
+        - name: per_page
+          in: query
+          description: Page size. Defaults to 20. Rejected (400) if not an integer between 1 and 100.
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+          example: 20
+        - name: search
+          in: query
+          description: Case-insensitive substring match against the application name and description.
+          schema:
+            type: string
+          example: slack
+        - name: categories
+          in: query
+          description: Filter to applications carrying any of the given categories. Repeatable.
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+          example:
+            - Analytics
+            - Communication
+      responses:
+        "200":
+          description: A page of the employee-facing application catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationsResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/ApplicationsResponseExample'
+        "400":
+          description: Invalid page or per_page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformErrorResponse'
+              example:
+                error:
+                  message: Invalid value for the page parameter. Must be an integer.
+                  title: Invalid attribute
+        "403":
+          description: Forbidden (saas-management feature disabled for the account)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformErrorResponse'
+        "503":
+          description: The saas-management service is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: ServiceUnavailable
+      security:
+        - oauth2:
+            - hc:read
+  /hc/api/v2/applications/{application_id}:
+    parameters:
+      - name: application_id
+        in: path
+        description: Opaque application id, as returned in the List Applications response's `id` field.
+        required: true
+        schema:
+          type: string
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+    get:
+      operationId: GetApplication
+      tags:
+        - Applications
+      summary: Get Application
+      description: |
+        Returns one application from the employee-facing catalog. Proxied by Help
+        Center to the saas-management service. A 404 covers both "no application
+        with that id on the account" and "an admin has hidden it from employees";
+        the caller does not need to tell the cases apart.
+
+        #### Allowed for
+
+        * Agents, admins
+      responses:
+        "200":
+          description: The application
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationObject'
+              examples:
+                default:
+                  $ref: '#/components/examples/ApplicationResponseExample'
+        "403":
+          description: Forbidden (saas-management feature disabled for the account)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformErrorResponse'
+        "404":
+          description: No visible application with that id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: NotFound
+        "503":
+          description: The saas-management service is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: ServiceUnavailable
+      security:
+        - oauth2:
+            - hc:read
+  /hc/api/v2/applications/{application_id}/access_requests:
+    parameters:
+      - name: application_id
+        in: path
+        description: Opaque application id, as returned in the List Applications response's `id` field.
+        required: true
+        schema:
+          type: string
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+    post:
+      operationId: CreateApplicationAccessRequest
+      tags:
+        - Applications
+      summary: Create Access Request
+      description: |
+        Creates an access request for the application on the caller's behalf,
+        backed by a Classic ticket. Proxied by Help Center to the saas-management
+        service.
+
+        #### Allowed for
+
+        * Agents, admins
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationAccessRequestRequest'
+            examples:
+              default:
+                value:
+                  business_justification: Need Slack for team communication
+      responses:
+        "201":
+          description: The created access request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationAccessRequestResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/ApplicationAccessRequestResponseExample'
+        "403":
+          description: Forbidden (saas-management feature disabled for the account)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformErrorResponse'
+        "503":
+          description: |
+            The saas-management service is unavailable or rejected the request; the
+            upstream status and failure kind are returned in the body. A missing or
+            invalid business_justification surfaces here as an upstream 400.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  failure_kind:
+                    type: string
+                    nullable: true
+                  upstream_status:
+                    type: integer
+                    nullable: true
+              example:
+                error: ServiceUnavailable
+                failure_kind: upstream_error
+                upstream_status: 500
+      security:
+        - oauth2:
+            - hc:write
+  /hc/api/v2/applications/{application_id}/access_requests/latest:
+    parameters:
+      - name: application_id
+        in: path
+        description: Opaque application id, as returned in the List Applications response's `id` field.
+        required: true
+        schema:
+          type: string
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+    get:
+      operationId: GetLatestApplicationAccessRequest
+      tags:
+        - Applications
+      summary: Get Latest Access Request
+      description: |
+        Returns the caller's most recent unfinished access request for the
+        application, or 404 when there is none. Proxied by Help Center to the
+        saas-management service.
+
+        #### Allowed for
+
+        * Agents, admins
+      responses:
+        "200":
+          description: The caller's latest unfinished access request for this application
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationAccessRequestTicketResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/ApplicationAccessRequestTicketResponseExample'
+        "403":
+          description: Forbidden (saas-management feature disabled for the account)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformErrorResponse'
+        "404":
+          description: No unfinished access request for this application; the response has no body
+        "503":
+          description: The saas-management service is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: ServiceUnavailable
+      security:
+        - oauth2:
+            - hc:read
+  /hc/api/v2/applications/{application_id}/access_status:
+    parameters:
+      - name: application_id
+        in: path
+        description: Opaque application id, as returned in the List Applications response's `id` field.
+        required: true
+        schema:
+          type: string
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+    get:
+      operationId: GetApplicationAccessStatus
+      tags:
+        - Applications
+      summary: Get Application Access Status
+      description: |
+        Returns the caller's own IdP access status for one application. Answers
+        "do I have access", never another user's; there is no way to pass a
+        different target user. Proxied by Help Center to the saas-management
+        service, with the caller's Doorman headers forwarded so the upstream
+        sees the acting agent, not Help Center.
+
+        An application that exists but is hidden from employees answers 200 with
+        `access_status` set to `unknown`. A 404 means no application with that id
+        exists on the account (or it was deleted).
+
+        #### Allowed for
+
+        * Agents, admins
+      responses:
+        "200":
+          description: The caller's access status for this application
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationAccessStatusResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/ApplicationAccessStatusResponseExample'
+        "403":
+          description: Forbidden (saas-management feature disabled for the account)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformErrorResponse'
+        "404":
+          description: No application with that id on the account
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: NotFound
+        "503":
+          description: The saas-management service is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: ServiceUnavailable
+      security:
+        - oauth2:
+            - hc:read
+  /hc/api/v2/applications/filters:
+    get:
+      operationId: ListApplicationFilters
+      tags:
+        - Applications
+      summary: List Application Filters
+      description: |
+        Returns the filter dimensions (and their options) the applications page
+        renders, in display order. Proxied by Help Center to the saas-management
+        service.
+
+        #### Allowed for
+
+        * Agents, admins
+      responses:
+        "200":
+          description: The filter dimensions and their selectable options
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationFiltersResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/ApplicationFiltersResponseExample'
+        "403":
+          description: Forbidden (saas-management feature disabled for the account)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformErrorResponse'
+        "503":
+          description: The saas-management service is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: ServiceUnavailable
+      security:
+        - oauth2:
+            - hc:read
   /hc/api/v2/articles/featured:
     get:
       operationId: ListFeaturedArticles
@@ -6396,8 +7552,307 @@ paths:
                     stripped_title: How to Search Articles
                     title: How to Search Articles
                     url: https://example.zendesk.com/hc/en-us/articles/67890-search-tips
+      security:
+        - oauth2:
+            - hc:read
 components:
   schemas:
+    ApplicationAccessRequestRequest:
+      type: object
+      properties:
+        business_justification:
+          type: string
+          description: Why the caller needs access. Forwarded to the access request ticket.
+          example: Need Slack for team communication
+      required:
+        - business_justification
+    ApplicationAccessRequestResponse:
+      type: object
+      description: The created access request, echoed back with the request fields.
+      properties:
+        application_id:
+          type: string
+          description: Echoed from the request.
+          example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        application_name:
+          type: string
+          description: The application record's name, not the one in the request body.
+          example: Slack
+        business_justification:
+          type: string
+          description: Echoed from the request.
+          example: Need Slack for team communication
+        status:
+          type: string
+          description: Classic ticket status as returned by the create call. A ticket created without an explicit status gets Classic's default, "new".
+          example: new
+        ticket_id:
+          type: integer
+          format: int64
+          description: Classic ticket id backing the access request.
+          example: 99
+      required:
+        - ticket_id
+        - application_id
+        - application_name
+        - business_justification
+        - status
+    ApplicationAccessRequestTicketResponse:
+      type: object
+      description: The caller's latest unfinished access request, as a Classic ticket flattened so the application is readable without a second call. Proxied verbatim from the saas-management service (openapi/schemas/AccessRequestTicket.yaml).
+      properties:
+        application_id:
+          type: string
+          description: The application's opaque id, resolved separately from application_name against the account's own synced applications. Empty when the app is missing, deleted, or hidden from employees, regardless of whether application_name is populated.
+          example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        application_name:
+          type: string
+          description: The application record's name, resolved from the Classic lookup field; empty when that record no longer resolves.
+          example: Slack
+        business_justification:
+          type: string
+          description: Read from the Business Justification ticket field, falling back to `description` on a ticket created before that field existed.
+          example: Need Slack for team communication
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-07-28T09:14:03Z"
+        description:
+          type: string
+          description: The ticket's first comment.
+          example: Need Slack for team communication
+        id:
+          type: integer
+          format: int64
+          description: Classic ticket id backing the access request.
+          example: 99
+        requester_id:
+          type: integer
+          format: int64
+          description: Zendesk user id of the employee who requested access.
+          example: 42
+        status:
+          type: string
+          description: Classic ticket status, not the access request's own state.
+          example: open
+        subject:
+          type: string
+          example: 'Access request: Slack'
+      required:
+        - id
+        - subject
+        - description
+        - status
+        - requester_id
+        - created_at
+        - application_id
+        - application_name
+        - business_justification
+    ApplicationAccessStatusResponse:
+      type: object
+      description: |
+        The caller's IdP access status for one application, proxied verbatim from the
+        saas-management service.
+      properties:
+        access_evidence:
+          type: object
+          description: Present only when access_status is granted.
+          properties:
+            last_seen_at:
+              type: string
+              format: date-time
+              description: When sync last observed this assignment edge as active.
+              example: "2026-09-24T12:00:00Z"
+            source:
+              type: string
+              description: How access was proven; a direct assignment or a group-derived one.
+              enum:
+                - direct
+                - group
+              example: direct
+          nullable: true
+          required:
+            - source
+            - last_seen_at
+        access_status:
+          type: string
+          description: Whether the caller has IdP application access. `unknown` covers cases where access cannot yet be proven or disproven, including an application that is hidden from employees.
+          enum:
+            - granted
+            - not_granted
+            - unknown
+          example: granted
+      required:
+        - access_status
+    ApplicationFiltersResponse:
+      type: object
+      description: |
+        The ordered set of filter dimensions the applications page renders, each with
+        its selectable options. Proxied verbatim from the saas-management service.
+      properties:
+        filters:
+          type: array
+          description: Filter dimensions in display order. May be empty.
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+                description: |
+                  Identifies the dimension and matches the List Applications query-param
+                  name, so an option's `value` is sent straight back onto that param.
+                enum:
+                  - categories
+                example: categories
+              options:
+                type: array
+                description: Selectable values for this dimension, in display order.
+                items:
+                  type: object
+                  properties:
+                    label:
+                      type: string
+                      description: |
+                        Display text, present only for options whose text is account data
+                        (a category name). Absent for enum options, which the client
+                        localizes from `value`.
+                      example: Analytics
+                    value:
+                      type: string
+                      description: The token sent back as the filter param value.
+                      example: Analytics
+                  required:
+                    - value
+            required:
+              - key
+              - options
+      required:
+        - filters
+    ApplicationObject:
+      type: object
+      description: |
+        One application in the employee-facing catalog. Proxied verbatim from the
+        saas-management service; the field-level contract there
+        (zendesk/saas-management openapi/schemas/EmployeeApplication.yaml) is authoritative.
+      properties:
+        categories:
+          type: array
+          description: Application categories (enrichment data, may be empty).
+          items:
+            type: string
+        classification:
+          type: string
+          description: '`normal` is a standard managed app; `bookmark` is a hyperlink tile, not a managed SSO app.'
+          enum:
+            - normal
+            - bookmark
+          example: normal
+        description:
+          type: string
+          description: Short catalog description of the application (may be empty).
+          example: Team messaging and collaboration platform
+        external_id:
+          type: string
+          description: Original ID in the identity provider.
+          example: 0oa1abc001
+        hero_image_url:
+          type: string
+          description: Catalog hero image URL, may be empty.
+          nullable: true
+        homepage:
+          type: string
+          description: The application's landing URL — the provider's value first, then the catalog's homepage_url fallback when the provider supplies none; empty when neither has one.
+          nullable: true
+        icon_url:
+          type: string
+          description: URL to the application's logo/icon (provider logo, falling back to the catalog logo).
+          nullable: true
+        id:
+          type: string
+          description: Opaque, globally-unique application id (ULID, 26-char Crockford base32). Carries no provider or external_id information; use the separate `provider`/`external_id` fields for that.
+          example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        last_synced_at:
+          type: string
+          format: date-time
+          description: When this application was last synced from the identity provider.
+          nullable: true
+        long_description:
+          type: string
+          description: Full catalog description of the application (may be empty).
+        name:
+          type: string
+          description: Display name of the application.
+          example: Slack
+        origin:
+          type: string
+          description: Strongest provider-neutral source fact exposed by the IdP; absent until a pre-migration row resyncs.
+          enum:
+            - provider-defined
+            - external
+            - custom
+            - unknown
+          example: provider-defined
+        provider:
+          type: string
+          description: Raw provider slug clients key off.
+          enum:
+            - okta
+            - microsoftentrasaas
+          example: okta
+        source:
+          type: string
+          description: Human-facing provider label.
+          example: Okta
+        status:
+          type: string
+          description: Application status from the identity provider.
+          enum:
+            - active
+            - inactive
+          example: active
+        tags:
+          type: array
+          description: Tags for filtering and grouping (enrichment data, may be empty).
+          items:
+            type: string
+      required:
+        - id
+        - external_id
+        - name
+        - description
+        - status
+        - source
+        - provider
+        - classification
+        - categories
+        - tags
+    ApplicationsResponse:
+      type: object
+      description: A page of the employee-facing application catalog.
+      properties:
+        applications:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationObject'
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 20
+        total_count:
+          type: integer
+          description: Applications matching the active filters before the page slice.
+          example: 42
+        total_pages:
+          type: integer
+          example: 3
+      required:
+        - applications
+        - total_count
+        - page
+        - per_page
+        - total_pages
     ArticleAttachmentObject:
       type: object
       properties:
@@ -6491,6 +7946,10 @@ components:
           type: string
           description: The time the article was created
           readOnly: true
+        downvote_count:
+          type: integer
+          description: The number of downvotes
+          readOnly: true
         draft:
           type: boolean
           description: True if the translation for the current locale is a draft; false otherwise. false by default. Can be set when creating but not when updating. For updating, see Translations
@@ -6547,6 +8006,10 @@ components:
         updated_at:
           type: string
           description: The time the article was last updated
+          readOnly: true
+        upvote_count:
+          type: integer
+          description: The number of upvotes
           readOnly: true
         url:
           type: string
@@ -6634,6 +8097,153 @@ components:
           description: |
             The portion of an article that is relevant to the search query, with matching words or phrases delimited by <em></em> tags. Example: a query for `carrot potato` might return the snippet `...don't confuse <em>carrots</em> with <em>potatoes</em>...`
           readOnly: true
+    ArticleUpdateRequest:
+      type: object
+      properties:
+        article:
+          type: object
+          description: |
+            Only the properties documented here are applied to the article. Any other
+            key does not change the article.
+          properties:
+            author_id:
+              type: integer
+              description: |
+                The id of the user to set as the article's author. `null`, `false`, or
+                omission is a no-op: the author is left unchanged. There is no way to
+                clear the author via this property.
+            block_attachment_ids:
+              type: array
+              description: |
+                The full set of block (non-inline) attachment ids for this article; the
+                previous set is entirely replaced by the given set. Omit the property to
+                leave block attachments unchanged; send `[]` to detach every block
+                attachment. Do not send `null` — sending it alone is rejected with a
+                400 (a `TypeError` from the same internal concatenation, but this time
+                caught by the controller). Sending it together with an explicit
+                `inline_attachment_ids: null` still 500s, because `inline_attachment_ids`
+                is evaluated first.
+              items:
+                type: integer
+            comments_disabled:
+              type: boolean
+              description: |
+                True if comments are disabled; false otherwise. `null` is accepted and
+                treated the same as `false` (enables comments) — it is not a no-op.
+              nullable: true
+            content_tag_ids:
+              type: array
+              description: |
+                The full set of content tag ids attached to this article; the previous
+                set is entirely replaced by the given set. `null` and `[]` are
+                equivalent and both remove every content tag. Omit the property to
+                leave content tags unchanged. Only available on certain plans; ignored
+                otherwise.
+              items:
+                type: string
+              nullable: true
+            inline_attachment_ids:
+              type: array
+              description: |
+                The full set of inline attachment ids for this article; the previous
+                set is entirely replaced by the given set. Omit the property to leave
+                inline attachments unchanged; send `[]` to detach every inline
+                attachment. Do not send `null` — it currently causes an uncaught 500
+                (`nil` is on the left side of an internal array concatenation with
+                `block_attachment_ids`, so `NoMethodError` is raised and not rescued).
+              items:
+                type: integer
+            label_names:
+              type: array
+              description: |
+                An array of label names associated with this article. Only available on
+                certain plans; ignored otherwise. Omit the property to leave labels
+                unchanged; send `[]` to remove every label. Do not send `null` — it is
+                rejected with a 400 (must be an array of strings).
+              items:
+                type: string
+            owner:
+              type: object
+              description: |
+                Assigns ownership of the article. Set to `null` to unassign ownership.
+                When present, both `id` and `type` are required together — a partial
+                object (e.g. `type` without `id`) is rejected with a 500, not a 400, so
+                always send both keys or omit the property entirely. Only takes effect
+                when the account has the article-owner feature; otherwise the property
+                is silently ignored.
+              properties:
+                id:
+                  type: integer
+                  description: The id of the owning user or group.
+                type:
+                  type: string
+                  description: Whether `id` refers to a user or a group.
+                  enum:
+                    - user
+                    - group
+              nullable: true
+              required:
+                - id
+                - type
+            permission_group_id:
+              type: integer
+              description: |
+                The id of the permission group which defines who can edit and publish
+                this article. `null`, `false`, or omission is a no-op: the permission
+                group is left unchanged.
+            position:
+              type: integer
+              description: |
+                The position of this article in the article list. `0` is a valid
+                position and is applied. `null`, `false`, or omission leaves the
+                position unchanged.
+            promoted:
+              type: boolean
+              description: |
+                True if this article is promoted; false otherwise. `null` is accepted
+                and treated the same as `false` (demotes the article) — it is not a
+                no-op.
+              nullable: true
+            section_id:
+              type: integer
+              description: |
+                The id of the section to move the article into. `null`, `false`, or
+                omission is a no-op: the section is left unchanged.
+            source_locale:
+              type: string
+              description: |
+                The locale to make the source (default) translation of the article.
+                Do not send `null` — it currently causes a 500.
+            theme:
+              type: string
+              description: |
+                The identifier of an alternate template assigned to this article. Set
+                to `null` to remove the alternate-template assignment and revert the
+                article to the default template for its type.
+              nullable: true
+            user_segment_id:
+              type: integer
+              description: |
+                The id of the user segment which defines who can see this article.
+                Set to `null` to make the article visible to everyone (unrestrict
+                viewing). Omit to leave the current restriction unchanged. Only one of
+                `user_segment_id` or `user_segment_ids` may be supplied in the same
+                request; supplying both is rejected with a 400.
+              nullable: true
+            user_segment_ids:
+              type: array
+              description: |
+                List of user segment ids which define who can view this article. `null`
+                and `[]` are equivalent and both unrestrict viewing (make the article
+                visible to everyone). Omit to leave the current restriction unchanged.
+                For Enterprise plans this may contain more than one id. Only one of
+                `user_segment_id` or `user_segment_ids` may be supplied in the same
+                request; supplying both is rejected with a 400.
+              items:
+                type: integer
+              nullable: true
+      required:
+        - article
     ArticlesResponse:
       type: object
       properties:
@@ -6715,6 +8325,78 @@ components:
         - id
         - name
         - locale
+    CategoryPostRequest:
+      type: object
+      properties:
+        category:
+          type: object
+          properties:
+            description:
+              type: string
+              description: The description of the category in the source locale
+              example: This category contains a collection of super hero tricks
+            locale:
+              type: string
+              description: |
+                The source locale of the category. Required together with `name` unless
+                `translations` is provided, in which case the source locale is taken from
+                the first translation.
+              example: en-us
+            name:
+              type: string
+              description: |
+                The name of the category in the source locale. Required together with `locale`
+                unless `translations` is provided instead.
+              example: Super Hero Tricks
+            position:
+              type: integer
+              description: The position of this category relative to other categories
+              example: 2
+            translations:
+              type: array
+              description: |
+                Translations of the category into multiple locales. Use this instead of
+                `name`/`locale`/`description` to create the category with more than one
+                locale at a time.
+              items:
+                type: object
+                properties:
+                  body:
+                    type: string
+                    description: The description of the category in this locale
+                  hidden:
+                    type: boolean
+                    description: Whether the translation is a draft
+                  id:
+                    type: integer
+                    description: |
+                      The id of an existing translation. Categories have no existing
+                      translations at creation time, so this is not normally needed here.
+                  locale:
+                    type: string
+                    description: The locale of this translation
+                  out_of_date:
+                    type: boolean
+                    description: Whether the translation is outdated
+                  title:
+                    type: string
+                    description: The name of the category in this locale
+      required:
+        - category
+    CategoryPutRequest:
+      type: object
+      properties:
+        category:
+          type: object
+          properties:
+            position:
+              type: integer
+              description: |
+                The position of this category relative to other categories. This is the only
+                category property this endpoint updates.
+              example: 2
+      required:
+        - category
     CategoryResponse:
       type: object
       properties:
@@ -7607,6 +9289,47 @@ components:
         id:
           type: string
           description: Unique identifier for the search request.
+    KnowledgeQuickAnswersTranslationRequest:
+      type: object
+      properties:
+        from_locale:
+          type: string
+          description: The locale of the input texts (e.g., "en-us").
+          maxLength: 35
+        search_id:
+          type: string
+          description: Unique identifier for tracking the search request that generated the quick answer.
+        texts:
+          type: array
+          description: The text to translate, the quick answer. Exactly 1 item, non-blank, at most 2000 characters.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 2000
+            pattern: \S
+          minItems: 1
+          maxItems: 1
+        ticket_id:
+          type: integer
+          description: The ID of the ticket the quick answer is being translated for.
+        to_locale:
+          type: string
+          description: The locale to translate the texts into (e.g., "de").
+          maxLength: 35
+      required:
+        - texts
+        - from_locale
+        - to_locale
+        - ticket_id
+        - search_id
+    KnowledgeQuickAnswersTranslationResponse:
+      type: object
+      properties:
+        translations:
+          type: array
+          description: The translated texts, in the same order as the input texts.
+          items:
+            type: string
     KnowledgeSuggestionsRequest:
       type: object
       properties:
@@ -7795,6 +9518,30 @@ components:
           type: integer
           description: The total number of categories in the Help Center (before section/article filtering)
           readOnly: true
+    PlatformErrorResponse:
+      type: object
+      description: |
+        Error body rendered by the Help Center platform's error handlers
+        (`render_failure`/`deny_access`): parameter-validation failures (400)
+        and access denial (403), including when the saas-management feature is
+        disabled for the account.
+      properties:
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+              description: Human-readable explanation of the failure.
+              example: You do not have access to this page. Please contact the account owner of this help desk for further help.
+            title:
+              type: string
+              description: Short error title.
+              example: Forbidden
+          required:
+            - title
+            - message
+      required:
+        - error
     PostCommentObject:
       type: object
       properties:
@@ -8055,6 +9802,74 @@ components:
       required:
         - name
         - locale
+    SectionPostRequest:
+      type: object
+      properties:
+        section:
+          type: object
+          properties:
+            description:
+              type: string
+              description: The description of the section in the source locale
+              example: This section contains articles on flight instruments
+            locale:
+              type: string
+              description: |
+                The source locale of the section. Required together with `name` unless
+                `translations` is provided, in which case the source locale is taken from
+                the first translation.
+              example: en-us
+            name:
+              type: string
+              description: |
+                The name of the section in the source locale. Required together with `locale`
+                unless `translations` is provided instead.
+              example: Avionics
+            parent_section_id:
+              type: integer
+              description: |
+                The id of the section to which this section belongs, making it a subsection.
+                Only writable for Guide Enterprise customers. Omit or set to `null` to create
+                a top-level section directly under the category.
+              nullable: true
+            position:
+              type: integer
+              description: |
+                The position of this section in the section list. Used when sorting is set to
+                `manual`. By default the section is added to the end of the list.
+              example: 2
+            sorting:
+              type: string
+              description: Defines the type of sorting used in this section
+              enum:
+                - manual
+                - title
+                - creation_desc
+                - creation_asc
+            theme_template:
+              type: string
+              description: The theme template name used to display this section in Help Center.
+              example: section_template
+            translations:
+              type: array
+              description: |
+                Translations of the section into multiple locales. Use this instead of
+                `name`/`locale`/`description` to create the section with more than one
+                locale at a time.
+              items:
+                type: object
+                properties:
+                  body:
+                    type: string
+                    description: The description of the section in this locale
+                  locale:
+                    type: string
+                    description: The locale of this translation
+                  title:
+                    type: string
+                    description: The name of the section in this locale
+      required:
+        - section
     SectionPutRequest:
       type: object
       properties:
@@ -8186,13 +10001,37 @@ components:
         templates:
           type: object
           description: |
-            Hash of template names to template content strings, plus optional `metadata`, `assets`, and `variables` entries.
+            Hash of template names to template content strings, plus optional `metadata`, `assets`, `variables`,
+            and `component_variables` entries.
           properties:
             assets:
               type: object
               description: Asset key to URL string mappings.
               additionalProperties:
                 type: string
+                x-zoas-sensitive-data:
+                  category: unstructured
+            component_variables:
+              type: object
+              description: Component name to local setting overrides. Omitted settings use their component defaults.
+              additionalProperties:
+                additionalProperties:
+                  oneOf:
+                    - type: string
+                      x-zoas-sensitive-data:
+                        category: unstructured
+                    - type: integer
+                      x-zoas-sensitive-data:
+                        category: not-pii
+                    - type: boolean
+                      x-zoas-sensitive-data:
+                        category: not-pii
+                type: object
+                x-zoas-sensitive-data:
+                  category: unstructured
+              example:
+                request_list:
+                  heading_text: ""
             metadata:
               type: object
               description: Theme metadata. `api_version` (integer 1–4) is required.
@@ -8206,11 +10045,13 @@ components:
                     - 4
             variables:
               type: object
-              description: Variable key to value mappings (string, integer, or boolean).
+              description: Theme variable key to value mappings (string, integer, or boolean).
               additionalProperties: {}
           additionalProperties:
             description: Template name to template content string.
             type: string
+            x-zoas-sensitive-data:
+              category: unstructured
       required:
         - templates
     TopicObject:
@@ -8490,6 +10331,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UserSegmentObject'
+    UserStatisticsResponse:
+      type: object
+      properties:
+        article_comments:
+          type: integer
+          description: The number of verified article comments the user has created
+        articles:
+          type: integer
+          description: The number of articles the user has created
+        community_comments:
+          type: integer
+          description: The number of verified community comments the user has created
+        community_posts:
+          type: integer
+          description: The number of verified community posts the user has created
+        subscriptions:
+          type: integer
+          description: The number of subscriptions the user has
+        votes:
+          type: integer
+          description: The total number of votes the user has cast
     UserSubscriptionObject:
       type: object
       properties:
@@ -8525,6 +10387,34 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UserSubscriptionObject'
+    VoteDataResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: The id of the item that was voted on
+          readOnly: true
+        label:
+          type: string
+          description: Localized summary of the vote counts
+          readOnly: true
+        upvote_count:
+          type: integer
+          description: The number of upvotes the item has received
+          readOnly: true
+        value:
+          type: string
+          description: The vote value submitted in the request (for example, `up` or `down`)
+          nullable: true
+          readOnly: true
+        vote_count:
+          type: integer
+          description: The total number of votes the item has received
+          readOnly: true
+        vote_sum:
+          type: integer
+          description: The sum of upvotes (+1) and downvotes (-1) on the item
+          readOnly: true
     VoteObject:
       type: object
       properties:
@@ -8573,6 +10463,18 @@ components:
       properties:
         vote:
           $ref: '#/components/schemas/VoteObject'
+    VoteValueRequest:
+      type: object
+      properties:
+        value:
+          type: string
+          description: The direction of the vote
+          enum:
+            - up
+            - down
+          example: up
+      required:
+        - value
     VotesResponse:
       type: object
       properties:
@@ -8624,6 +10526,13 @@ components:
       schema:
         type: integer
       example: 360004163994
+    Include:
+      name: include
+      in: query
+      description: |
+        Comma-separated list of side-loaded resources to include in the response
+      schema:
+        type: string
     ItemId:
       name: item_id
       in: path
@@ -8640,6 +10549,20 @@ components:
       schema:
         type: integer
       example: 360015727233
+    Limit:
+      name: limit
+      in: query
+      description: |
+        The maximum number of items to return
+      schema:
+        type: integer
+    LocaleQuery:
+      name: locale
+      in: query
+      description: |
+        The locale to use for the response. Overrides the locale in the path when present.
+      schema:
+        type: string
     OptionalLocale:
       name: locale
       in: path
@@ -8649,6 +10572,13 @@ components:
         type: string
         example: en-us
       example: en-us
+    Page:
+      name: page
+      in: query
+      description: |
+        The page number of the results to return
+      schema:
+        type: integer
     PageAfter:
       name: page[after]
       in: query
@@ -8668,6 +10598,13 @@ components:
       in: query
       description: |
         A numeric value to specify the number of items to return per page
+      schema:
+        type: integer
+    PerPage:
+      name: per_page
+      in: query
+      description: |
+        The number of items to return per page
       schema:
         type: integer
     PostCommentId:
@@ -8786,6 +10723,84 @@ components:
         type: integer
       example: 35467
   examples:
+    ApplicationAccessRequestResponseExample:
+      value:
+        application_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        application_name: Slack
+        business_justification: Need Slack for team communication
+        status: new
+        ticket_id: 99
+    ApplicationAccessRequestTicketResponseExample:
+      value:
+        application_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        application_name: Slack
+        business_justification: Need Slack for team communication
+        created_at: "2026-07-28T09:14:03Z"
+        description: Need Slack for team communication
+        id: 99
+        requester_id: 42
+        status: open
+        subject: 'Access request: Slack'
+    ApplicationAccessStatusResponseExample:
+      value:
+        access_evidence:
+          last_seen_at: "2026-09-24T12:00:00Z"
+          source: direct
+        access_status: granted
+    ApplicationFiltersResponseExample:
+      value:
+        filters:
+          - key: categories
+            options:
+              - label: Communication
+                value: Communication
+              - label: Analytics
+                value: Analytics
+    ApplicationResponseExample:
+      value:
+        categories:
+          - Communication
+        classification: normal
+        description: Team messaging and collaboration platform
+        external_id: 0oa1abc001
+        hero_image_url: ""
+        homepage: https://example.okta.com/home/slack
+        icon_url: https://a.slack-edge.com/80588/marketing/img/meta/favicon-32.png
+        id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        last_synced_at: "2026-09-24T12:00:00Z"
+        long_description: Slack brings all your team's communication together in one place
+        name: Slack
+        origin: provider-defined
+        provider: okta
+        source: Okta
+        status: active
+        tags:
+          - chat
+    ApplicationsResponseExample:
+      value:
+        applications:
+          - categories:
+              - Communication
+            classification: normal
+            description: Team messaging and collaboration platform
+            external_id: 0oa1abc001
+            hero_image_url: ""
+            homepage: https://example.okta.com/home/slack
+            icon_url: https://a.slack-edge.com/80588/marketing/img/meta/favicon-32.png
+            id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+            last_synced_at: "2026-09-24T12:00:00Z"
+            long_description: Slack brings all your team's communication together in one place
+            name: Slack
+            origin: provider-defined
+            provider: okta
+            source: Okta
+            status: active
+            tags:
+              - chat
+        page: 1
+        per_page: 20
+        total_count: 42
+        total_pages: 3
     ArticleAttachmentResponseExample:
       value:
         article_attachment:
@@ -8883,6 +10898,18 @@ components:
         vote:
           id: 37486578
           value: 1
+    ArticleUpdateRequestExample:
+      value:
+        article:
+          comments_disabled: true
+          content_tag_ids:
+            - 01GT23D51Y
+            - 01GT23FWWN
+          label_names:
+            - photo
+            - tripod
+          position: 42
+          promoted: false
     ArticlesResponseExample:
       value:
         articles:
@@ -9304,6 +11331,14 @@ components:
             tags: []
             updated_at: "2017-08-10T18:41:01Z"
             user_type: signed_in_users
+    UserStatisticsResponseExample:
+      value:
+        article_comments: 7
+        articles: 2
+        community_comments: 9
+        community_posts: 4
+        subscriptions: 3
+        votes: 12
     UserSubscriptionResponseExample:
       value:
         user_subscription:
@@ -9322,6 +11357,14 @@ components:
           - id: 35467
             user_id: 888887
             value: -1
+    VoteDataResponseExample:
+      value:
+        id: 360039436873
+        label: 45 out of 48 found this helpful
+        upvote_count: 45
+        value: up
+        vote_count: 48
+        vote_sum: 42
     VoteResponseExample:
       value:
         vote:
@@ -9332,5 +11375,29 @@ components:
     basicAuth:
       type: http
       scheme: basic
+    bearerAuth:
+      type: http
+      description: OAuth 2.0 bearer token authentication.
+      scheme: bearer
+    oauth2:
+      type: oauth2
+      description: |
+        Zendesk OAuth 2.0 access tokens. When an operation lists multiple
+        scopes, a token needs only one of the scopes to authorize the request.
+        This behavior differs from the OpenAPI specification, in which all
+        scopes listed for a security scheme are required.
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth/authorizations/new
+          tokenUrl: /oauth/tokens
+          refreshUrl: /oauth/tokens
+          scopes:
+            hc:read: View Help Center content. Includes articles, sections, categories, community posts and comments.
+            hc:write: Create, edit, and delete Help Center content. Includes articles, sections, categories, community posts and comments.
+    sessionAuth:
+      name: _zendesk_session
+      type: apiKey
+      description: Zendesk browser session cookie.
+      in: cookie
 security:
-  - basicAuth: []
+  - oauth2: []

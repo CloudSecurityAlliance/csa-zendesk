@@ -32,7 +32,7 @@ comment, and irreversible operations are verified **by observation rather than b
 
 ## Medium-term
 
-- **Ticketing and Help Center to completeness** — 640 and 182 operations respectively, plus Status.
+- **Ticketing and Help Center to completeness** — 700 and 188 operations respectively, plus Status.
   Voice is post-1.0.
 - **The escape hatch, with a conscience.** A generic request tool that **refuses what the curated
   tools already cover and names the remedy** ([ADR-008](DECISIONS-ADR/ADR-008.md)) — so the library's

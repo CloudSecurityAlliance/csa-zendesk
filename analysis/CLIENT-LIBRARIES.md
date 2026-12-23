@@ -58,7 +58,7 @@ the same defect we documented: the spec does not describe Zendesk's pagination.
 That is the core problem with adopting it, and it generalises to any generated client:
 
 - **Support API only.** No Help Center, no Voice. Help Center is half of 1.0.
-- **Pagination is right exactly where the spec is right** — 48 of 333 Support GETs declare it.
+- **Pagination is right exactly where the spec is right** — 76 of 362 Support GETs declare it (December 2026).
   Elsewhere the generated methods have no cursor parameters, because there was nothing to
   generate them from.
 - **The 422 diagnosis is not modelled.** Eleven error classes, and nothing references

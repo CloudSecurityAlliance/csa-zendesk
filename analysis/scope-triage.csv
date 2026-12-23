@@ -39,7 +39,7 @@ Bookmarks,later,Agent convenience; no agent is bookmarking.
 Ticket Skips,later,Niche routing telemetry.
 Ticket Content Pins,later,Niche.
 Approval Requests,later,No approval workflow in use yet.
-Task Lists,later,Not in use at CSA today.
+Task Lists,later,No stated need.
 Task List Templates,later,Depends on Task Lists.
 Custom Object Records,later,No custom objects defined today; whole cluster defers together.
 Custom Objects,later,See Custom Object Records.
@@ -47,12 +47,12 @@ Custom Object Fields,later,See Custom Object Records.
 Custom Object Permissions,later,See Custom Object Records.
 Custom Object Record Attachments,later,See Custom Object Records.
 Lookup Relationships,later,Part of the custom-object cluster.
-Skill Based Routing,later,Not configured at CSA; 18 operations for an unused feature.
+Skill Based Routing,later,No stated need; 19 operations.
 Incremental Skill Based Routing,later,See Skill Based Routing.
-Omnichannel Routing Queues,later,Not in use.
-X Channel,later,Channel we do not operate.
-Channel Framework,later,For building a channel; we are not.
-Conversation Log,later,Messaging-adjacent; not our channel.
+Omnichannel Routing Queues,later,No stated need.
+X Channel,later,One channel. No stated need.
+Channel Framework,later,For building a channel. Outside this project.
+Conversation Log,later,Messaging-adjacent. No stated need.
 Push Notification Devices,later,Mobile app concern.
 Global Clients,later,Read-only introspection with no current use.
 Target Failures,later,Depends on Targets.
@@ -107,3 +107,10 @@ Workspaces,blocked,ADR-001 — plan-gated.
 Ticket Form Statuses,blocked,ADR-001 — plan-gated.
 Audit Logs,blocked,ADR-001 — plan-gated. Flagged in WAITING-FOR-001 as the likeliest to be reopened.
 Service Catalog Items,blocked,ADR-001 — plan-gated.
+Applications,later,"Employee-service app catalogue in Help Center, added upstream by 2026-12. Defers with the rest of the Help Center."
+Brand User Migrations,never,"Moves people between brands, and Zendesk picks the action, which can be a merge. Same reason as the user merge exception, in batches of 100."
+Email Notification Templates,later,Account-wide wording of the mail Zendesk sends. High consequence and low frequency, like Account Settings.
+Organization Hierarchy,later,Two reads of the caller's own accessible organizations. Aimed at end users; no stated need.
+Time Zones,later,A reference list. No stated need.
+User Separation,never,Clones a person into another brand or moves their ticket history to someone else. No undo is documented.
+WhatsApp Templates,later,Message templates for one channel. No stated need.

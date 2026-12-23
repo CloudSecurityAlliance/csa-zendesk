@@ -105,7 +105,7 @@ Verified against the parsed surfaces rather than inferred from counts:
 - **Side conversations.** No server exposes them.
 - **Capability policy.** No server has one. OAuth scopes, fixed at client registration, are the
   only control anywhere in the field. Nothing lets an operator say "may read tickets, may write
-  Help Center articles, may never touch users" — and the API offers 54 granular scopes to bind
+  Help Center articles, may never touch users" — and the API offers about 60 granular scopes to bind
   such a thing to.
 
 Two things were on this list in the first pass and should not have been — see §7.

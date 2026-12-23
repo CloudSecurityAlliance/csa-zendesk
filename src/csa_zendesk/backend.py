@@ -448,8 +448,8 @@ class ApiBackend:
         # /api/v2/tickets/{ticket_id},ShowTicket,Show Ticket,,,yes - no .json
         # suffix. Confirmed against specs/zendesk-support-oas.yaml (operationId
         # ShowTicket), whose own response example's `url` field also omits it.
-        # Only the unrelated Countries family carries a .json suffix anywhere in
-        # the inventory; it is not a general convention to imitate here.
+        # Only the unrelated Countries and Time Zones families carry a .json suffix
+        # in the inventory; it is not a general convention to imitate here.
         return _defang_bodies(self._http.get(f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}"))
 
     def search_tickets(self, *, query: str, page: int = 1, per_page: int = 25) -> Envelope:
@@ -485,9 +485,7 @@ class ApiBackend:
     def list_comments(self, *, ticket_id: int) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Ticket Comments,GET,
         # /api/v2/tickets/{ticket_id}/comments,ListTicketComments,List Comments,
-        # cursor,,yes - no .json suffix, consistent with get_ticket; only the
-        # unrelated Countries family carries one anywhere in the inventory, so
-        # neither presence nor absence generalises from it.
+        # cursor,,yes - no .json suffix, consistent with get_ticket.
         #
         # No paging parameter: API-SURFACE.md §5.4g - this endpoint caps at 100
         # records per page and defaults to oldest-first, so a ticket with more
@@ -500,10 +498,7 @@ class ApiBackend:
         # analysis/operation-inventory.csv row: ticketing,Tickets,PUT,
         # /api/v2/tickets/{ticket_id},UpdateTicket,Update Ticket,,,yes - no
         # .json suffix, matching get_ticket; confirmed against
-        # specs/zendesk-support-oas.yaml (operationId UpdateTicket). Only the
-        # unrelated Countries family carries a .json suffix anywhere in the
-        # inventory - get_ticket's own comment already records that the
-        # suffix does not generalise in either direction.
+        # specs/zendesk-support-oas.yaml (operationId UpdateTicket).
         #
         # This is the operation ADR-016 was written about: PUT here is five
         # impact levels in one call (field edit, internal note, public reply,

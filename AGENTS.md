@@ -112,8 +112,8 @@ no 12).
 8. **`503` is retryable** alongside `429`. Honour `Retry-After`; default to 10s when absent.
 9. **Rate limits are layered:** an account limit plus far tighter per-endpoint buckets
    (incremental exports). Watch both header families, not just the account one.
-10. **Pagination cannot be generated from the specs** (Help Center declares it on 0 of 96 paginating
-    GETs). Detect it from the response, `meta` + `links`; never read silence as "unpaginated".
+10. **Pagination cannot be generated from the specs** (Help Center declares it on 25 of 101
+    GETs, and on 4 of 96 before December 2026). Detect it from the response, `meta` + `links`; never read silence as "unpaginated".
 11. **A 404 from a guessed path is not evidence of anything.** Generate probes from
     `analysis/operation-inventory.csv` (§3, "Correction").
 13. **Never omit `comment.public`.** It inherits from the ticket's first comment, so on an

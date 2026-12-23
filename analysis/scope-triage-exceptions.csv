@@ -7,3 +7,5 @@ POST,/api/v2/organizations/{organization_id}/merge,never,Irreversibly merges two
 PUT,/api/v2/tickets/{ticket_id}/mark_as_spam,never,Suspends the requester. Punitive and it reaches a real person.
 DELETE,/api/v2/suspended_tickets/{id},never,Permanently destroys a suspended ticket before anyone has read it.
 DELETE,/api/v2/suspended_tickets/destroy_many,never,Bulk form of the above.
+POST,/api/v2/users/{user_id}/suspension,never,Suspends a person. Punitive and it reaches a real person, like mark_as_spam.
+PUT,/api/v2/users/{user_id}/suspension,never,Changes which channels a person is suspended from. Same as above.

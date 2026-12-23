@@ -54,20 +54,21 @@ def deref(doc: dict, node):
     return node
 
 
-def paging_of(doc: dict, op: dict) -> str:
-    """Which pagination the spec DECLARES. Not what the endpoint supports - the
-    Help Center spec declares none at all on 96 GETs that are all paginated."""
-    refs = {p.get("$ref", "").rsplit("/", 1)[-1] for p in op.get("parameters") or []}
-    if "CursorPaginationPage" in refs:
-        return "cursor"
-    if "DualPaginationPage" in refs:
-        return "dual"
-    if "Page" in refs or "PerPage" in refs:
-        return "offset"
-    names = {(deref(doc, p) or {}).get("name") for p in op.get("parameters") or []}
-    if "page" in names or "per_page" in names:
-        return "offset"
-    return ""
+def paging_of(doc: dict, op: dict, item: dict) -> str:
+    """Which pagination the spec DECLARES, on the operation or on its path. Not what the endpoint
+    supports: many GETs that declare none are paginated."""
+    params = {}
+    for raw in [*(item.get("parameters") or []), *(op.get("parameters") or [])]:
+        param = deref(doc, raw) or {}
+        params[str(param.get("name"))] = deref(doc, param.get("schema") or {})
+    page = params.get("page")
+    either = page is not None and "oneOf" in page
+    page_is_cursor = page is not None and "after" in (page.get("properties") or {})
+    cursor = (either or page_is_cursor or any(n.startswith("page[") for n in params)
+              or not {"cursor", "after_cursor"}.isdisjoint(params))
+    # `per_page` is only a size. It means offset paging when nothing says how else to move on.
+    offset = either or (page is not None and not page_is_cursor) or ("per_page" in params and not cursor)
+    return "dual" if cursor and offset else "cursor" if cursor else "offset" if offset else ""
 
 
 def main() -> int:
@@ -88,7 +89,7 @@ def main() -> int:
                     "path": url,
                     "operation_id": op.get("operationId", ""),
                     "summary": (op.get("summary") or "").strip(),
-                    "paging": paging_of(doc, op),
+                    "paging": paging_of(doc, op, item),
                     "deprecated": "yes" if op.get("deprecated") else "",
                     "sideload": "yes" if any(
                         (deref(doc, p) or {}).get("name") == "include"

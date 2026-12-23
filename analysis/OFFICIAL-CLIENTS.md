@@ -79,8 +79,8 @@ rather than trusting callers to keep them apart.
 
 The Ruby client carries `cbp_path_regexes` per resource, and paginates by cursor only when the
 request path matches. This is a vendor-maintained answer to the question the OpenAPI spec
-cannot answer, since it declares pagination on 48 of 333 Support GETs and none of 96 Help
-Center GETs.
+cannot answer, since it declares pagination on 76 of 362 Support GETs and 25 of 101 Help
+Center GETs (December 2026).
 
 Declared CBP-capable: `tickets` (plus organization- and user-scoped ticket lists),
 `organizations`, `organizations/{id}/subscriptions`, `users`, `organizations/{id}/users`,

@@ -43,30 +43,31 @@ Not affiliated with or endorsed by Zendesk. Zendesk is a trademark of its owner.
 
 | Capability | Operations | 1.0.0 |
 |---|---:|---|
-| Ticketing | 640 | yes |
-| Help Center | 182 | yes |
+| Ticketing | 700 | yes |
+| Help Center | 188 | yes |
 | Status | 3 | yes |
 | Voice (Talk) | 60 | post-1.0 |
 | Live Chat, Messaging, AI Agents, Custom Data, Sales CRM | no published spec | post-1.0 |
 
-**822 of 882 machine-readable operations at 1.0.0** — which is coverage of the published
-specs, not of the API. The 60 deferred are all Voice. Status's three operations have no
+**888 of 948 machine-readable operations classified for 1.0.0** — the whole Ticketing and Help Center
+specs. That is what has been sorted, not what will ship: 121 of them are refused or blocked in the
+[scoping triage](analysis/SCOPING-TRIAGE.md). The 60 deferred are all Voice. Status's three operations have no
 published spec and are not in the inventory at all, so they sit outside both figures — which
 is what made the earlier count wrong: 825 counted them in a numerator measured against a
 denominator that excludes them. Guarded by `scripts/check_counts.py`.
-The Help Center spec describes roughly 18 of ~30 documented families;
+The Help Center spec describes 19 families, of roughly 30 documented;
 about a dozen, several of them live, have no spec entry and need hand-written methods. See
 `analysis/API-SURFACE.md` §4b.
 
 ## Why this exists
 
 The third-party Zendesk MCP servers are thin. The most popular — 115★, actively maintained,
-genuinely well built — ships **7 tools**. The largest ships ~47. Against 882 operations.
+genuinely well built — ships **7 tools**. The largest ships ~47. Against 948 operations.
 
 More consequentially, the whole field shares four weaknesses:
 
 - **No capability policy.** OAuth scopes, fixed at client registration, are the only control.
-  Zendesk has **54 granular scopes**, which gives a local fail-closed policy layer something real
+  Zendesk has **about 60 granular scopes**, which gives a local fail-closed policy layer something real
   to bind to.
 - **Offset pagination everywhere.** Zendesk caps offset paging at 100 pages / 10,000 records and
   then returns HTTP 400. Large result sets truncate, and the tools present the truncation as an
@@ -104,8 +105,9 @@ the same guarantee an MCP client does.
 |---|---|
 | `specs/` | Three upstream OpenAPI snapshots + `PROVENANCE.md` (URLs, sha256) |
 | `analysis/API-SURFACE.md` | **Start here.** The enumeration and the probe findings |
-| `analysis/operation-inventory.csv` | 882 rows, one per operation |
+| `analysis/operation-inventory.csv` | 948 rows, one per operation |
 | `analysis/family-probe.json` | 49 live availability probes |
+| `scripts/api_review.py` | Compares `specs/` with what Zendesk publishes today, and re-pins it. Runs weekly in CI |
 | `scripts/inventory.py` | Regenerates the inventory from `specs/` |
 | `scripts/probe_families.py` | Re-runs the live probes (GET only) |
 | `scripts/probe_access.py` | Access audit: what the credential actually reaches |
@@ -135,16 +137,16 @@ written:
 2. **Search takes offset pagination only and stops at 1000 results**, while reporting a `count`
    of six figures. A tool that surfaces `count` as if the caller could page to it is lying.
    `search/export` is the cursor-paginated, uncapped alternative.
-3. **Pagination cannot be generated from the specs.** The Help Center spec declares paging on 0
-   of 96 GET operations, yet cursor paging demonstrably works. The generator must not read
+3. **Pagination cannot be generated from the specs.** The Help Center spec declares paging on 25
+   of 101 GET operations, and on 4 of 96 before December 2026, yet cursor paging demonstrably works. The generator must not read
    silence as "unpaginated".
 
 ## Deliberate exclusions
 
-Six families — 47 operations, 5% of the surface — are **out of scope and will not be built**:
+Six families — 47 operations when probed in August 2026, 5% of the surface — are **out of scope and will not be built**:
 IT Asset Management, Group SLA Policies, Workspaces, Ticket Form Statuses, Audit Logs, and
-Help Center Service Catalog Items. The development account cannot reach them (403: a plan
-boundary), so they cannot be tested, and this project does not ship API code it has never
+Help Center Service Catalog Items. The development account cannot reach them (403, a plan
+boundary, for all but Service Catalog Items, which answered 404), so they cannot be tested, and this project does not ship API code it has never
 called. See [ADR-001](DECISIONS-ADR/ADR-001.md) for the reasoning and
 [WAITING-FOR-001](WAITING-FOR/WAITING-FOR-001.md) for what would reopen it.
 
@@ -253,7 +255,7 @@ own call.
 export CSA_ZENDESK_SUBDOMAIN=<subdomain>
 export CSA_ZENDESK_MCP_SERVER_IDENTIFIER=<client-id>
 csa-zendesk auth login               # once, per operator - opens a browser
-python3 scripts/inventory.py         # 882 operations
+python3 scripts/inventory.py         # 948 operations
 python3 scripts/probe_families.py    # 43/49 families reachable (as last measured, under the API-token path)
 ```
 
