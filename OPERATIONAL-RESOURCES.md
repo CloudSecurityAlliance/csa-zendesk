@@ -47,7 +47,8 @@ maintainer's.
 ## What else depends on one person
 
 - **Judging a failure of `check_boundaries.py`, `check_controls.py` or `check_spec.py`.** Reduced: each rule explains
-  itself where it fires, and `check_public_safe.py` has a `self_test()` that breaks every rule on purpose.
+  itself where it fires, and `check_public_safe.py` has a `self_test()` that breaks
+  three of its eight structural rules on purpose (#122).
 - **Knowing which tenant facts are private.** Partly in [`SECURITY-RESOURCES.md`](SECURITY-RESOURCES.md)'s data
   classification, partly in the gitignored terms file, and partly unwritten. The unwritten part is the real gap.
 
