@@ -39,7 +39,7 @@ Bookmarks,later,Agent convenience; no agent is bookmarking.
 Ticket Skips,later,Niche routing telemetry.
 Ticket Content Pins,later,Niche.
 Approval Requests,later,No approval workflow in use yet.
-Task Lists,later,Not in use at CSA today.
+Task Lists,later,No stated need.
 Task List Templates,later,Depends on Task Lists.
 Custom Object Records,later,No custom objects defined today; whole cluster defers together.
 Custom Objects,later,See Custom Object Records.
@@ -47,12 +47,12 @@ Custom Object Fields,later,See Custom Object Records.
 Custom Object Permissions,later,See Custom Object Records.
 Custom Object Record Attachments,later,See Custom Object Records.
 Lookup Relationships,later,Part of the custom-object cluster.
-Skill Based Routing,later,Not configured at CSA; 18 operations for an unused feature.
+Skill Based Routing,later,No stated need; 19 operations.
 Incremental Skill Based Routing,later,See Skill Based Routing.
-Omnichannel Routing Queues,later,Not in use.
-X Channel,later,Channel we do not operate.
-Channel Framework,later,For building a channel; we are not.
-Conversation Log,later,Messaging-adjacent; not our channel.
+Omnichannel Routing Queues,later,No stated need.
+X Channel,later,One channel. No stated need.
+Channel Framework,later,For building a channel. Outside this project.
+Conversation Log,later,Messaging-adjacent. No stated need.
 Push Notification Devices,later,Mobile app concern.
 Global Clients,later,Read-only introspection with no current use.
 Target Failures,later,Depends on Targets.

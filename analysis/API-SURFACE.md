@@ -55,8 +55,8 @@ Per <https://developer.zendesk.com/api-reference/>, with our disposition.
 | Omnichannel | partly in Ticketing | — | yes, 0 queues | post-1.0 |
 | Sales CRM | no | ? | separate product, not owned | out of scope |
 
-**1.0.0 = 888 of 948 machine-readable operations (94%), plus the 3 Status
-endpoints.** The 60 deferred are Voice.
+**888 of 948 machine-readable operations (94%) are classified for 1.0.0, plus the 3 Status
+endpoints.** The 60 deferred are Voice, and the scoping triage refuses or blocks 121 of the 888.
 
 But read that as *coverage of the specs*, not coverage of the API. The Help Center spec turns out
 to describe 19 of roughly 30 documented families — see §4b. The percentage is honest about
@@ -296,8 +296,8 @@ fail at the vendor with the opaque error this task exists to prevent.
 
 ### 5.3 Help Center supports cursor pagination the spec never declares
 
-In August 2026 the Help Center spec declared pagination on **0 of 96** GET operations; in the December
-pin it is 25 of 101. Live, in August:
+In August 2026 the Help Center spec declared pagination on **4 of 96** GET operations, and not on
+`ListArticles`; in the December pin it is 25 of 101. Live, in August:
 
 ```
 GET /api/v2/help_center/articles.json?page[size]=2
@@ -305,7 +305,7 @@ GET /api/v2/help_center/articles.json?page[size]=2
     meta: {has_more: true, after_cursor: "aQAA…", before_cursor: "aQAA…"}
 ```
 
-The Support spec is little better: 73 of 362 GETs declare paging. **Pagination
+The Support spec is little better: 76 of 362 GETs declare paging. **Pagination
 cannot be generated from the specs.** It must come from probing, and the
 generator must not infer "unpaginated" from silence.
 
@@ -527,7 +527,7 @@ here beyond what that module's docstring already states.*
 
 ## 6. What is not machine-readable
 
-- **No rate limits and no plan availability.** The August specs carried no scope annotations
+- **No quota per operation and no plan availability.** A few descriptions and headers mention limits. The August specs carried no scope annotations
   either, and no `x-` extensions; the December Help Center spec has one, `x-zoas-sensitive-data`. csa-skilljar's local scope
   pre-check has no equivalent input here; a scope→endpoint table must be built
   by hand or by probing.

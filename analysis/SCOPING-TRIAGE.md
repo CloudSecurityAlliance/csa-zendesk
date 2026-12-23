@@ -109,8 +109,8 @@ The three large clusters:
 | Cluster | Families | Ops | Why deferred |
 |---|---:|---:|---|
 | **Help Center** | 18 | 185 | `GOALS.md` has it medium-term. The first loop is tickets and configuration. `Content Subscriptions` alone is 26 operations and `Votes` 19, for community features with no stated need. TODO **A6** — whether anyone localises — is still unanswered, which defers `Translations` (17) on its own terms |
-| **Custom objects** | 6 | ~53 | No custom objects are defined at CSA today. The whole cluster defers as a unit |
-| **Routing and channels** | 8 | ~45 | `Skill Based Routing` (19+3) is not configured; `X Channel`, `Channel Framework`, `Conversation Log` and `Omnichannel Routing Queues` are channels we do not operate |
+| **Custom objects** | 6 | ~53 | No stated need. The whole cluster defers as a unit |
+| **Routing and channels** | 8 | ~45 | `Skill Based Routing` (19+3), `X Channel`, `Channel Framework`, `Conversation Log` and `Omnichannel Routing Queues` have no stated need in a ticket-first project |
 
 New in December 2026, and deferred: `Applications` (Help Center), `Email Notification Templates`,
 `Organization Hierarchy`, `Time Zones` and `WhatsApp Templates`.

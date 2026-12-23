@@ -56,15 +56,18 @@ def deref(doc: dict, node):
 
 def paging_of(doc: dict, op: dict, item: dict) -> str:
     """Which pagination the spec DECLARES, on the operation or on its path. Not what the endpoint
-    supports: before December 2026 the Help Center spec declared none on 96 GETs that are paginated."""
-    params = [*(item.get("parameters") or []), *(op.get("parameters") or [])]
-    refs = {p.get("$ref", "").rsplit("/", 1)[-1] for p in params}
-    names = {str((deref(doc, p) or {}).get("name")) for p in params}
-    if "DualPaginationPage" in refs:
-        return "dual"
-    cursor = "CursorPaginationPage" in refs or any(n.startswith("page[") for n in names)
-    # The shared cursor parameter is itself called `page`, so on its own that name proves nothing.
-    offset = "per_page" in names or ("page" in names and "CursorPaginationPage" not in refs)
+    supports: many GETs that declare none are paginated."""
+    params = {}
+    for raw in [*(item.get("parameters") or []), *(op.get("parameters") or [])]:
+        param = deref(doc, raw) or {}
+        params[str(param.get("name"))] = deref(doc, param.get("schema") or {})
+    page = params.get("page")
+    either = page is not None and "oneOf" in page
+    page_is_cursor = page is not None and "after" in (page.get("properties") or {})
+    cursor = (either or page_is_cursor or any(n.startswith("page[") for n in params)
+              or not {"cursor", "after_cursor"}.isdisjoint(params))
+    # `per_page` is only a size. It means offset paging when nothing says how else to move on.
+    offset = either or (page is not None and not page_is_cursor) or ("per_page" in params and not cursor)
     return "dual" if cursor and offset else "cursor" if cursor else "offset" if offset else ""
 
 

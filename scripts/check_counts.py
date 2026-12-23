@@ -63,17 +63,17 @@ def main() -> int:
     deferred = total - in_scope
     by_capability = collections.Counter(r["capability"] for r in inventory)
 
-    # 1. The headline claim: "N of M machine-readable operations at 1.0.0".
+    # 1. The headline claim: "N of M machine-readable operations classified for 1.0.0".
     #    N must be the classified set and M the inventory, or the sentence is
     #    measuring two different populations against each other.
-    m = re.search(r"\*\*(\d+) of (\d+) machine-readable operations at 1\.0\.0\*\*", s)
+    m = re.search(r"\*\*(\d+) of (\d+) machine-readable operations classified for 1\.0\.0\*\*", s)
     if not m:
-        fails.append("no '**N of M machine-readable operations at 1.0.0**' claim found")
+        fails.append("no '**N of M machine-readable operations classified for 1.0.0**' claim found")
     else:
         claimed_scope, claimed_total = int(m.group(1)), int(m.group(2))
         if claimed_scope != in_scope:
             fails.append(
-                f"claims {claimed_scope} operations in scope at 1.0.0; "
+                f"claims {claimed_scope} operations classified for 1.0.0; "
                 f"operation-classification.csv has {in_scope} rows"
             )
         if claimed_total != total:
@@ -114,7 +114,7 @@ def main() -> int:
         return 1
 
     print(
-        f"OK - README agrees with analysis/: {in_scope} of {total} in scope at 1.0.0, "
+        f"OK - README agrees with analysis/: {in_scope} of {total} classified for 1.0.0, "
         f"{deferred} deferred ("
         + ", ".join(f"{label} {by_capability[key]}" for key, label in CAPABILITY_LABELS.items())
         + ")"

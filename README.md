@@ -49,8 +49,8 @@ Not affiliated with or endorsed by Zendesk. Zendesk is a trademark of its owner.
 | Voice (Talk) | 60 | post-1.0 |
 | Live Chat, Messaging, AI Agents, Custom Data, Sales CRM | no published spec | post-1.0 |
 
-**888 of 948 machine-readable operations at 1.0.0** — which is the size of the Ticketing and Help
-Center specs, not a delivery count: 121 of them are refused or blocked in the
+**888 of 948 machine-readable operations classified for 1.0.0** — the whole Ticketing and Help Center
+specs. That is what has been sorted, not what will ship: 121 of them are refused or blocked in the
 [scoping triage](analysis/SCOPING-TRIAGE.md). The 60 deferred are all Voice. Status's three operations have no
 published spec and are not in the inventory at all, so they sit outside both figures — which
 is what made the earlier count wrong: 825 counted them in a numerator measured against a
@@ -138,15 +138,15 @@ written:
    of six figures. A tool that surfaces `count` as if the caller could page to it is lying.
    `search/export` is the cursor-paginated, uncapped alternative.
 3. **Pagination cannot be generated from the specs.** The Help Center spec declares paging on 25
-   of 101 GET operations, and on none before December 2026, yet cursor paging demonstrably works. The generator must not read
+   of 101 GET operations, and on 4 of 96 before December 2026, yet cursor paging demonstrably works. The generator must not read
    silence as "unpaginated".
 
 ## Deliberate exclusions
 
 Six families — 47 operations when probed in August 2026, 5% of the surface — are **out of scope and will not be built**:
 IT Asset Management, Group SLA Policies, Workspaces, Ticket Form Statuses, Audit Logs, and
-Help Center Service Catalog Items. The development account cannot reach them (403: a plan
-boundary), so they cannot be tested, and this project does not ship API code it has never
+Help Center Service Catalog Items. The development account cannot reach them (403, a plan
+boundary, for all but Service Catalog Items, which answered 404), so they cannot be tested, and this project does not ship API code it has never
 called. See [ADR-001](DECISIONS-ADR/ADR-001.md) for the reasoning and
 [WAITING-FOR-001](WAITING-FOR/WAITING-FOR-001.md) for what would reopen it.
 

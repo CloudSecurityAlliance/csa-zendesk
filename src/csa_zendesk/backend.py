@@ -485,9 +485,7 @@ class ApiBackend:
     def list_comments(self, *, ticket_id: int) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Ticket Comments,GET,
         # /api/v2/tickets/{ticket_id}/comments,ListTicketComments,List Comments,
-        # cursor,,yes - no .json suffix, consistent with get_ticket; only the
-        # unrelated Countries family carries one anywhere in the inventory, so
-        # neither presence nor absence generalises from it.
+        # cursor,,yes - no .json suffix, consistent with get_ticket.
         #
         # No paging parameter: API-SURFACE.md §5.4g - this endpoint caps at 100
         # records per page and defaults to oldest-first, so a ticket with more
@@ -500,10 +498,7 @@ class ApiBackend:
         # analysis/operation-inventory.csv row: ticketing,Tickets,PUT,
         # /api/v2/tickets/{ticket_id},UpdateTicket,Update Ticket,,,yes - no
         # .json suffix, matching get_ticket; confirmed against
-        # specs/zendesk-support-oas.yaml (operationId UpdateTicket). Only the
-        # unrelated Countries family carries a .json suffix anywhere in the
-        # inventory - get_ticket's own comment already records that the
-        # suffix does not generalise in either direction.
+        # specs/zendesk-support-oas.yaml (operationId UpdateTicket).
         #
         # This is the operation ADR-016 was written about: PUT here is five
         # impact levels in one call (field edit, internal note, public reply,

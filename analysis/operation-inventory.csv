@@ -44,7 +44,7 @@ help_center,Articles,POST,/api/v2/help_center/articles/{article_id}/bulk_attachm
 help_center,Articles,PUT,/api/v2/help_center/articles/{article_id}/source_locale,UpdateArticleSourceLocaleNoLocale,Update Article Source Locale,,,
 help_center,Articles,GET,/api/v2/help_center/categories/{category_id}/articles,ListArticlesByCategoryNoLocale,List Articles in Category,,,
 help_center,Articles,GET,/api/v2/help_center/incremental/articles,ListArticlesIncremental,List Articles Incrementally,offset,,yes
-help_center,Articles,GET,/api/v2/help_center/sections/{section_id}/articles,ListArticlesBySectionNoLocale,List Articles in Section,dual,,yes
+help_center,Articles,GET,/api/v2/help_center/sections/{section_id}/articles,ListArticlesBySectionNoLocale,List Articles in Section,cursor,,yes
 help_center,Articles,POST,/api/v2/help_center/sections/{section_id}/articles,CreateArticleBySection,Create Article in Section,,,
 help_center,Articles,GET,/api/v2/help_center/users/{user_id}/articles,ListArticlesByUser,List Articles by User,offset,,yes
 help_center,Articles,GET,/api/v2/help_center/{locale}/articles,ListArticles,List Articles by Locale,dual,,yes
@@ -201,7 +201,7 @@ ticketing,Activity Stream,GET,/api/v2/activities/{activity_id},ShowActivity,Show
 ticketing,Approval Requests,POST,/api/v2/approval_attachment_uploads,CreateApprovalAttachmentUpload,Create Approval Attachment Upload,,,
 ticketing,Approval Requests,POST,/api/v2/approval_clarification_flow_messages,CreateApprovalClarificationFlowMessage,Create Approval Clarification Flow Message,,,
 ticketing,Approval Requests,GET,/api/v2/approval_clarification_flow_messages/{approval_request_id},ShowApprovalClarificationFlowMessages,Show Approval Clarification Flow Messages,,,
-ticketing,Approval Requests,GET,/api/v2/approval_requests,ListApprovalRequests,List Approval Requests,,,yes
+ticketing,Approval Requests,GET,/api/v2/approval_requests,ListApprovalRequests,List Approval Requests,cursor,,yes
 ticketing,Approval Requests,POST,/api/v2/approval_requests,CreateApprovalRequest,Create Approval Request,,,
 ticketing,Approval Requests,GET,/api/v2/approval_requests/{approval_request_id}/attachments,ListApprovalRequestAttachments,List Approval Request Attachments,,,
 ticketing,Approval Requests,POST,/api/v2/approval_requests/{approval_request_id}/attachments,AddApprovalRequestAttachments,Add Approval Request Attachments,,,
@@ -215,7 +215,7 @@ ticketing,Attachments,PUT,/api/v2/attachments/{attachment_id},UpdateAttachment,U
 ticketing,Attachments,PUT,/api/v2/tickets/{ticket_id}/comments/{comment_id}/attachments/{attachment_id}/redact,RedactCommentAttachment,Redact Comment Attachment,,,
 ticketing,Attachments,POST,/api/v2/uploads,UploadFiles,Upload Files,,,
 ticketing,Attachments,DELETE,/api/v2/uploads/{token},DeleteUpload,Delete Upload,,,
-ticketing,Audit Logs,GET,/api/v2/audit_logs,ListAuditLogs,List Audit Logs,dual,,
+ticketing,Audit Logs,GET,/api/v2/audit_logs,ListAuditLogs,List Audit Logs,cursor,,
 ticketing,Audit Logs,POST,/api/v2/audit_logs/export,ExportAuditLogs,Export Audit Logs,,,
 ticketing,Audit Logs,GET,/api/v2/audit_logs/{audit_log_id},ShowAuditLog,Show Audit Log,,,
 ticketing,Automations,GET,/api/v2/automations,ListAutomations,List Automations,dual,,yes
@@ -252,7 +252,7 @@ ticketing,Brand User Migrations,GET,/api/v2/brands/{brand_id}/user_migrations/{m
 ticketing,Brand User Migrations,GET,/api/v2/brands/{brand_id}/user_migrations/{migration_id}/users/{user_id}/migrate,PreviewBrandUserMigration,Preview Brand User Migration,,,
 ticketing,Brand User Migrations,POST,/api/v2/brands/{brand_id}/user_migrations/{migration_id}/users/{user_id}/migrate,MigrateBrandUser,Migrate Brand User,,,
 ticketing,Brand User Migrations,POST,/api/v2/brands/{brand_id}/user_migrations/{migration_id}/validations,ValidateBrandUserMigration,Validate Brand User Migration,,,
-ticketing,Brands,GET,/api/v2/brands,ListBrands,List Brands,offset,,yes
+ticketing,Brands,GET,/api/v2/brands,ListBrands,List Brands,dual,,yes
 ticketing,Brands,POST,/api/v2/brands,CreateBrand,Create Brand,,,
 ticketing,Brands,GET,/api/v2/brands/check_host_mapping,CheckHostMappingValidity,Check Host Mapping Validity,,,
 ticketing,Brands,DELETE,/api/v2/brands/{brand_id},DeleteBrand,Delete a Brand,,,
@@ -302,7 +302,7 @@ ticketing,Custom Object Records,PUT,/api/v2/custom_objects/{custom_object_key}/r
 ticketing,Custom Object Records,DELETE,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},DeleteCustomObjectRecord,Delete Custom Object Record,,,
 ticketing,Custom Object Records,GET,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},ShowCustomObjectRecord,Show Custom Object Record,,,
 ticketing,Custom Object Records,PATCH,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},UpdateCustomObjectRecord,Update Custom Object Record,,,
-ticketing,Custom Object Records,GET,/api/v2/incremental/custom_objects/{custom_object_key}/cursor,IncrementalCustomObjectRecordExportCursor,"Incremental Custom Object Record Export, Cursor Based",offset,,
+ticketing,Custom Object Records,GET,/api/v2/incremental/custom_objects/{custom_object_key}/cursor,IncrementalCustomObjectRecordExportCursor,"Incremental Custom Object Record Export, Cursor Based",cursor,,
 ticketing,Custom Objects,GET,/api/v2/custom_objects,ListCustomObjects,List Custom Objects,,,
 ticketing,Custom Objects,POST,/api/v2/custom_objects,CreateCustomObject,Create Custom Object,,,
 ticketing,Custom Objects,GET,/api/v2/custom_objects/limits/object_limit,CustomObjectsLimit,Custom Objects Limit,,,
@@ -340,9 +340,9 @@ ticketing,Dynamic Content Item Variants,PUT,/api/v2/dynamic_content/items/{dynam
 ticketing,Dynamic Content Item Variants,DELETE,/api/v2/dynamic_content/items/{dynamic_content_item_id}/variants/{dynamic_content_variant_id},DeleteDynamicContentVariant,Delete Variant,,,
 ticketing,Dynamic Content Item Variants,GET,/api/v2/dynamic_content/items/{dynamic_content_item_id}/variants/{dynamic_content_variant_id},ShowDynamicContentVariant,Show Variant,,,
 ticketing,Dynamic Content Item Variants,PUT,/api/v2/dynamic_content/items/{dynamic_content_item_id}/variants/{dynamic_content_variant_id},UpdateDynamicContentVariant,Update Variant,,,
-ticketing,Email Notification Templates,GET,/api/v2/email_notification_templates,ListEmailNotificationTemplates,List Email Notification Templates,offset,,
+ticketing,Email Notification Templates,GET,/api/v2/email_notification_templates,ListEmailNotificationTemplates,List Email Notification Templates,cursor,,
 ticketing,Email Notification Templates,POST,/api/v2/email_notification_templates,CreateEmailNotificationTemplate,Create Email Notification Template,,,
-ticketing,Email Notification Templates,GET,/api/v2/email_notification_templates/show_many,ShowManyEmailNotificationTemplates,Show Many Email Notification Templates,offset,,
+ticketing,Email Notification Templates,GET,/api/v2/email_notification_templates/show_many,ShowManyEmailNotificationTemplates,Show Many Email Notification Templates,cursor,,
 ticketing,Email Notification Templates,DELETE,/api/v2/email_notification_templates/{email_notification_template_id},DeleteEmailNotificationTemplate,Delete Email Notification Template,,,
 ticketing,Email Notification Templates,GET,/api/v2/email_notification_templates/{email_notification_template_id},ShowEmailNotificationTemplate,Show Email Notification Template,,,
 ticketing,Email Notification Templates,PUT,/api/v2/email_notification_templates/{email_notification_template_id},UpdateEmailNotificationTemplate,Update Email Notification Template,,,
@@ -420,9 +420,9 @@ ticketing,ITAM Assets,PATCH,/api/v2/it_asset_management/assets/{asset_id},Update
 ticketing,Incremental Export,GET,/api/v2/incremental/organizations,IncrementalOrganizationExport,Incremental Organization Export,offset,,
 ticketing,Incremental Export,GET,/api/v2/incremental/ticket_events,IncrementalTicketEvents,Incremental Ticket Event Export,,,yes
 ticketing,Incremental Export,GET,/api/v2/incremental/tickets,IncrementalTicketExportTime,"Incremental Ticket Export, Time Based",,,
-ticketing,Incremental Export,GET,/api/v2/incremental/tickets/cursor,IncrementalTicketExportCursor,"Incremental Ticket Export, Cursor Based",,,
+ticketing,Incremental Export,GET,/api/v2/incremental/tickets/cursor,IncrementalTicketExportCursor,"Incremental Ticket Export, Cursor Based",cursor,,
 ticketing,Incremental Export,GET,/api/v2/incremental/users,IncrementalUserExportTime,"Incremental User Export, Time Based",offset,,
-ticketing,Incremental Export,GET,/api/v2/incremental/users/cursor,IncrementalUserExportCursor,"Incremental User Export, Cursor Based",offset,,
+ticketing,Incremental Export,GET,/api/v2/incremental/users/cursor,IncrementalUserExportCursor,"Incremental User Export, Cursor Based",cursor,,
 ticketing,Incremental Export,GET,/api/v2/incremental/{incremental_resource}/sample,IncrementalSampleExport,Incremental Sample Export,,,
 ticketing,Incremental Skill Based Routing,GET,/api/v2/incremental/routing/attribute_values,IncrementalSkilBasedRoutingAttributeValuesExport,Incremental Attributes Values Export,,,
 ticketing,Incremental Skill Based Routing,GET,/api/v2/incremental/routing/attributes,IncrementalSkilBasedRoutingAttributesExport,Incremental Attributes Export,,,
@@ -764,7 +764,7 @@ ticketing,Tickets,GET,/api/v2/users/{user_id}/tickets/followed,ListUserFollowedT
 ticketing,Tickets,GET,/api/v2/users/{user_id}/tickets/requested,ListUserRequestedTickets,List User Requested Tickets,dual,,yes
 ticketing,Time Zones,GET,/api/v2/time_zones.json,ListTimeZones,List Time Zones,,,
 ticketing,Time Zones,GET,/api/v2/time_zones/{time_zone}.json,ShowTimeZone,Show Time Zone,,,
-ticketing,Trigger Categories,GET,/api/v2/trigger_categories,ListTriggerCategories,List Ticket Trigger Categories,offset,,yes
+ticketing,Trigger Categories,GET,/api/v2/trigger_categories,ListTriggerCategories,List Ticket Trigger Categories,cursor,,yes
 ticketing,Trigger Categories,POST,/api/v2/trigger_categories,CreateTriggerCategory,Create Ticket Trigger Category,,,
 ticketing,Trigger Categories,POST,/api/v2/trigger_categories/jobs,BatchOperateTriggerCategories,Create Batch Job for Ticket Trigger Categories,,,
 ticketing,Trigger Categories,DELETE,/api/v2/trigger_categories/{trigger_category_id},DeleteTriggerCategory,Delete Ticket Trigger Category,,,
@@ -783,7 +783,7 @@ ticketing,Triggers,POST,/api/v2/triggers/validate,ValidateTrigger,Validate Ticke
 ticketing,Triggers,DELETE,/api/v2/triggers/{trigger_id},DeleteTrigger,Delete Ticket Trigger,,,
 ticketing,Triggers,GET,/api/v2/triggers/{trigger_id},GetTrigger,Show Ticket Trigger,,,
 ticketing,Triggers,PUT,/api/v2/triggers/{trigger_id},UpdateTrigger,Update Ticket Trigger,,,
-ticketing,Triggers,GET,/api/v2/triggers/{trigger_id}/revisions,ListTriggerRevisions,List Ticket Trigger Revisions,,,yes
+ticketing,Triggers,GET,/api/v2/triggers/{trigger_id}/revisions,ListTriggerRevisions,List Ticket Trigger Revisions,cursor,,yes
 ticketing,Triggers,GET,/api/v2/triggers/{trigger_id}/revisions/{trigger_revision_id},TriggerRevision,Show Ticket Trigger Revision,,,yes
 ticketing,User Fields,GET,/api/v2/user_fields,ListUserFields,List User Fields,cursor,,
 ticketing,User Fields,POST,/api/v2/user_fields,CreateUserField,Create User Field,,,
