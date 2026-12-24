@@ -164,3 +164,10 @@ class TestReportAProblem:
         out = json.loads(srv.call_tool_sync("report_a_problem", {}))
         assert out["new_issue_url"].startswith(out["issues_url"])
         assert "title=" in out["new_issue_url"]
+
+
+def test_the_configuration_report_says_which_copy_is_running():
+    # An AI app can go on starting an old working tree beside an up-to-date release (#70).
+    running = json.loads(srv.call_tool_sync("describe_configuration", {}))["running_from"]
+    assert running["path"].endswith("csa_zendesk")
+    assert running["installed_via"] == "editable checkout or source tree"

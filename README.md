@@ -19,6 +19,8 @@ Not affiliated with or endorsed by Zendesk. Zendesk is a trademark of its owner.
 > **Not built:** merging and closing tickets, administration, and most of the coverage target below. The Scope table is
 > what the project is aiming for, not what it does today.
 
+**To install it in your AI app, follow [docs/setup.md](docs/setup.md).**
+
 ## Scope
 
 | Capability | Operations | 1.0.0 |

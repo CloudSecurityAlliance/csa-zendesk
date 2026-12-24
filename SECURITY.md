@@ -16,9 +16,13 @@ CSA's security program: [cloudsecurityalliance.org/security](https://cloudsecuri
 
 ## Status
 
-**Nothing is implemented yet.** This document states the threat model the design must answer,
-because writing it after the design would mean discovering the constraints too late. Sections
-describing code describe *intended* behaviour and say so.
+**Working, before 1.0.0.** This document began as the threat model the design had to answer. Sections that describe
+*intended* behaviour say so.
+
+**What live testing shows, and what it doesn't** (#53). Every live run so far used an account with administrator
+access. That tests this server's own limits well: when something the account may do is refused, the refusal is ours. It
+can't show what Zendesk itself would refuse to a less privileged person, so that half is assumed, not tested. A
+restricted test account is needed for it (`TODO.md` F9).
 
 ## The primary risk: prompt injection through ticket content
 
