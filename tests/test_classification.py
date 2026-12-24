@@ -39,9 +39,9 @@ MIG = "/brands/{brand_id}/user_migrations/{migration_id}/users"
 
 # method, path, action, radius, recoverability, reaches a person, scope bucket
 EXPECTED = [
-    ("PUT", "/users/{user_id}", "write", R, IRR, "", "now"),
-    ("PUT", "/users/update_many", "write", B, IRR, "", "now"),
-    ("DELETE", "/users/{user_id}", "delete", R, IRR, "", "later"),
+    ("PUT", "/users/{user_id}", "write", R, IRR, "yes", "now"),
+    ("PUT", "/users/update_many", "write", B, IRR, "yes", "now"),
+    ("DELETE", "/users/{user_id}", "delete", K, IRR, "", "later"),
     ("DELETE", "/users/destroy_many", "delete", B, IRR, "", "later"),
     ("PUT", "/tickets/{ticket_id}/comments/{ticket_comment_id}/redact", "write", R, PERM, "", "later"),
     (
@@ -73,12 +73,17 @@ EXPECTED = [
     ("PUT", "/email_notification_templates/{email_notification_template_id}", "write", C, REV, "", "later"),
     # Found while fixing the rows above.
     ("PUT", "/tickets/mark_many_as_spam", "write", B, IRR, "", "never"),
-    ("PUT", "/tickets/{ticket_id}/mark_as_spam", "write", R, IRR, "", "never"),
+    ("PUT", "/tickets/{ticket_id}/mark_as_spam", "write", K, IRR, "", "never"),
     ("PUT", "/tickets/{ticket_id}", "write", R, IRR, "yes", "now"),
     ("PUT", "/tickets/update_many", "write", B, IRR, "yes", "now"),
     ("PUT", "/ticket_fields/{ticket_field_id}", "write", C, IRR, "", "now"),
     ("PUT", "/suspended_tickets/{id}/recover", "write", R, EFFORT, "", "now"),
     ("DELETE", "/suspended_tickets/{id}", "delete", R, IRR, "", "never"),
+    ("POST", "/suspended_tickets/export", "write", R, IRR, "yes", "now"),
+    ("PUT", "/deleted_tickets/{ticket_id}/restore", "write", R, REV, "", "now"),
+    ("PUT", "/groups/{group_id}", "write", R, IRR, "", "now"),
+    ("PUT", "/organizations/{organization_id}", "write", R, EFFORT, "", "now"),
+    ("POST", "/tickets/{ticket_id}/merge", "write", K, IRR, "yes", "now"),
 ]
 
 
@@ -150,13 +155,38 @@ def test_every_change_the_document_calls_permanent_is_rated_irreversible(documen
         r"|not possible to undo|irreversible|redaction is permanent",
         re.I,
     )
-    # Says it of something else: a link's title, or records under the one being deleted.
     missed = [
         key
         for key, (own, _) in documents.items()
         if key in TABLE and says.search(own) and TABLE[key]["recoverability"] not in IRREVERSIBLE
     ]
     assert not missed
+    itself = re.compile(r"\bPermanently (?:deletes|removes) |redaction is permanent", re.I)
+    missed = [
+        key
+        for key, (own, _) in documents.items()
+        if key in TABLE and itself.search(own) and TABLE[key]["recoverability"] != "irreversible-permanent"
+    ]
+    assert not missed
+
+
+def test_every_change_whose_document_says_it_sends_something_reaches_a_person(documents):
+    """Request fields included: that is where some of them say it."""
+    says = re.compile(
+        r"\bsends (?:the|a|an|them) [\w ]{0,30}e?-?mail|email notification is sent|sending email notifications"
+        r"|receiving a [\w ]+ email notification|instruct an agent's browser",
+        re.I,
+    )
+    missed = [
+        key
+        for key, (own, fields) in documents.items()
+        if key in TABLE and says.search(own + " " + fields) and not TABLE[key]["outward_facing"]
+    ]
+    assert not missed
+
+
+def test_what_was_sent_cannot_be_taken_back():
+    assert not [k for k, r in TABLE.items() if r["outward_facing"] and r["recoverability"] not in IRREVERSIBLE]
 
 
 @pytest.mark.parametrize("row", OVERRIDES, ids=lambda r: f"{r['method']} {r['path']}")

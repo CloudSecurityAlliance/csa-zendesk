@@ -18,6 +18,8 @@ is rated as undoable.
 
 A row shows the worst its operation can do. `radius` is record, bulk (many named
 records), cascade (one named record, and others change with it) or config.
+An update that drops whatever the caller leaves out is `recoverable-with-effort`:
+putting it back needs the old values, which nothing kept.
 """
 from __future__ import annotations
 
@@ -40,7 +42,8 @@ CONFIG = re.compile(r"trigger|automation|macro|/views|sla|ticket_field|ticket_fo
                     r"sharing_agreement|resource_collection", re.I)
 BULK = re.compile(r"_many|/bulk|/import|create_many|update_many|destroy_many", re.I)
 # The API's own vocabulary for the point of no return.
-PERMANENT = re.compile(r"permanently|/deleted_tickets/|/deleted_users/|purge|obfuscate", re.I)
+PERMANENT = re.compile(r"permanently|purge|obfuscate", re.I)
+PURGE = re.compile(r"/deleted_tickets/|/deleted_users/", re.I)   # a DELETE only: a PUT there restores
 MERGE = re.compile(r"/merge$|/merge\.json$", re.I)
 # Zendesk's user migrations: it picks the action itself (update, clone, merge or move references),
 # and documents no undo. The GET on the same path is only a preview.
@@ -73,7 +76,7 @@ def recoverability(row: dict) -> str:
     if row["method"] == "GET":
         return "n/a"
     blob = row["path"] + " " + row["summary"]
-    if PERMANENT.search(blob):
+    if PERMANENT.search(blob) or (row["method"] == "DELETE" and PURGE.search(row["path"])):
         return "irreversible-permanent"
     if MERGE.search(row["path"]) or SPAM.search(row["path"]):
         return "irreversible"
@@ -118,7 +121,11 @@ def classify(overrides: list[dict] | None = None) -> list[dict]:
             "outward_facing": "yes" if r["method"] != "GET" and OUTWARD.search(r["path"]) else "",
         }
         fix = fixes.pop((r["method"], r["path"]), {})
-        out.append(guess | {k: fix[k] for k in CORRECTABLE if fix.get(k)})
+        row = guess | {k: fix[k] for k in CORRECTABLE if fix.get(k)}
+        # What was sent to somebody can't be unsent (ADR-016), whatever else can be put back.
+        if row["outward_facing"] and not row["recoverability"].startswith("irreversible"):
+            row["recoverability"] = "irreversible"
+        out.append(row)
     if fixes:
         raise ValueError(f"corrections that match no operation: {sorted(fixes)}")
     return out

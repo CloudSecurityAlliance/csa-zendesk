@@ -107,7 +107,7 @@ on the refusals — which is the shape to expect, since nobody builds what nobod
 Classified, not generated. Admitting one later is a build step, not a redesign.
 
 **Seven operations in admitted families wait here too:** deleting users (one or many) and the five redactions of
-comments, chats and attachments. Zendesk documents all of them as permanent. Redaction is useful for removing
+comments, chats and attachments. Zendesk calls redaction permanent and a deleted user "not recoverable". Redaction is useful for removing
 personal data, so each is a decision to make, with its own capability, not a refusal.
 
 The three large clusters:
