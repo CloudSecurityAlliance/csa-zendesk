@@ -14,6 +14,12 @@ have stopped moving. Within `0.x`, a MINOR bump means new capability (tools, ope
 a PATCH bump means a fix with no surface change.
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-24
+
+**Not tried against a live Zendesk:** solving a ticket with the new field information, and Zendesk refusing a write because
+the ticket had just changed. Every new read was tried live.
+
 ### Added
 - **A setup guide for each AI app** (#92): [docs/setup.md](docs/setup.md), including which apps can't run a local server.
 - `describe_configuration` says which copy of the server is running, and how it was installed (#70).
