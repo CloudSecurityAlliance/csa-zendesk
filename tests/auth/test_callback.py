@@ -12,6 +12,7 @@ import io
 import socket
 import threading
 import time
+import urllib.error
 import urllib.request
 
 import pytest
@@ -36,6 +37,13 @@ _DELIVERY_TIMEOUT = 2.0
 # (tens of milliseconds) - the code path exercised is identical at any
 # magnitude, so there is no reason to pay seconds of wall-clock time for it.
 _NO_DELIVERY_TIMEOUT = 0.05
+
+
+@pytest.fixture(autouse=True)
+def _no_leftover_page():
+    """An expired sign-in keeps its port to explain itself; the next test wants it back."""
+    yield
+    _callback._stop_explaining()
 
 
 def test_it_binds_a_loopback_port_and_reports_it():
@@ -294,3 +302,67 @@ def test_the_handler_keeps_the_full_read_budget_not_the_poll_slice():
         assert listener._server.timeout == _callback._POLL_SECONDS, (
             "the server timeout is the select() slice, so an interrupt lands promptly"
         )
+
+
+def _get(url):
+    try:
+        with urllib.request.urlopen(url, timeout=_DELIVERY_TIMEOUT) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        with e:
+            return e.code, e.read()
+
+
+def test_a_link_used_after_the_window_closed_explains_itself():
+    # Without this the browser says it can't connect, which reads as a broken machine (#48).
+    listener = _callback.Listener(state="st")
+    with listener:
+        with pytest.raises(_callback.CallbackError, match="no callback arrived"):
+            listener.wait(timeout=_NO_DELIVERY_TIMEOUT)
+    for _ in range(2):  # every click, not just the first
+        status, body = _get(listener.redirect_uri + "?code=LATE&state=st")
+        assert status == 410 and b"expired" in body and b"LATE" not in body
+    assert listener._result is None
+
+
+def test_a_new_sign_in_takes_the_port_back():
+    with _callback.Listener(state="old") as old, pytest.raises(_callback.CallbackError):
+        old.wait(timeout=_NO_DELIVERY_TIMEOUT)
+    with _callback.Listener(state="new") as new:
+        assert new.redirect_uri == old.redirect_uri
+        thread = threading.Thread(target=_get, args=(new.redirect_uri + "?code=C&state=new",), daemon=True)
+        thread.start()
+        assert new.wait(timeout=_DELIVERY_TIMEOUT) == "C"
+
+
+def test_the_explanation_does_not_hold_the_port_for_ever(monkeypatch):
+    monkeypatch.setattr(_callback, "_EXPLAIN_SECONDS", 0.0)
+    with _callback.Listener(state="st") as listener, pytest.raises(_callback.CallbackError):
+        listener.wait(timeout=_NO_DELIVERY_TIMEOUT)
+    _callback._explaining.thread.join(_DELIVERY_TIMEOUT)
+    with pytest.raises(urllib.error.URLError):
+        urllib.request.urlopen(listener.redirect_uri, timeout=_DELIVERY_TIMEOUT)
+
+
+@pytest.mark.parametrize("query", ["?error=access_denied&state=st", "?code=C&state=wrong", "?state=st"])
+def test_a_sign_in_that_failed_is_not_reported_as_done(query):
+    pages = []
+    with _callback.Listener(state="st") as listener:
+        url = listener.redirect_uri + query
+        thread = threading.Thread(target=lambda: pages.append(_get(url)), daemon=True)
+        thread.start()
+        with pytest.raises(_callback.CallbackError):
+            listener.wait(timeout=_DELIVERY_TIMEOUT)
+        thread.join(_DELIVERY_TIMEOUT)
+    status, body = pages[0]
+    assert status == 200 and b"did not finish" in body and b"access_denied" not in body
+
+
+def test_two_expired_links_do_not_both_keep_a_port():
+    with _callback.Listener(state="a") as first, _callback.Listener(state="b") as second:
+        for listener in (first, second):
+            with pytest.raises(_callback.CallbackError):
+                listener.wait(timeout=_NO_DELIVERY_TIMEOUT)
+    assert _get(second.redirect_uri)[0] == 410
+    with pytest.raises(urllib.error.URLError):
+        urllib.request.urlopen(first.redirect_uri, timeout=_DELIVERY_TIMEOUT)

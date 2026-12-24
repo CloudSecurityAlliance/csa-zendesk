@@ -9,11 +9,14 @@ contradiction across three documents; separating them resolves it.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import pathlib
 import sys
 import tempfile
+import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from .. import exceptions as exc
@@ -232,6 +235,53 @@ def read() -> Tokens | None:
         raise TokenFileError(
             f"{path} is not a readable token file ({type(e).__name__}). Delete it and run `{login_command()}` again."
         ) from e
+
+
+if sys.platform == "win32":  # pragma: no cover - Windows-only
+    import msvcrt
+
+    def _try_lock(fd: int) -> None:
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+else:  # pragma: no cover - POSIX-only
+    import fcntl
+
+    def _try_lock(fd: int) -> None:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+@contextlib.contextmanager
+def locked(timeout: float = 45.0) -> Iterator[bool]:
+    """Hold the lock that everything which changes the token file takes (ADR-009, #127).
+
+    The operating system frees it when the file is closed, so a process that dies can't leave
+    it taken; the empty `.lock` file staying behind means nothing. NOT re-entrant.
+
+    Yields whether the lock was obtained. Without it the work goes ahead all the same: a
+    directory that can't hold a lock file, or a process stuck while holding it, must not stop
+    a sign-in from working. The default outlasts one token request. Callers still compare
+    before they write.
+    """
+    path = token_path()
+    try:
+        fd = os.open(path.with_name(path.name + ".lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    except OSError:
+        yield False
+        return
+    try:
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                _try_lock(fd)
+            except OSError:
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(0.05)
+            else:
+                yield True
+                return
+        yield False
+    finally:
+        os.close(fd)
 
 
 def clear() -> None:

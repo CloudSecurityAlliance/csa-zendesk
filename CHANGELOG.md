@@ -39,6 +39,10 @@ a PATCH bump means a fix with no surface change.
   and signing in again records it at once.
 
 ### Fixed
+- **Two sessions no longer spend the same refresh token** (#127). Zendesk accepts one once, so the second session could
+  be told to sign in again although it was signed in. They now take turns, and the second uses what the first stored.
+- **An expired sign-in link says it has expired** (#48), where the browser used to say it couldn't connect. And a sign-in
+  that failed is no longer reported in the browser as "Authorised".
 - **A second terminal can use the stored sign-in without any settings** (#78): the subdomain and client id are read from
   the token file when neither an option nor a variable gives them. The variables still win.
 - **Documents that had fallen behind the code** (#41, #97, #98, #99, #100): the README's status, SECURITY.md's known gaps,
