@@ -277,7 +277,7 @@ top-level `trimmed` key. The key is absent when nothing was removed.
 | IP address, location, latitude and longitude in `metadata.system` | They are the requester's on a comment, and **yours** on anything you write |
 
 `list_ticket_history` names each message without repeating it, and field, form, group and view lists
-keep only what a caller can use. The Python library returns everything, as Zendesk sent it.
+keep only what a caller can use. The Python library leaves all of this in.
 
 ### E2 needs two things E1 did not, and neither is guessable
 

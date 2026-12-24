@@ -55,7 +55,6 @@ class ZendeskClient:
         per_page: int = 25,
         sort_by: str | None = None,
         sort_order: str | None = None,
-        brand_id: int | None = None,
     ) -> Envelope:
         """Search results, as the raw upstream envelope: `{"results": [...], "count": ...}`.
 
@@ -73,7 +72,6 @@ class ZendeskClient:
                 per_page=per_page,
                 sort_by=sort_by,
                 sort_order=sort_order,
-                brand_id=brand_id,
             ),
         )
 
@@ -202,9 +200,9 @@ class ZendeskClient:
         """Every ticket field, inactive ones included: `{"ticket_fields": [...]}`."""
         return cast(Envelope, self._backend.list_ticket_fields())
 
-    def list_ticket_forms(self) -> Envelope:
+    def list_ticket_forms(self, *, page: int = 1, per_page: int = 100) -> Envelope:
         """The active ticket forms, with the ids of the fields on each: `{"ticket_forms": [...]}`."""
-        return cast(Envelope, self._backend.list_ticket_forms())
+        return cast(Envelope, self._backend.list_ticket_forms(page=page, per_page=per_page))
 
     def get_ticket_metrics(self, *, ticket_id: int) -> Envelope:
         """A ticket's reply, wait and resolution times: `{"ticket_metric": {...}}`."""

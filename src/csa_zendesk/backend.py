@@ -437,7 +437,6 @@ class Backend(Protocol):
         per_page: int = 25,
         sort_by: str | None = None,
         sort_order: str | None = None,
-        brand_id: int | None = None,
     ) -> Envelope: ...
 
     def list_comments(
@@ -462,7 +461,7 @@ class Backend(Protocol):
 
     def list_ticket_fields(self) -> Envelope: ...
 
-    def list_ticket_forms(self) -> Envelope: ...
+    def list_ticket_forms(self, *, page: int = 1, per_page: int = 100) -> Envelope: ...
 
     def get_ticket_metrics(self, *, ticket_id: int) -> Envelope: ...
 
@@ -502,7 +501,6 @@ class ApiBackend:
         per_page: int = 25,
         sort_by: str | None = None,
         sort_order: str | None = None,
-        brand_id: int | None = None,
     ) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Search,GET,/api/v2/search,
         # ListSearchResults,List Search Results,,,yes - no .json suffix. Confirmed
@@ -538,7 +536,6 @@ class ApiBackend:
                     "per_page": per_page,
                     "sort_by": sort_by,
                     "sort_order": sort_order,
-                    "brand_id": brand_id,
                 },
             )
         )
@@ -892,8 +889,10 @@ class ApiBackend:
         # No page parameter on purpose: without one Zendesk returns every field, in form order.
         return self._http.get("/api/v2/ticket_fields")
 
-    def list_ticket_forms(self) -> Envelope:
-        return self._http.get("/api/v2/ticket_forms", params={"active": "true"})
+    def list_ticket_forms(self, *, page: int = 1, per_page: int = 100) -> Envelope:
+        return self._http.get(
+            "/api/v2/ticket_forms", params={"active": "true", "page": page, "per_page": _page_size(per_page)}
+        )
 
     def get_ticket_metrics(self, *, ticket_id: int) -> Envelope:
         return self._http.get(f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}/metrics")
@@ -973,7 +972,6 @@ class FakeBackend:
         per_page: int = 25,
         sort_by: str | None = None,
         sort_order: str | None = None,
-        brand_id: int | None = None,
     ) -> Envelope:
         # Canned, shaped like the real envelope (`results`, `count`) - this fake
         # does not implement Zendesk's query language against `self.tickets`.
@@ -1124,7 +1122,7 @@ class FakeBackend:
     def list_ticket_fields(self) -> Envelope:
         return {"ticket_fields": []}
 
-    def list_ticket_forms(self) -> Envelope:
+    def list_ticket_forms(self, *, page: int = 1, per_page: int = 100) -> Envelope:
         return {"ticket_forms": []}
 
     def get_ticket_metrics(self, *, ticket_id: int) -> Envelope:

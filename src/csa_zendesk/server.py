@@ -203,7 +203,7 @@ _PAGE_CAP = 100
 
 #: A cursor worth repeating outside the untrusted markers. Zendesk's are base64; anything else
 #: is text from the response, and text from the response is never passed on as our own words.
-_PLAIN_CURSOR = re.compile(r"[A-Za-z0-9+/=_.-]{1,512}")
+_PLAIN_CURSOR = re.compile(r"[A-Za-z0-9+/=_-]{1,512}")
 
 
 def _more(envelope: dict[str, Any]) -> str:
@@ -212,6 +212,8 @@ def _more(envelope: dict[str, Any]) -> str:
     Written by this library, so it sits outside the untrusted markers, ahead of the data.
     """
     cursor = next_cursor(envelope)
+    if cursor is None and is_cursor_response(envelope) and envelope["meta"].get("has_more"):
+        cursor = ""  # more, but no way given to reach it: still not a complete answer
     if cursor is None:
         # A page with no paging information at all: silence is not "that was everything".
         full = any(isinstance(v, list) and len(v) >= _PAGE_CAP for v in envelope.values())
@@ -386,7 +388,6 @@ _SEARCH_SCHEMA: dict[str, Any] = {
             "description": "What to sort by. Without it, Zendesk orders by relevance.",
         },
         "sort_order": {"type": "string", "enum": ["asc", "desc"], "description": "Used with sort_by."},
-        "brand_id": {"type": "integer", "description": "Only tickets of this brand."},
     },
     "required": ["query"],
     "additionalProperties": False,
@@ -408,6 +409,11 @@ _CURSOR: dict[str, Any] = {
 def _schema(required: tuple[str, ...] = (), **properties: dict[str, Any]) -> dict[str, Any]:
     return {"type": "object", "properties": properties, "required": list(required), "additionalProperties": False}
 
+
+#: For the two lists that page by number.
+_NUMBERED_PAGES = _schema(
+    page={"type": "integer", "minimum": 1, "description": "1-based page number. Defaults to 1."}, per_page=_PER_PAGE
+)
 
 #: One ticket's comments or history: both are dated lists of up to 100 a page.
 _THREAD_SCHEMA = _schema(
@@ -521,7 +527,7 @@ READ_TOOLS: list[mcp_types.Tool] = [
             "List the active ticket forms and the ids of the fields on each. A ticket's ticket_form_id says "
             "which one applies, and agent_conditions which fields become required by another's value."
         ),
-        input_schema=_schema(),
+        input_schema=_NUMBERED_PAGES,
         annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
     ),
     mcp_types.Tool(
@@ -551,10 +557,7 @@ READ_TOOLS: list[mcp_types.Tool] = [
     mcp_types.Tool(
         name="list_views",
         description=("List the active views the signed-in agent can see: the queues a team really works from."),
-        input_schema=_schema(
-            page={"type": "integer", "minimum": 1, "description": "1-based page number. Defaults to 1."},
-            per_page=_PER_PAGE,
-        ),
+        input_schema=_NUMBERED_PAGES,
         annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
     ),
     mcp_types.Tool(
@@ -1562,7 +1565,6 @@ def call_tool_sync(name: str, arguments: dict[str, Any]) -> str:
             per_page=arguments.get("per_page", 25),
             sort_by=arguments.get("sort_by"),
             sort_order=arguments.get("sort_order"),
-            brand_id=arguments.get("brand_id"),
         )
         return json.dumps(_untrusted.wrap_search(_present.trim(envelope)), indent=2)
     if name in ("list_comments", "list_ticket_history"):
@@ -1587,19 +1589,19 @@ def call_tool_sync(name: str, arguments: dict[str, Any]) -> str:
     if name == "list_ticket_fields":
         summary = _present.ticket_fields_summary(client.list_ticket_fields(), arguments.get("field_ids"))
         return _untrusted.wrap_block(summary, source="zendesk-ticket-fields")
-    if name == "list_ticket_forms":
-        summary = _present.ticket_forms_summary(client.list_ticket_forms())
-        return _untrusted.wrap_block(summary, source="zendesk-ticket-forms")
     if name == "list_groups":
         envelope = client.list_groups(cursor=arguments.get("cursor"), per_page=arguments.get("per_page", 100))
         return _more(envelope) + _untrusted.wrap_block(_present.groups_summary(envelope), source="zendesk-groups")
-    if name == "list_views":
-        page = arguments.get("page", 1)
-        envelope = client.list_views(page=page, per_page=arguments.get("per_page", 100))
-        note = (
-            f"NOTE: this is not everything. The next page is page={page + 1}.\n\n" if envelope.get("next_page") else ""
-        )
-        return note + _untrusted.wrap_block(_present.views_summary(envelope), source="zendesk-views")
+    if name in ("list_views", "list_ticket_forms"):
+        page, per_page = arguments.get("page", 1), arguments.get("per_page", 100)
+        if name == "list_views":
+            envelope = client.list_views(page=page, per_page=per_page)
+            block = _untrusted.wrap_block(_present.views_summary(envelope), source="zendesk-views")
+        else:
+            envelope = client.list_ticket_forms(page=page, per_page=per_page)
+            block = _untrusted.wrap_block(_present.ticket_forms_summary(envelope), source="zendesk-ticket-forms")
+        more = envelope.get("next_page")
+        return (f"NOTE: this is not everything. The next page is page={page + 1}.\n\n" if more else "") + block
     if name == "get_attachment":
         envelope = client.get_attachment(attachment_id=arguments["attachment_id"])
         return json.dumps(_untrusted.wrap_attachment(envelope), indent=2)

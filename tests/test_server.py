@@ -64,7 +64,7 @@ class _OtherReads:
     def list_ticket_fields(self):
         return {"ticket_fields": [{"id": 1, "title": "Area", "type": "text", "active": True}]}
 
-    def list_ticket_forms(self):
+    def list_ticket_forms(self, **paging):
         return {"ticket_forms": [{"id": 1, "name": "Default"}]}
 
     def get_ticket_metrics(self, *, ticket_id):

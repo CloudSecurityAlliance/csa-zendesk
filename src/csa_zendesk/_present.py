@@ -20,6 +20,7 @@ from collections import Counter
 from collections.abc import Collection, Iterable
 from typing import Any
 
+from . import exceptions as exc
 from .backend import Envelope
 
 #: Zendesk records these for the requester on a comment, and for whoever runs this server on
@@ -73,6 +74,13 @@ def _records(envelope: Envelope, key: str) -> Iterable[dict[str, Any]]:
     return [r for r in envelope.get(key) or [] if isinstance(r, dict)]
 
 
+def _listed(envelope: Envelope, key: str) -> Iterable[dict[str, Any]]:
+    """The records an answer is supposed to hold. Their absence is a fault, never "there are none"."""
+    if not isinstance(envelope.get(key), list):
+        raise exc.ApiError(f"Zendesk's answer has no list of {key}, so nothing can be said about them.")
+    return _records(envelope, key)
+
+
 def _field(field: dict[str, Any], *, in_full: bool) -> dict[str, Any]:
     result = _pick(field, "id", "title", "type")
     result["required_to_solve"] = bool(field.get("required"))
@@ -89,6 +97,7 @@ def _field(field: dict[str, Any], *, in_full: bool) -> dict[str, Any]:
         else {"name": o.get("name"), "value": o.get("value")}
         for key in ("custom_field_options", "system_field_options", "custom_statuses")
         for o in _records(field, key)
+        if o.get("active", True)  # only custom statuses can be retired
     ]
     if options:
         result["options"] = options if in_full else options[:_OPTIONS_SHOWN]
@@ -99,7 +108,7 @@ def _field(field: dict[str, Any], *, in_full: bool) -> dict[str, Any]:
 
 def ticket_fields_summary(envelope: Envelope, field_ids: Collection[int] | None = None) -> Envelope:
     """Active fields, or exactly the named ones with every option each accepts."""
-    fields = _records(envelope, "ticket_fields")
+    fields = _listed(envelope, "ticket_fields")
     if not field_ids:
         return {"ticket_fields": [_field(f, in_full=False) for f in fields if f.get("active")]}
     named = [f for f in fields if f.get("id") in field_ids]
@@ -110,15 +119,15 @@ def ticket_fields_summary(envelope: Envelope, field_ids: Collection[int] | None 
 
 def ticket_forms_summary(envelope: Envelope) -> Envelope:
     keys = ("id", "name", "default", "ticket_field_ids", "agent_conditions")
-    return {"ticket_forms": [_pick(f, *keys) for f in _records(envelope, "ticket_forms")]}
+    return {"ticket_forms": [_pick(f, *keys) for f in _listed(envelope, "ticket_forms")]}
 
 
 def views_summary(envelope: Envelope) -> Envelope:
-    return {"views": [_pick(v, "id", "title", "description") for v in _records(envelope, "views")]}
+    return {"views": [_pick(v, "id", "title", "description") for v in _listed(envelope, "views")]}
 
 
 def groups_summary(envelope: Envelope) -> Envelope:
-    return {"groups": [_pick(g, "id", "name", "description", "default") for g in _records(envelope, "groups")]}
+    return {"groups": [_pick(g, "id", "name", "description", "default") for g in _listed(envelope, "groups")]}
 
 
 #: What an event says happened. Deliberately not `body`, `html_body` or `subject`: the messages
@@ -126,14 +135,25 @@ def groups_summary(envelope: Envelope) -> Envelope:
 _EVENT_KEYS = ("id", "type", "public", "field_name", "previous_value", "value", "recipients", "macro_title")
 
 
+def _event(event: dict[str, Any]) -> dict[str, Any]:
+    result = {k: event[k] for k in _EVENT_KEYS if k in event}
+    # A trigger or automation can act inside somebody's update. Without this, its change would
+    # read as theirs.
+    via = event.get("via")
+    if isinstance(via, dict) and via.get("channel") == "rule":
+        source = via.get("source") or {}
+        result["done_by_rule"] = {"kind": source.get("rel"), **_pick(source.get("from") or {}, "id", "title")}
+    return result
+
+
 def history_summary(envelope: Envelope) -> Envelope:
     audits = []
-    for audit in _records(envelope, "audits"):
+    for audit in _listed(envelope, "audits"):
         entry = _pick(audit, "id", "created_at", "author_id")
         via = audit.get("via")
         if isinstance(via, dict) and via.get("channel"):
             entry["channel"] = via["channel"]
         # Kept even when null: "was empty before" and "was cleared" are the point.
-        entry["events"] = [{k: e[k] for k in _EVENT_KEYS if k in e} for e in _records(audit, "events")]
+        entry["events"] = [_event(e) for e in _records(audit, "events")]
         audits.append(entry)
     return {"audits": audits}
