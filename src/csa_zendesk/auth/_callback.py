@@ -154,6 +154,7 @@ _explaining: _Explaining | None = None
 
 def _explain(server: http.server.HTTPServer) -> None:
     global _explaining
+    _stop_explaining()  # one at a time, or an earlier one would keep its port
     _explaining = _Explaining(server)
 
 

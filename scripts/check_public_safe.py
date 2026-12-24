@@ -41,7 +41,7 @@ less than you think is worse than no check.
 
 TWO SURFACES. By default this reads the tracked files. With `--github` it reads what is
 equally public and in no file: issues, pull requests, comments, reviews, releases and commit
-messages (#43). It needs `gh`, only reads, and prints where each finding is but never the
+messages on the default branch (#43). It needs `gh`, only reads, and prints where each finding is but never the
 text, because its own output may end up somewhere public. Findings in commit messages are
 reported without failing: published history can't sensibly be rewritten.
 """
@@ -266,6 +266,9 @@ GITHUB_SURFACES = (
 #: The lines git adds to say whose commit it is. That identity is on the commit anyway.
 SIGN_OFF = re.compile(r"^(?:co-authored|signed-off)-by:.*$", re.I | re.M)
 
+#: Elsewhere only a tool's own line is passed over, whole and exact.
+TOOL_SIGN_OFF = re.compile(r"^co-authored-by: [^<\n]*<noreply@anthropic\.com>\s*$", re.I | re.M)
+
 #: Its pull requests quote other projects' release notes, issue numbers included.
 UPDATE_BOT = "dependabot[bot]"
 
@@ -276,7 +279,7 @@ def github_texts(api=_api):
     for kind, path, fields in GITHUB_SURFACES:
         for record in api(path):
             source = record.get("commit", record) if kind == "commit message" else record
-            text = SIGN_OFF.sub("", "\n".join(source.get(f) or "" for f in fields))
+            text = (SIGN_OFF if kind == "commit message" else TOOL_SIGN_OFF).sub("", "\n".join(source.get(f) or "" for f in fields))
             if (record.get("user") or {}).get("login") != UPDATE_BOT:
                 yield kind, record["html_url"], text
             if "pull_request" in record:

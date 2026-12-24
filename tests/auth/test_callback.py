@@ -356,3 +356,13 @@ def test_a_sign_in_that_failed_is_not_reported_as_done(query):
         thread.join(_DELIVERY_TIMEOUT)
     status, body = pages[0]
     assert status == 200 and b"did not finish" in body and b"access_denied" not in body
+
+
+def test_two_expired_links_do_not_both_keep_a_port():
+    with _callback.Listener(state="a") as first, _callback.Listener(state="b") as second:
+        for listener in (first, second):
+            with pytest.raises(_callback.CallbackError):
+                listener.wait(timeout=_NO_DELIVERY_TIMEOUT)
+    assert _get(second.redirect_uri)[0] == 410
+    with pytest.raises(urllib.error.URLError):
+        urllib.request.urlopen(first.redirect_uri, timeout=_DELIVERY_TIMEOUT)

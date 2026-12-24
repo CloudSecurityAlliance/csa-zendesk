@@ -61,10 +61,12 @@ def test_clean_text_passes_and_says_what_was_read(capsys):
 
 def test_only_sign_off_lines_and_the_update_bot_are_passed_over():
     commits = [{"html_url": "u", "commit": {"message": m}} for m in ("x\n\nCo-Authored-By: A <" + LEAK + ">", LEAK)]
+    tool = "Co-Authored-By: X <noreply@" + "anthropic.com>"
     issues = [{"html_url": "u", "body": LEAK, "user": {"login": n}} for n in ("dependabot[bot]", "someone")]
+    issues += [{"html_url": "u", "body": b} for b in (tool, "Signed-off-by: A <" + LEAK + ">")]
 
     def api(path):
         return commits if path.startswith("commits") else issues if path.startswith("issues?") else []
 
     leaking = [kind for kind, _, text in guard.github_texts(api) if guard.findings_in(text, [])]
-    assert leaking == ["issue or pull request", "commit message"]
+    assert leaking == ["issue or pull request", "issue or pull request", "commit message"]
