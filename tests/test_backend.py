@@ -48,6 +48,27 @@ def test_isinstance_check_proves_method_names_only_not_signatures():
         def list_comments(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
             return {}
 
+        def list_ticket_fields(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
+            return {}
+
+        def list_ticket_forms(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
+            return {}
+
+        def get_ticket_metrics(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
+            return {}
+
+        def list_ticket_history(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
+            return {}
+
+        def list_groups(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
+            return {}
+
+        def list_views(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
+            return {}
+
+        def list_view_tickets(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
+            return {}
+
         def update_ticket(self, *args: object, **kwargs: object) -> dict:  # wrong shape entirely
             return {}
 

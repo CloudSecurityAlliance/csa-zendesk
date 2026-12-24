@@ -20,6 +20,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -36,7 +37,12 @@ OFFSET_KEYS: frozenset[str] = frozenset({"page", "per_page", "sort_by", "sort_or
 CURSOR_KEYS: frozenset[str] = frozenset({"page[size]", "page[after]", "page[before]"})
 
 
-def check_params(params: Mapping[str, Any]) -> None:
+#: Two endpoints that do honour `created_at`, both ways, under cursor paging, unlike the tickets
+#: list. Named by path so the refusal still holds everywhere it was measured.
+_SORTS_BY_CREATED_AT = re.compile(r"/api/v2/tickets/\d+/(comments|audits)")
+
+
+def check_params(params: Mapping[str, Any], path: str = "") -> None:
     """Refuse a query that Zendesk would accept and answer wrongly.
 
     Raises `PaginationError` naming the conflicting keys and the remedy;
@@ -68,7 +74,8 @@ def check_params(params: Mapping[str, Any]) -> None:
     sort = params.get("sort")
     if cursor_present and sort is not None:
         field = str(sort).lstrip("-")
-        if field not in CURSOR_SORTABLE:
+        by_date = field == "created_at" and _SORTS_BY_CREATED_AT.fullmatch(path)
+        if field not in CURSOR_SORTABLE and not by_date:
             raise PaginationError(
                 f"cursor pagination cannot sort by {field!r}; Zendesk answers this with "
                 f"HTTP 400 InvalidPaginationParameter. It honours only "

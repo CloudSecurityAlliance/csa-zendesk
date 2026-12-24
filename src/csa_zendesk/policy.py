@@ -235,6 +235,15 @@ _GATES: dict[str, Gate] = {
     "get_ticket": TICKET_READ,
     "search_tickets": TICKET_READ,
     "list_comments": TICKET_READ,
+    # Fields, forms, groups and views are configuration, but every agent sees them while working a
+    # ticket, and solving or assigning one needs their ids. Changing them would be `admin.write`.
+    "list_ticket_fields": TICKET_READ,
+    "list_ticket_forms": TICKET_READ,
+    "get_ticket_metrics": TICKET_READ,
+    "list_ticket_history": TICKET_READ,
+    "list_groups": TICKET_READ,
+    "list_views": TICKET_READ,
+    "list_view_tickets": TICKET_READ,
     "update_ticket": TICKET_WRITE,
     "assign_ticket": TICKET_WRITE,
     "add_internal_note": TICKET_NOTE,

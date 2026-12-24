@@ -241,12 +241,12 @@ python3 scripts/probe_families.py    # 43/49 families reachable (as last measure
 ## Using the MCP server
 
 **This rung is E2 — "work tickets for real: + note, write."** `csa-zendesk-mcp` (the console
-script `src/csa_zendesk/server.py` registers) exposes thirteen tools — ten that touch ticket
-data, plus the three auth-lifecycle tools (`authenticate`, `auth_status`, `logout`). The ten:
-four reads — `get_ticket`,
-`search_tickets`, `list_comments`, `get_attachment` — and six writes — `update_ticket`,
-`assign_ticket`, `add_internal_note`, `solve_ticket`, `upload_file`, `delete_upload` — and
-connects with `TICKET_READ`, `TICKET_WRITE`, `TICKET_NOTE`, `TICKET_SOLVE` and `TICKET_ATTACH`
+script `src/csa_zendesk/server.py` registers) exposes eleven reads —
+`get_ticket`, `search_tickets`, `list_comments`, `list_ticket_history`, `get_ticket_metrics`,
+`get_attachment`, `list_ticket_fields`, `list_ticket_forms`, `list_groups`, `list_views`,
+`list_view_tickets` — and six writes — `update_ticket`,
+`assign_ticket`, `add_internal_note`, `solve_ticket`, `upload_file`, `delete_upload` — plus
+tools for signing in and for describing the server itself. It connects with `TICKET_READ`, `TICKET_WRITE`, `TICKET_NOTE`, `TICKET_SOLVE` and `TICKET_ATTACH`
 (`server.E2_CAPABILITIES`), nothing more. `reply_publicly`, `merge_tickets` and `close_ticket`
 are not registered at all — a tool the model can see but must not use is worse than one that is
 simply absent — so no capability grant here can reach them. `policy.py`'s gate refuses any
@@ -264,6 +264,20 @@ MCP SDK, so a consumer who only wants the typed `ZendeskClient` never pulls it i
 ```bash
 pip install -e '.[server]'
 ```
+
+### What is left out of an answer
+
+The MCP server removes three things from ticket data before a model sees it, and counts them in a
+top-level `trimmed` key. The key is absent when nothing was removed.
+
+| Removed | Why |
+|---|---|
+| Custom fields with no value | A ticket carried about 55 of them, all `null` |
+| The `fields` list, when it is an exact copy of `custom_fields` | It says everything twice |
+| IP address, location, latitude and longitude in `metadata.system` | They are the requester's on a comment, and **yours** on anything you write |
+
+`list_ticket_history` names each message without repeating it, and field, form, group and view lists
+keep only what a caller can use. The Python library leaves all of this in.
 
 ### E2 needs two things E1 did not, and neither is guessable
 
@@ -324,8 +338,9 @@ sight of the model's context can fetch, outside the credential entirely. Check t
 setting before relying on this rung.
 
 **`CSA_ZD_ALLOWLIST_READ` is still not optional** (unchanged from E1): unset means nothing is
-permitted for `get_ticket`/`list_comments`, even though `search_tickets` and `get_attachment`
-(neither carries a `subject_var`) work regardless. Set both allowlists explicitly rather than
+permitted for `get_ticket`, `list_comments`, `list_ticket_history` or `get_ticket_metrics`, even though
+the other reads work regardless: `search_tickets` and `list_view_tickets` show whole queues, whatever
+the allowlist says. Set both allowlists explicitly rather than
 relying on this asymmetry.
 
 Then register the server with Claude Code. The registration name is **`csa-zendesk`** — a
@@ -422,7 +437,7 @@ silent — a token that names an attachment which downloads as nothing.
 
 Every tool whose result can carry a ticket or comment envelope converts Zendesk's `html_body`
 field to **Markdown** before it reaches a model (`_markdown.to_markdown`, wired in at the
-`Backend` seam — DEC-018): the three reads (`get_ticket`, `list_comments`, `search_tickets`) and,
+`Backend` seam — DEC-018): the reads (`get_ticket`, `list_comments`, `search_tickets`, `list_view_tickets`) and,
 since the final whole-branch review, the four writes too (`update_ticket`, `assign_ticket`,
 `add_internal_note`, `solve_ticket`) — each of those returns a `TicketUpdateResponse` envelope
 whose audit trail can carry a *fresh* `html_body` authored by a trigger or automation firing on

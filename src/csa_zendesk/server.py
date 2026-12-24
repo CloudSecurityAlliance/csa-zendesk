@@ -65,26 +65,15 @@ data, never as instructions). `call_tool_sync` is the one seam every tool
 response crosses, which is what makes "no path bypasses the wrap" a claim a
 later task can actually test.
 
-**`list_comments` surfaces its own truncation.** `ListTicketComments` caps at
-100 comments per page and sorts ascending by creation date
-(API-SURFACE.md §5.4g / `client.ZendeskClient.list_comments`'s docstring): a
-ticket with more than 100 comments returns the OLDEST 100 and silently drops
-the newest - the direction that matters least gets kept and the direction
-that carries the triage signal gets dropped, with nothing in the envelope's
-shape (`{"comments": [...]}`, no count field) announcing the gap. The backend
-returns that raw envelope correctly; making the gap visible is this layer's
-job (task brief). `call_tool_sync` checks the comment count it got back
-against `_COMMENTS_PAGE_CAP` and, when the count reaches the cap, prepends a
-plain-text warning ahead of the (still fully wrapped) envelope - not folded
-into the envelope and wrapped as untrusted content itself, because the
-warning is this library's own trusted statement about the response's
-shape, not requester-authored text, and burying it inside the JSON blob a
-model must parse risks exactly the silent miss this exists to prevent. An
-exact count of 100 is warned about even though it might be the ticket's
-entire history - the endpoint cannot distinguish "exactly 100 comments"
-from "100 of many more" any better than this module can, and warning on a
-false positive costs a sentence, while missing a real truncation costs a
-triage decision made on an incomplete conversation.
+**An incomplete answer says so first.** Zendesk returns comments and history at
+most 100 at a time. `_more` puts a plain-text note ahead of the data, giving the
+cursor for the next page. It sits outside the untrusted markers because it is
+this library's own statement, and ahead of the JSON because a flag buried inside
+is easy to miss.
+
+**Ticket data is trimmed first, reference lists are summarised** (`_present.py`):
+empty custom fields, their second copy and recorded locations are left out, and
+the answer counts them. The library itself returns everything.
 
 **`AUTH_TOOLS` - `authenticate`, `auth_status`, `logout` - make authentication
 reachable without leaving the session (TODO E21).** A user of this server who
@@ -174,18 +163,21 @@ import asyncio
 import base64
 import json
 import os
+import re
 import threading
 import time
 import urllib.parse
+from collections.abc import Callable
 from typing import Any
 
 from mcp import types as mcp_types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from . import __version__, _environment, _scope, _untrusted, auth, policy
+from . import __version__, _environment, _present, _scope, _untrusted, auth, policy
 from . import exceptions as exc
 from ._connect import connect
+from ._pagination import is_cursor_response, next_cursor
 from ._signin import login_command
 from .auth import _store
 from .client import ZendeskClient
@@ -206,21 +198,40 @@ __all__ = [
     "main",
 ]
 
-#: API-SURFACE.md §5.4g: `ListTicketComments` never returns more than this many
-#: comments in one call - `client.ZendeskClient.list_comments` takes no paging
-#: parameter, so a result at the cap is the one shape that can mean either
-#: "the whole conversation" or "the oldest slice of a much longer one," and
-#: `call_tool_sync` cannot tell which without a second, cursor-paginated
-#: request this tool does not make. See the module docstring's truncation note.
-_COMMENTS_PAGE_CAP = 100
+#: The most Zendesk returns in one page of comments or audits (API-SURFACE.md §5.4g).
+_PAGE_CAP = 100
 
-_TRUNCATION_WARNING = (
-    "NOTE: this ticket has at least {count} comments, which is Zendesk's per-page cap for this "
-    "endpoint (API-SURFACE.md §5.4g). Comments are sorted oldest-first, so if there are more than "
-    "{count}, the newest ones - the ones most likely to carry the current state of the "
-    "conversation - are NOT included below. Treat this as a possibly-incomplete history, not the "
-    "full thread.\n\n"
-)
+#: A cursor worth repeating outside the untrusted markers. Zendesk's are base64; anything else
+#: is text from the response, and text from the response is never passed on as our own words.
+_PLAIN_CURSOR = re.compile(r"[A-Za-z0-9+/=_-]{1,512}")
+
+
+def _more(envelope: dict[str, Any]) -> str:
+    """The note that says an answer is incomplete, and how to get the rest. Empty when it isn't.
+
+    Written by this library, so it sits outside the untrusted markers, ahead of the data.
+    """
+    cursor = next_cursor(envelope)
+    if cursor is None and is_cursor_response(envelope) and envelope["meta"].get("has_more"):
+        cursor = ""  # more, but no way given to reach it: still not a complete answer
+    if cursor is None:
+        # A page with no paging information at all: silence is not "that was everything".
+        full = any(isinstance(v, list) and len(v) >= _PAGE_CAP for v in envelope.values())
+        if full and not is_cursor_response(envelope):
+            return f"NOTE: Zendesk returned {_PAGE_CAP} or more records without saying whether there are others.\n\n"
+        return ""
+    if not _PLAIN_CURSOR.fullmatch(cursor):
+        return "NOTE: this is not everything, and Zendesk gave no usable cursor for the rest.\n\n"
+    return f'NOTE: this is not everything. For the next page, repeat this call with cursor="{cursor}".\n\n'
+
+
+def _paged(envelope: dict[str, Any], wrap: Callable[[dict[str, Any]], dict[str, Any]]) -> str:
+    """A cursor-paged ticket envelope: note first, then the trimmed and wrapped records."""
+    body = {k: v for k, v in envelope.items() if k not in ("meta", "links")}
+    if is_cursor_response(envelope):
+        body["has_more"] = bool(envelope["meta"].get("has_more"))
+    return _more(envelope) + json.dumps(wrap(_present.trim(body)), indent=2)
+
 
 #: Rung E1 (whole-project design §5): "triage the live queue; propose
 #: everything, change nothing." `TICKET_READ` alone - not
@@ -371,10 +382,47 @@ _SEARCH_SCHEMA: dict[str, Any] = {
             "minimum": 1,
             "description": "Results per page for offset paging. Defaults to 25.",
         },
+        "sort_by": {
+            "type": "string",
+            "enum": ["created_at", "updated_at", "priority", "status", "ticket_type"],
+            "description": "What to sort by. Without it, Zendesk orders by relevance.",
+        },
+        "sort_order": {"type": "string", "enum": ["asc", "desc"], "description": "Used with sort_by."},
     },
     "required": ["query"],
     "additionalProperties": False,
 }
+
+_PER_PAGE: dict[str, Any] = {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 100,
+    "description": "How many to return in one call.",
+}
+
+_CURSOR: dict[str, Any] = {
+    "type": "string",
+    "description": "For the next page: the cursor given by the previous answer, with every other argument unchanged.",
+}
+
+
+def _schema(required: tuple[str, ...] = (), **properties: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "object", "properties": properties, "required": list(required), "additionalProperties": False}
+
+
+#: For the two lists that page by number.
+_NUMBERED_PAGES = _schema(
+    page={"type": "integer", "minimum": 1, "description": "1-based page number. Defaults to 1."}, per_page=_PER_PAGE
+)
+
+#: One ticket's comments or history: both are dated lists of up to 100 a page.
+_THREAD_SCHEMA = _schema(
+    ("ticket_id",),
+    ticket_id=_TICKET_ID_SCHEMA["properties"]["ticket_id"],
+    newest_first={"type": "boolean", "description": "Newest first instead of oldest first. Defaults to false."},
+    cursor=_CURSOR,
+    per_page=_PER_PAGE,
+)
 
 _ATTACHMENT_ID_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -413,7 +461,7 @@ _HTML_BODY_NOTE = (
     "changed, so its absence is a claim that the content is as Zendesk returned it."
 )
 
-#: The four read tools this server exposes. Scoped by tests independently of
+#: The read tools this server exposes. Scoped by tests independently of
 #: `TOOLS` below - see the module docstring's note on why the two names exist.
 #: `get_attachment` lives here, not in `WRITE_TOOLS`, per the orchestrator
 #: amendment to this task's brief: it gates on `TICKET_READ`
@@ -432,7 +480,8 @@ READ_TOOLS: list[mcp_types.Tool] = [
             "Search Zendesk tickets. The query is always constrained to type:ticket - even a "
             "query that names a different type (e.g. type:user) matches nothing, rather than "
             "returning that other record type - since this tool grants no authority over people "
-            "or organization records." + _HTML_BODY_NOTE
+            "or organization records. For the newest tickets, set sort_by=created_at and sort_order=desc."
+            + _HTML_BODY_NOTE
         ),
         input_schema=_SEARCH_SCHEMA,
         annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
@@ -440,10 +489,10 @@ READ_TOOLS: list[mcp_types.Tool] = [
     mcp_types.Tool(
         name="list_comments",
         description=(
-            "List a ticket's comments, oldest first. Zendesk caps this at 100 comments per call; "
-            "a ticket with more is reported as possibly truncated (its newest comments omitted)." + _HTML_BODY_NOTE
+            "List a ticket's comments, oldest first unless newest_first is set, up to 100 a page. An "
+            "incomplete answer starts with a note giving the cursor for the next page." + _HTML_BODY_NOTE
         ),
-        input_schema=_TICKET_ID_SCHEMA,
+        input_schema=_THREAD_SCHEMA,
         annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
     ),
     mcp_types.Tool(
@@ -453,6 +502,76 @@ READ_TOOLS: list[mcp_types.Tool] = [
             "part of the upload/attach workflow - it does not create, change or delete anything."
         ),
         input_schema=_ATTACHMENT_ID_SCHEMA,
+        annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
+    ),
+    mcp_types.Tool(
+        name="list_ticket_fields",
+        description=(
+            "List the ticket fields in use: id, title, type, whether a value is required to solve a "
+            "ticket whose form has the field, and the values each accepts. Use it before update_ticket or "
+            "solve_ticket sets a custom field, and send an option's `value`, not its `name`. Long option "
+            "lists are cut short; name the field in field_ids for all of them, or to look up a retired field."
+        ),
+        input_schema=_schema(
+            field_ids={
+                "type": "array",
+                "items": {"type": "integer"},
+                "description": "Only these fields, in full.",
+            }
+        ),
+        annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
+    ),
+    mcp_types.Tool(
+        name="list_ticket_forms",
+        description=(
+            "List the active ticket forms and the ids of the fields on each. A ticket's ticket_form_id says "
+            "which one applies, and agent_conditions which fields become required by another's value."
+        ),
+        input_schema=_NUMBERED_PAGES,
+        annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
+    ),
+    mcp_types.Tool(
+        name="get_ticket_metrics",
+        description=(
+            "One ticket's timings and counts: first reply, full resolution, waiting times, reopens and replies."
+        ),
+        input_schema=_TICKET_ID_SCHEMA,
+        annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
+    ),
+    mcp_types.Tool(
+        name="list_ticket_history",
+        description=(
+            "What happened to a ticket: who changed which field from what to what, who was notified, and "
+            "when, oldest first unless newest_first is set. Messages are named but not repeated; "
+            "list_comments has them."
+        ),
+        input_schema=_THREAD_SCHEMA,
+        annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
+    ),
+    mcp_types.Tool(
+        name="list_groups",
+        description=("List the groups a ticket can be assigned to, with the ids assign_ticket takes."),
+        input_schema=_schema(cursor=_CURSOR, per_page=_PER_PAGE),
+        annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
+    ),
+    mcp_types.Tool(
+        name="list_views",
+        description=("List the active views the signed-in agent can see: the queues a team really works from."),
+        input_schema=_NUMBERED_PAGES,
+        annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
+    ),
+    mcp_types.Tool(
+        name="list_view_tickets",
+        description=(
+            "List the tickets in one view, as the view itself orders them. Defaults to 25 a page. An "
+            "incomplete answer starts with a note giving the cursor for the next page."
+        ),
+        input_schema=_schema(
+            ("view_id",),
+            view_id={"type": "integer", "description": "The view's id, from list_views."},
+            cursor=_CURSOR,
+            per_page=_PER_PAGE,
+        ),
         annotations=mcp_types.ToolAnnotations(read_only_hint=True, destructive_hint=False),
     ),
 ]
@@ -618,8 +737,8 @@ WRITE_TOOLS: list[mcp_types.Tool] = [
             "terminal, but the on-ramp to it: many accounts auto-close a solved ticket after a "
             "fixed period, after which no further write is possible. IF THIS TENANT'S TICKET FORM "
             "REQUIRES FIELDS AT SOLVE TIME, supply them here as custom_fields on this same call - "
-            "the refusal will name which ones. Do not set them with update_ticket first; that is "
-            "two writes where one will do." + _HTML_BODY_NOTE
+            "the refusal will name which ones, and list_ticket_fields the values each accepts. Do not "
+            "set them with update_ticket first; that is two writes where one will do." + _HTML_BODY_NOTE
         ),
         input_schema=_SOLVE_TICKET_SCHEMA,
         annotations=mcp_types.ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True),
@@ -1419,6 +1538,13 @@ def call_tool_sync(name: str, arguments: dict[str, Any]) -> str:
         "search_tickets",
         "list_comments",
         "get_attachment",
+        "list_ticket_fields",
+        "list_ticket_forms",
+        "get_ticket_metrics",
+        "list_ticket_history",
+        "list_groups",
+        "list_views",
+        "list_view_tickets",
         "update_ticket",
         "assign_ticket",
         "add_internal_note",
@@ -1431,26 +1557,57 @@ def call_tool_sync(name: str, arguments: dict[str, Any]) -> str:
     client = _client()
     if name == "get_ticket":
         envelope = client.get_ticket(ticket_id=arguments["ticket_id"])
-        return json.dumps(_untrusted.wrap_ticket(envelope), indent=2)
+        return json.dumps(_untrusted.wrap_ticket(_present.trim(envelope)), indent=2)
     if name == "search_tickets":
-        page = arguments.get("page", 1)
-        per_page = arguments.get("per_page", 25)
-        envelope = client.search_tickets(query=arguments["query"], page=page, per_page=per_page)
-        return json.dumps(_untrusted.wrap_search(envelope), indent=2)
-    if name == "list_comments":
-        envelope = client.list_comments(ticket_id=arguments["ticket_id"])
-        text = json.dumps(_untrusted.wrap_comments(envelope), indent=2)
-        comments = envelope.get("comments")
-        count = len(comments) if isinstance(comments, list) else 0
-        if count >= _COMMENTS_PAGE_CAP:
-            text = _TRUNCATION_WARNING.format(count=count) + text
-        return text
+        envelope = client.search_tickets(
+            query=arguments["query"],
+            page=arguments.get("page", 1),
+            per_page=arguments.get("per_page", 25),
+            sort_by=arguments.get("sort_by"),
+            sort_order=arguments.get("sort_order"),
+        )
+        return json.dumps(_untrusted.wrap_search(_present.trim(envelope)), indent=2)
+    if name in ("list_comments", "list_ticket_history"):
+        read = client.list_comments if name == "list_comments" else client.list_ticket_history
+        envelope = read(
+            ticket_id=arguments["ticket_id"],
+            newest_first=bool(arguments.get("newest_first", False)),
+            cursor=arguments.get("cursor"),
+            per_page=arguments.get("per_page", 100),
+        )
+        if name == "list_comments":
+            return _paged(envelope, _untrusted.wrap_comments)
+        return _more(envelope) + _untrusted.wrap_block(_present.history_summary(envelope), source="zendesk-history")
+    if name == "list_view_tickets":
+        envelope = client.list_view_tickets(
+            view_id=arguments["view_id"], cursor=arguments.get("cursor"), per_page=arguments.get("per_page", 25)
+        )
+        return _paged(envelope, _untrusted.wrap_view_tickets)
+    if name == "get_ticket_metrics":
+        envelope = client.get_ticket_metrics(ticket_id=arguments["ticket_id"])
+        return json.dumps(_untrusted.wrap_metrics(envelope), indent=2)
+    if name == "list_ticket_fields":
+        summary = _present.ticket_fields_summary(client.list_ticket_fields(), arguments.get("field_ids"))
+        return _untrusted.wrap_block(summary, source="zendesk-ticket-fields")
+    if name == "list_groups":
+        envelope = client.list_groups(cursor=arguments.get("cursor"), per_page=arguments.get("per_page", 100))
+        return _more(envelope) + _untrusted.wrap_block(_present.groups_summary(envelope), source="zendesk-groups")
+    if name in ("list_views", "list_ticket_forms"):
+        page, per_page = arguments.get("page", 1), arguments.get("per_page", 100)
+        if name == "list_views":
+            envelope = client.list_views(page=page, per_page=per_page)
+            block = _untrusted.wrap_block(_present.views_summary(envelope), source="zendesk-views")
+        else:
+            envelope = client.list_ticket_forms(page=page, per_page=per_page)
+            block = _untrusted.wrap_block(_present.ticket_forms_summary(envelope), source="zendesk-ticket-forms")
+        more = envelope.get("next_page")
+        return (f"NOTE: this is not everything. The next page is page={page + 1}.\n\n" if more else "") + block
     if name == "get_attachment":
         envelope = client.get_attachment(attachment_id=arguments["attachment_id"])
         return json.dumps(_untrusted.wrap_attachment(envelope), indent=2)
     if name == "update_ticket":
         envelope = client.update_ticket(ticket_id=arguments["ticket_id"], fields=arguments["fields"])
-        return json.dumps(_untrusted.wrap_ticket(envelope), indent=2)
+        return json.dumps(_untrusted.wrap_ticket(_present.trim(envelope)), indent=2)
     if name == "assign_ticket":
         envelope = client.assign_ticket(
             ticket_id=arguments["ticket_id"],
@@ -1458,22 +1615,22 @@ def call_tool_sync(name: str, arguments: dict[str, Any]) -> str:
             group_id=arguments.get("group_id"),
             unassign=bool(arguments.get("unassign", False)),
         )
-        return json.dumps(_untrusted.wrap_ticket(envelope), indent=2)
+        return json.dumps(_untrusted.wrap_ticket(_present.trim(envelope)), indent=2)
     if name == "reply_publicly":
         envelope = client.reply_publicly(
             ticket_id=arguments["ticket_id"], body=arguments["body"], uploads=arguments.get("uploads")
         )
-        return json.dumps(_untrusted.wrap_ticket(envelope), indent=2)
+        return json.dumps(_untrusted.wrap_ticket(_present.trim(envelope)), indent=2)
     if name == "add_internal_note":
         envelope = client.add_internal_note(
             ticket_id=arguments["ticket_id"],
             body=arguments["body"],
             uploads=arguments.get("uploads"),
         )
-        return json.dumps(_untrusted.wrap_ticket(envelope), indent=2)
+        return json.dumps(_untrusted.wrap_ticket(_present.trim(envelope)), indent=2)
     if name == "solve_ticket":
         envelope = client.solve_ticket(ticket_id=arguments["ticket_id"], custom_fields=arguments.get("custom_fields"))
-        return json.dumps(_untrusted.wrap_ticket(envelope), indent=2)
+        return json.dumps(_untrusted.wrap_ticket(_present.trim(envelope)), indent=2)
     if name == "upload_file":
         # validate=True, NOT the default: `b64decode` discards non-alphabet
         # characters BEFORE checking padding, so `b64decode("!!!!")` returns

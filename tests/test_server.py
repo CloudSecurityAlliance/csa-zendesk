@@ -24,7 +24,19 @@ def test_the_read_tools_are_exactly_the_four_read_tools():
     # genuinely changing, not the test going vacuous (AGENTS.md's own
     # distinction, and the amendment's).
     names = {t.name for t in srv.READ_TOOLS}
-    assert names == {"search_tickets", "get_ticket", "list_comments", "get_attachment"}
+    assert names == {
+        "search_tickets",
+        "get_ticket",
+        "list_comments",
+        "get_attachment",
+        "list_ticket_fields",
+        "list_ticket_forms",
+        "get_ticket_metrics",
+        "list_ticket_history",
+        "list_groups",
+        "list_views",
+        "list_view_tickets",
+    }
 
 
 def test_every_read_tool_is_annotated_read_only_and_non_destructive():
@@ -46,6 +58,31 @@ def test_every_read_tool_is_annotated_read_only_and_non_destructive():
         assert t.annotations.destructive_hint is False, t.name
 
 
+class _OtherReads:
+    """The #118 reads, each answering with at least one string somebody else wrote."""
+
+    def list_ticket_fields(self):
+        return {"ticket_fields": [{"id": 1, "title": "Area", "type": "text", "active": True}]}
+
+    def list_ticket_forms(self, **paging):
+        return {"ticket_forms": [{"id": 1, "name": "Default"}]}
+
+    def get_ticket_metrics(self, *, ticket_id):
+        return {"ticket_metric": {"id": 1, "note": "from somebody"}}
+
+    def list_ticket_history(self, *, ticket_id, **paging):
+        return {"audits": [{"id": 1, "events": [{"type": "Change", "field_name": "subject", "value": "help"}]}]}
+
+    def list_groups(self, **paging):
+        return {"groups": [{"id": 1, "name": "Support"}]}
+
+    def list_views(self, **paging):
+        return {"views": [{"id": 1, "title": "Mine"}]}
+
+    def list_view_tickets(self, *, view_id, **paging):
+        return {"tickets": [{"id": 1, "subject": "help", "tags": ["requester-chosen-tag"]}]}
+
+
 def test_every_remaining_string_in_a_wrapped_response_is_marked_or_machine_set(monkeypatch):
     # Smaller item, final whole-branch review: replaces
     # `test_every_tool_response_is_wrapped_as_untrusted` (deleted - it only
@@ -62,7 +99,7 @@ def test_every_remaining_string_in_a_wrapped_response_is_marked_or_machine_set(m
 
     from csa_zendesk import _untrusted
 
-    class _Client:
+    class _Client(_OtherReads):
         def get_ticket(self, *, ticket_id):
             return {
                 "ticket": {
@@ -76,10 +113,10 @@ def test_every_remaining_string_in_a_wrapped_response_is_marked_or_machine_set(m
                 }
             }
 
-        def search_tickets(self, *, query, page=1, per_page=25):
+        def search_tickets(self, *, query, page=1, per_page=25, **options):
             return {"results": [{"id": 1, "result_type": "ticket", "subject": "help"}], "count": 1}
 
-        def list_comments(self, *, ticket_id):
+        def list_comments(self, *, ticket_id, **paging):
             return {
                 "comments": [
                     {
@@ -163,6 +200,13 @@ def test_every_remaining_string_in_a_wrapped_response_is_marked_or_machine_set(m
         "upload_file": {"filename": "r.pdf", "content_base64": "SGk=", "content_type": "text/plain"},
         "delete_upload": {"token": "t"},
         "get_attachment": {"attachment_id": 9},
+        "list_ticket_fields": {},
+        "list_ticket_forms": {},
+        "get_ticket_metrics": {"ticket_id": 1},
+        "list_ticket_history": {"ticket_id": 1},
+        "list_groups": {},
+        "list_views": {},
+        "list_view_tickets": {"view_id": 1},
     }
     # The completeness assertion this test lacked while its sibling
     # (`test_no_tool_path_returns_an_unwrapped_envelope`) had one. Without it
@@ -173,8 +217,14 @@ def test_every_remaining_string_in_a_wrapped_response_is_marked_or_machine_set(m
     # assertion that went vacuous as the collection grew, in one place.
     data_tools = {t.name for t in srv.READ_TOOLS + srv.WRITE_TOOLS}
     assert data_tools == set(cases), "a data tool was added without a matching case here"
+    one_block = {"list_ticket_fields", "list_ticket_forms", "list_ticket_history", "list_groups", "list_views"}
     for name, args in cases.items():
         out = srv.call_tool_sync(name, args)
+        if name in one_block:
+            # Wrapped whole: nothing at all outside a single pair of markers.
+            assert out.startswith(_untrusted.MARKER_OPEN) and out.endswith(_untrusted.MARKER_CLOSE), name
+            assert out.count(_untrusted.MARKER_OPEN) == out.count(_untrusted.MARKER_CLOSE) == 1, name
+            continue
         _assert_wrapped_or_machine_set(json.loads(out), path=name)
 
 
@@ -375,7 +425,7 @@ def test_search_tickets_honours_explicit_page_and_per_page(monkeypatch):
     seen = {}
 
     class _Client:
-        def search_tickets(self, *, query, page=1, per_page=25):
+        def search_tickets(self, *, query, page=1, per_page=25, **options):
             seen["query"], seen["page"], seen["per_page"] = query, page, per_page
             return {"results": [], "count": 0}
 
@@ -388,8 +438,8 @@ def test_search_tickets_honours_explicit_page_and_per_page(monkeypatch):
 
 def test_list_comments_at_the_page_cap_is_flagged_as_possibly_truncated(monkeypatch):
     class _Client:
-        def list_comments(self, *, ticket_id):
-            return {"comments": [{"id": i, "body": "b"} for i in range(srv._COMMENTS_PAGE_CAP)]}
+        def list_comments(self, *, ticket_id, **paging):
+            return {"comments": [{"id": i, "body": "b"} for i in range(srv._PAGE_CAP)]}
 
     monkeypatch.setattr(srv, "_client", lambda: _Client())
     out = srv.call_tool_sync("list_comments", {"ticket_id": 1})
@@ -399,7 +449,7 @@ def test_list_comments_at_the_page_cap_is_flagged_as_possibly_truncated(monkeypa
 
 def test_list_comments_under_the_page_cap_is_not_flagged(monkeypatch):
     class _Client:
-        def list_comments(self, *, ticket_id):
+        def list_comments(self, *, ticket_id, **paging):
             return {"comments": [{"id": 1, "body": "b"}]}
 
     monkeypatch.setattr(srv, "_client", lambda: _Client())
@@ -1155,6 +1205,13 @@ def test_every_registered_tool_gates_on_the_capability_its_annotation_implies():
         "search_tickets": policy.TICKET_READ,
         "list_comments": policy.TICKET_READ,
         "get_attachment": policy.TICKET_READ,
+        "list_ticket_fields": policy.TICKET_READ,
+        "list_ticket_forms": policy.TICKET_READ,
+        "get_ticket_metrics": policy.TICKET_READ,
+        "list_ticket_history": policy.TICKET_READ,
+        "list_groups": policy.TICKET_READ,
+        "list_views": policy.TICKET_READ,
+        "list_view_tickets": policy.TICKET_READ,
         "update_ticket": policy.TICKET_WRITE,
         "assign_ticket": policy.TICKET_WRITE,
         "add_internal_note": policy.TICKET_NOTE,
@@ -1266,14 +1323,14 @@ def test_no_tool_path_returns_an_unwrapped_envelope(monkeypatch):
     # surface grows.
     from csa_zendesk import _untrusted
 
-    class _Client:
+    class _Client(_OtherReads):
         def get_ticket(self, *, ticket_id):
             return {"ticket": {"id": 1, "subject": "s"}}
 
-        def search_tickets(self, *, query, page=1, per_page=25):
+        def search_tickets(self, *, query, page=1, per_page=25, **options):
             return {"results": [{"id": 1, "subject": "s"}], "count": 1}
 
-        def list_comments(self, *, ticket_id):
+        def list_comments(self, *, ticket_id, **paging):
             return {"comments": [{"id": 1, "body": "b", "public": True}]}
 
         def get_attachment(self, *, attachment_id):
@@ -1303,6 +1360,13 @@ def test_no_tool_path_returns_an_unwrapped_envelope(monkeypatch):
         "search_tickets": {"query": "x"},
         "list_comments": {"ticket_id": 1},
         "get_attachment": {"attachment_id": 1},
+        "list_ticket_fields": {},
+        "list_ticket_forms": {},
+        "get_ticket_metrics": {"ticket_id": 1},
+        "list_ticket_history": {"ticket_id": 1},
+        "list_groups": {},
+        "list_views": {},
+        "list_view_tickets": {"view_id": 1},
         "update_ticket": {"ticket_id": 1, "fields": {"subject": "new"}},
         "assign_ticket": {"ticket_id": 1, "assignee_id": 2},
         "add_internal_note": {"ticket_id": 1, "body": "note"},

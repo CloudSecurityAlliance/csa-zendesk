@@ -22,6 +22,9 @@ OK - 12 tools over 7 operations
 this table's original slice: it had a `policy._GATES` entry from the start, but no row here and
 no `tools.TOOLS` entry either, so the read allowlist that governs `get_ticket` never reached it.
 
+Those counts describe the original slice. The table has grown since, and `scripts/check_boundaries.py`
+prints the current ones.
+
 ## The table
 
 | tool | method | path | constraint | effect | reversibility | reach | capability |
@@ -29,6 +32,13 @@ no `tools.TOOLS` entry either, so the read allowlist that governs `get_ticket` n
 | `get_ticket` | GET | `/api/v2/tickets/{ticket_id}` | none | read | n/a | internal | `ticket.read` |
 | `search_tickets` | GET | `/api/v2/search` | `type:ticket` composed onto every query | read | n/a | internal | `ticket.read` |
 | `list_comments` | GET | `/api/v2/tickets/{ticket_id}/comments` | none | read | n/a | internal | `ticket.read` |
+| `list_ticket_fields` | GET | `/api/v2/ticket_fields` | none | read | n/a | internal | `ticket.read` |
+| `list_ticket_forms` | GET | `/api/v2/ticket_forms` | none | read | n/a | internal | `ticket.read` |
+| `get_ticket_metrics` | GET | `/api/v2/tickets/{ticket_id}/metrics` | none | read | n/a | internal | `ticket.read` |
+| `list_ticket_history` | GET | `/api/v2/tickets/{ticket_id}/audits` | none | read | n/a | internal | `ticket.read` |
+| `list_groups` | GET | `/api/v2/groups/assignable` | none | read | n/a | internal | `ticket.read` |
+| `list_views` | GET | `/api/v2/views/active` | none | read | n/a | internal | `ticket.read` |
+| `list_view_tickets` | GET | `/api/v2/views/{view_id}/tickets` | none | read | n/a | internal | `ticket.read` |
 | `create_ticket` | POST | `/api/v2/tickets` | no public comment; body must not contain status / custom_status_id / additional_collaborators / email_ccs / followers / collaborator_ids | write | reversible | internal | `ticket.write` |
 | `update_ticket` | PUT | `/api/v2/tickets/{ticket_id}` | body must not contain comment or status; nor custom_status_id / additional_collaborators / email_ccs / followers / collaborator_ids | write | reversible | internal | `ticket.write` |
 | `assign_ticket` | PUT | `/api/v2/tickets/{ticket_id}` | body may contain only assignee_id or group_id | write | reversible | internal | `ticket.write` |

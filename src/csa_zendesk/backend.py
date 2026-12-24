@@ -57,6 +57,21 @@ def _refuse_past_search_ceiling(*, page: int, per_page: int) -> None:
         )
 
 
+def _page_size(per_page: int) -> int:
+    """Zendesk's own bound, checked here so the refusal says what would work."""
+    if not isinstance(per_page, int) or not 1 <= per_page <= 100:
+        raise exc.PaginationError(f"per_page must be a whole number from 1 to 100, not {per_page!r}.")
+    return per_page
+
+
+def _cursor_page(cursor: str | None, per_page: int) -> dict[str, Any]:
+    return {"page[size]": _page_size(per_page), "page[after]": cursor}
+
+
+def _by_date(newest_first: bool) -> str:
+    return "-created_at" if newest_first else "created_at"
+
+
 def _refuse_an_empty_assignment(*, assignee_id: int | None, group_id: int | None) -> None:
     """Refuse an `assign_ticket` call naming neither field, before it reaches the wire.
 
@@ -414,9 +429,19 @@ class Backend(Protocol):
 
     def get_ticket(self, *, ticket_id: int) -> Envelope: ...
 
-    def search_tickets(self, *, query: str, page: int = 1, per_page: int = 25) -> Envelope: ...
+    def search_tickets(
+        self,
+        *,
+        query: str,
+        page: int = 1,
+        per_page: int = 25,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+    ) -> Envelope: ...
 
-    def list_comments(self, *, ticket_id: int) -> Envelope: ...
+    def list_comments(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope: ...
 
     def update_ticket(self, *, ticket_id: int, fields: dict[str, Any]) -> Envelope: ...
 
@@ -433,6 +458,22 @@ class Backend(Protocol):
     def upload_file(self, *, filename: str, content: bytes, content_type: str) -> Envelope: ...
 
     def delete_upload(self, *, token: str) -> Envelope: ...
+
+    def list_ticket_fields(self) -> Envelope: ...
+
+    def list_ticket_forms(self, *, page: int = 1, per_page: int = 100) -> Envelope: ...
+
+    def get_ticket_metrics(self, *, ticket_id: int) -> Envelope: ...
+
+    def list_ticket_history(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope: ...
+
+    def list_groups(self, *, cursor: str | None = None, per_page: int = 100) -> Envelope: ...
+
+    def list_views(self, *, page: int = 1, per_page: int = 100) -> Envelope: ...
+
+    def list_view_tickets(self, *, view_id: int, cursor: str | None = None, per_page: int = 25) -> Envelope: ...
 
     def get_attachment(self, *, attachment_id: int) -> Envelope: ...
 
@@ -452,7 +493,15 @@ class ApiBackend:
         # in the inventory; it is not a general convention to imitate here.
         return _defang_bodies(self._http.get(f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}"))
 
-    def search_tickets(self, *, query: str, page: int = 1, per_page: int = 25) -> Envelope:
+    def search_tickets(
+        self,
+        *,
+        query: str,
+        page: int = 1,
+        per_page: int = 25,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+    ) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Search,GET,/api/v2/search,
         # ListSearchResults,List Search Results,,,yes - no .json suffix. Confirmed
         # against specs/zendesk-support-oas.yaml (operationId ListSearchResults,
@@ -479,20 +528,33 @@ class ApiBackend:
         # caller cannot make this tool's bucket bigger by asking twice.
         constrained_query = f"{query} type:ticket"
         return _defang_bodies(
-            self._http.get("/api/v2/search", params={"query": constrained_query, "page": page, "per_page": per_page})
+            self._http.get(
+                "/api/v2/search",
+                params={
+                    "query": constrained_query,
+                    "page": page,
+                    "per_page": per_page,
+                    "sort_by": sort_by,
+                    "sort_order": sort_order,
+                },
+            )
         )
 
-    def list_comments(self, *, ticket_id: int) -> Envelope:
+    def list_comments(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Ticket Comments,GET,
         # /api/v2/tickets/{ticket_id}/comments,ListTicketComments,List Comments,
         # cursor,,yes - no .json suffix, consistent with get_ticket.
         #
-        # No paging parameter: API-SURFACE.md §5.4g - this endpoint caps at 100
-        # records per page and defaults to oldest-first, so a ticket with more
-        # than 100 comments silently omits its newest ones here. This method
-        # does not add a paging parameter the brief did not ask for; a caller
-        # reading a long ticket must not assume the result is complete.
-        return _defang_bodies(self._http.get(f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}/comments"))
+        # At most 100 a page (API-SURFACE.md §5.4g), so always cursor-paged: the
+        # envelope's `meta.has_more` then says whether the thread is complete.
+        return _defang_bodies(
+            self._http.get(
+                f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}/comments",
+                params={"sort": _by_date(newest_first), **_cursor_page(cursor, per_page)},
+            )
+        )
 
     def update_ticket(self, *, ticket_id: int, fields: dict[str, Any]) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Tickets,PUT,
@@ -823,6 +885,44 @@ class ApiBackend:
         _refuse_an_unsafe_upload_token(token=token)
         return self._http.request("DELETE", f"/api/v2/uploads/{quote(token, safe='')}")
 
+    def list_ticket_fields(self) -> Envelope:
+        # No page parameter on purpose: without one Zendesk returns every field, in form order.
+        return self._http.get("/api/v2/ticket_fields")
+
+    def list_ticket_forms(self, *, page: int = 1, per_page: int = 100) -> Envelope:
+        return self._http.get(
+            "/api/v2/ticket_forms", params={"active": "true", "page": page, "per_page": _page_size(per_page)}
+        )
+
+    def get_ticket_metrics(self, *, ticket_id: int) -> Envelope:
+        return self._http.get(f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}/metrics")
+
+    def list_ticket_history(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope:
+        # The audits of one ticket. Their comment events carry html_body, hence the conversion.
+        return _defang_bodies(
+            self._http.get(
+                f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}/audits",
+                params={"sort": _by_date(newest_first), **_cursor_page(cursor, per_page)},
+            )
+        )
+
+    def list_groups(self, *, cursor: str | None = None, per_page: int = 100) -> Envelope:
+        # The assignable ones: a group that can't be given a ticket is no use to `assign_ticket`.
+        return self._http.get("/api/v2/groups/assignable", params=_cursor_page(cursor, per_page))
+
+    def list_views(self, *, page: int = 1, per_page: int = 100) -> Envelope:
+        # Offset paging: this endpoint answers cursor parameters with HTTP 400.
+        return self._http.get("/api/v2/views/active", params={"page": page, "per_page": _page_size(per_page)})
+
+    def list_view_tickets(self, *, view_id: int, cursor: str | None = None, per_page: int = 25) -> Envelope:
+        return _defang_bodies(
+            self._http.get(
+                f"/api/v2/views/{_path_id(view_id, name='view_id')}/tickets", params=_cursor_page(cursor, per_page)
+            )
+        )
+
     def get_attachment(self, *, attachment_id: int) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Attachments,GET,
         # /api/v2/attachments/{attachment_id},ShowAttachment,Show Attachment,,,
@@ -864,7 +964,15 @@ class FakeBackend:
         except KeyError:
             raise exc.NotFound(f"no such record (ticket {ticket_id})") from None
 
-    def search_tickets(self, *, query: str, page: int = 1, per_page: int = 25) -> Envelope:
+    def search_tickets(
+        self,
+        *,
+        query: str,
+        page: int = 1,
+        per_page: int = 25,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+    ) -> Envelope:
         # Canned, shaped like the real envelope (`results`, `count`) - this fake
         # does not implement Zendesk's query language against `self.tickets`.
         # It still enforces the same 1000-result ceiling `ApiBackend` does: a
@@ -877,7 +985,9 @@ class FakeBackend:
         _refuse_past_search_ceiling(page=page, per_page=per_page)
         return _defang_bodies({"results": [], "count": 0})
 
-    def list_comments(self, *, ticket_id: int) -> Envelope:
+    def list_comments(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope:
         # Canned, like search_tickets: this fake does not maintain a per-ticket
         # comment store. It does share get_ticket's existence check against
         # self.tickets, so a ticket_id nothing has ever heard of still raises
@@ -1008,6 +1118,33 @@ class FakeBackend:
         # Canned: no per-upload store exists to check `token` against or
         # remove it from, same reasoning as upload_file above.
         return {}
+
+    def list_ticket_fields(self) -> Envelope:
+        return {"ticket_fields": []}
+
+    def list_ticket_forms(self, *, page: int = 1, per_page: int = 100) -> Envelope:
+        return {"ticket_forms": []}
+
+    def get_ticket_metrics(self, *, ticket_id: int) -> Envelope:
+        if ticket_id not in self.tickets:
+            raise exc.NotFound(f"no such record (ticket {ticket_id})")
+        return {"ticket_metric": {"ticket_id": ticket_id}}
+
+    def list_ticket_history(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope:
+        if ticket_id not in self.tickets:
+            raise exc.NotFound(f"no such record (ticket {ticket_id})")
+        return {"audits": []}
+
+    def list_groups(self, *, cursor: str | None = None, per_page: int = 100) -> Envelope:
+        return {"groups": []}
+
+    def list_views(self, *, page: int = 1, per_page: int = 100) -> Envelope:
+        return {"views": []}
+
+    def list_view_tickets(self, *, view_id: int, cursor: str | None = None, per_page: int = 25) -> Envelope:
+        return {"tickets": []}
 
     def get_attachment(self, *, attachment_id: int) -> Envelope:
         # Canned: no per-attachment store exists to look `attachment_id` up
