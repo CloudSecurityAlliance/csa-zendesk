@@ -15,6 +15,8 @@ a PATCH bump means a fix with no surface change.
 
 ## [Unreleased]
 ### Added
+- **A setup guide for each AI app** (#92): [docs/setup.md](docs/setup.md), including which apps can't run a local server.
+- `describe_configuration` says which copy of the server is running, and how it was installed (#70).
 - **Writes can be limited to your own tickets** (#82). `CSA_ZD_ALLOWLIST_WRITE` now also takes `assigned:me`,
   `group:mine`, `group:<id>` and `handoff`, beside ticket ids. Such a write is checked against the ticket as it is at that
   moment, and Zendesk is asked to refuse it if the ticket changed after the check. If a lookup fails, nothing is written.

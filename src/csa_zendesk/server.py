@@ -163,6 +163,7 @@ import asyncio
 import base64
 import json
 import os
+import pathlib
 import re
 import threading
 import time
@@ -1092,6 +1093,11 @@ def _cmd_describe_configuration() -> str:
             "registered_tools": sorted(registered),
             "hidden_tools": sorted({tool.name for tool in REACH_TOOLS} - set(registered)),
             "token_file": str(_store.token_path()),
+            # An app can go on starting a working tree long after a release was installed beside it (#70).
+            "running_from": {
+                "path": str(pathlib.Path(__file__).parent),
+                "installed_via": _environment._installed_via(),
+            },
         },
         indent=2,
     )
