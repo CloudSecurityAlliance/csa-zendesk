@@ -183,7 +183,7 @@ The MCP SDK, against `mcp` 2.1.0:
 - **Never `Field(alias=…)`** on a tool parameter.
 - **`mcp.server.fastmcp` does not exist:** it is `from mcp.server import MCPServer`.
 - Sync handlers run on **worker threads**, so a non-thread-safe client must be thread-local.
-- **`TypedDict` from `typing_extensions`** below Python 3.12.
+- **`TypedDict` from `typing_extensions`** below Python 3.12 (historical: the floor is 3.14).
 - Do not block `initialize` on a network call.
 
 Python; each was written into a fix here and was wrong:

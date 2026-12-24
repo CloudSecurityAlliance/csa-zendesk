@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  checks: read # to compare the required checks with the ones that really report
 
 jobs:
   controls:
