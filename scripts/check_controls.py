@@ -244,14 +244,19 @@ def check_branch_protection(repo: str, token: str | None = None, *, branch: str 
     if (data.get("allow_deletions") or {}).get("enabled"):
         problems.append("branch deletion allowed")
     # A required check that nothing reports is a stale name (#102): counting them hid four.
+    unread = ""
     status, runs = get(f"https://api.github.com/repos/{repo}/commits/{branch}/check-runs?per_page=100", token)
     if status != 200 or not isinstance(runs, dict) or not runs.get("check_runs"):
-        unseen += " NOT CHECKED: whether each required check still reports, because none could be read."
+        unread = f"could not read which checks report on `{branch}` (HTTP {status})."
+    elif runs.get("total_count", 0) > len(runs["check_runs"]):
+        unread = f"`{branch}` has more check runs than one page holds, so a missing name proves nothing."
     else:
         reported = {run["name"] for run in runs["check_runs"]}
         problems += [f"required check {c!r} never reported on `{branch}`" for c in checks if c not in reported]
     if problems:
         return Result(name, VIOLATED, f"{'; '.join(problems)}. Required checks: {checks}.")
+    if unread:
+        return Result(name, UNVERIFIABLE, unread)
     blocked = "" if "force pushes" in unseen else ", no force pushes or deletions"
     return Result(name, OK, f"{len(checks)} required checks, enforced for admins{blocked}.{unseen}")
 

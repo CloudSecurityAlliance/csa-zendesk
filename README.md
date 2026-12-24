@@ -7,11 +7,11 @@ Not affiliated with or endorsed by Zendesk. Zendesk is a trademark of its owner.
 
 > **Status: working, before 1.0.0.** The server reads and searches tickets, adds internal notes, updates, assigns and
 > solves tickets, handles attachments, and signs in and out. [`CHANGELOG.md`](CHANGELOG.md) says what changed, and
-> `server.TOOLS` in the code is the list of what exists.
+> `server.TOOLS` in the code lists what is there by default.
 >
 > **Tried against a live Zendesk:** reading tickets and comments, search, internal notes, field updates, assignment and
-> attachments. Solving was tried once, and that Zendesk refused it because a required field was empty. The dated results
-> are in [`experiments/`](experiments/).
+> attachments. Solving was tried twice, and Zendesk refused both times because required fields were empty. The dated
+> results are in [`experiments/`](experiments/).
 >
 > **Off unless you turn it on:** `reply_publicly` emails the customer. It isn't there at all unless
 > `CSA_ZD_ALLOW_REACH=true`.
