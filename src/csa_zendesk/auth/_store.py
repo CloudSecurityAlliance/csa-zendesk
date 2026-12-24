@@ -217,7 +217,7 @@ def read() -> Tokens | None:
         # exactly the value that would make refresh's scope-narrowing check
         # vacuous again, which is the defect this field exists to close.
         subdomain = raw.get("subdomain", "")
-        if subdomain and not is_subdomain(subdomain):
+        if subdomain != "" and not is_subdomain(subdomain):
             # It becomes part of the host a credential is sent to.
             raise ValueError("the recorded subdomain is not a subdomain")
         return Tokens(

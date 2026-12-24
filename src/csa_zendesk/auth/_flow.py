@@ -346,7 +346,12 @@ def refresh(
     payload = _post(subdomain, body, transport)
     payload.setdefault("refresh_token", tokens.refresh_token)
     fresh = replace(_to_tokens(payload, tokens.scope.split()), subdomain=subdomain, client_id=client_id)
-    _store.write(fresh)  # not persisting a refresh means every process refreshes on every start
+    # Not persisting a refresh means every process refreshes on every start. But while this one
+    # was waiting, someone may have logged out, or signed in to another Zendesk: then the file
+    # is no longer this credential's, and writing would undo what they did.
+    current = _store.read()
+    if current is not None and current.subdomain.lower() in ("", subdomain.lower()):
+        _store.write(fresh)
     return fresh
 
 

@@ -104,7 +104,7 @@ def test_the_recorded_values_are_used_when_the_settings_are_absent(monkeypatch):
     assert auth.tenant() == "other"
 
 
-@pytest.mark.parametrize("bad", ["evil.example/", "a.b", 7])
+@pytest.mark.parametrize("bad", ["evil.example/", "a.b", 7, None])
 def test_a_recorded_tenant_that_is_not_a_subdomain_is_refused(tmp_path, bad):
     _stored()
     path = tmp_path / "t.json"
@@ -218,3 +218,18 @@ def test_logout_keeps_a_credential_stored_while_it_was_revoking(status):
 
     auth.logout(transport=httpx.MockTransport(handler))
     assert _store.read().subdomain == "other"
+
+
+@pytest.mark.parametrize("meanwhile", [_store.clear, lambda: _stored("other")])
+def test_a_slow_refresh_does_not_undo_a_logout_or_another_sign_in(meanwhile):
+    _stored(expires_at=0.0)
+
+    def handler(request):
+        meanwhile()
+        return httpx.Response(
+            200, json={"access_token": "AT2", "refresh_token": "RT2", "expires_in": 1800, "scope": "read"}
+        )
+
+    auth.access_token(transport=httpx.MockTransport(handler))
+    left = _store.read()
+    assert left is None or left.subdomain == "other"
