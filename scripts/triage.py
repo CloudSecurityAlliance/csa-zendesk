@@ -43,7 +43,7 @@ def main() -> int:
     if unassigned:
         print(f"ERROR: {len(unassigned)} families have no bucket: {unassigned}", file=sys.stderr)
         return 1
-    bad = {b for r in fam.values() if (b := r["bucket"]) not in BUCKETS}
+    bad = {b for r in [*fam.values(), *exc.values()] if (b := r["bucket"]) not in BUCKETS}
     if bad:
         print(f"ERROR: unknown bucket(s) {sorted(bad)}", file=sys.stderr)
         return 1

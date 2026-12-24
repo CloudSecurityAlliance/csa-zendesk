@@ -60,8 +60,8 @@ EXPECTED = [
     ("POST", "/organization_memberships/create_many", "write", B, EFFORT, "", "now"),
     ("POST", "/users/{user_id}/organization_memberships", "write", K, EFFORT, "", "now"),
     ("DELETE", CO, "delete", K, PERM, "", "later"),
-    ("DELETE", CO + "/records", "delete", K, IRR, "", "later"),
-    ("DELETE", CO + "/records/{custom_object_record_id}", "delete", K, IRR, "", "later"),
+    ("DELETE", CO + "/records", "delete", K, PERM, "", "later"),
+    ("DELETE", CO + "/records/{custom_object_record_id}", "delete", K, PERM, "", "later"),
     ("PUT", "/organization_fields/{organization_field_id}", "write", C, IRR, "", "later"),
     ("PUT", "/user_fields/{user_field_id}", "write", C, IRR, "", "later"),
     ("PATCH", "/approval_workflow_instances/{workflow_instance_id}/withdraw", "write", K, IRR, "", "later"),
@@ -174,6 +174,7 @@ def test_every_change_whose_document_says_it_sends_something_reaches_a_person(do
     """Request fields included: that is where some of them say it."""
     says = re.compile(
         r"\bsends (?:the|a|an|them) [\w ]{0,30}e?-?mail|email notification is sent|sending email notifications"
+        r"|invitation is sent"
         r"|receiving a [\w ]+ email notification|instruct an agent's browser",
         re.I,
     )
@@ -191,6 +192,7 @@ def test_what_was_sent_cannot_be_taken_back():
 
 @pytest.mark.parametrize("row", OVERRIDES, ids=lambda r: f"{r['method']} {r['path']}")
 def test_a_correction_quotes_the_document_or_says_it_is_our_judgement(row, documents):
+    assert len(row["evidence"]) > 15
     if row["source"] == "judgement":
         assert len(row["evidence"]) > 20
         return
@@ -204,6 +206,27 @@ def test_the_committed_table_is_what_the_generator_writes(tmp_path):
     generator.write(generator.classify())
     with generator.OUT.open(newline="", encoding="utf-8") as fh:
         assert list(csv.DictReader(fh)) == list(TABLE.values())
+
+
+def test_a_correction_can_say_that_an_operation_reaches_nobody():
+    generator = _script("classify_operations")
+    path = "/api/v2/requests"
+    assert (
+        next(r for r in generator.classify([]) if (r["method"], r["path"]) == ("POST", path))["outward_facing"] == "yes"
+    )
+    fixed = generator.classify([{"method": "POST", "path": path, "outward_facing": "no"}])
+    assert next(r for r in fixed if (r["method"], r["path"]) == ("POST", path))["outward_facing"] == ""
+
+
+def test_a_misspelled_bucket_in_an_exception_is_refused(monkeypatch, capsys):
+    triage = _script("triage")
+    ops, families, exceptions = triage.load()
+    key = next(iter(exceptions))
+    monkeypatch.setattr(
+        triage, "load", lambda: (ops, families, exceptions | {key: {**exceptions[key], "bucket": "nevr"}})
+    )
+    assert triage.main() == 1
+    assert "nevr" in capsys.readouterr().err
 
 
 def test_a_correction_that_matches_nothing_is_refused():

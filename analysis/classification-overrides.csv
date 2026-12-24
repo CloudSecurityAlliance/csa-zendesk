@@ -17,8 +17,8 @@ POST,/api/v2/community/posts/{post_id}/comments,,,,yes,document,from receiving a
 DELETE,/api/v2/custom_objects/{custom_object_key},,cascade,irreversible-permanent,,document,Permanently deletes the custom object with the specified key
 DELETE,/api/v2/custom_objects/{custom_object_key}/access_rules/{id},,,irreversible-permanent,,document,Permanently deletes an access rule for a custom object.
 PATCH,/api/v2/custom_objects/{custom_object_key}/fields/{custom_object_field_key_or_id},,config,irreversible,,document,every option you omit is removed
-DELETE,/api/v2/custom_objects/{custom_object_key}/records,,cascade,irreversible,,document,all associated child records are also deleted asynchronously
-DELETE,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},,cascade,irreversible,,document,permanently deleted after a 30-day retention period
+DELETE,/api/v2/custom_objects/{custom_object_key}/records,,cascade,irreversible-permanent,,document,all associated child records are also deleted asynchronously
+DELETE,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},,cascade,irreversible-permanent,,document,permanently deleted after a 30-day retention period
 PUT,/api/v2/custom_status/default,,config,,,document,custom ticket statuses at once
 GET,/api/v2/email_notification_templates,,config,,,judgement,"Account-wide wording of the mail Zendesk sends: configuration, which contacts nobody itself."
 POST,/api/v2/email_notification_templates,,config,,,document,Creates an email notification template.
@@ -39,6 +39,7 @@ POST,/api/v2/help_center/{locale}/articles/{article_id}/comments,,,,yes,document
 DELETE,/api/v2/help_center/{locale}/categories/{category_id},,cascade,,,document,Every section and all articles in the category will also be deleted.
 DELETE,/api/v2/help_center/{locale}/sections/{section_id},,cascade,,,document,All articles in the section will also be deleted.
 POST,/api/v2/it_asset_management/assets/search,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
+PUT,/api/v2/oauth/clients/{oauth_client_id},,,irreversible,,judgement,The client object says enforce_token_expiration may not be changed back once enabled. The operation itself documents no request body.
 DELETE,/api/v2/oauth/tokens/current,,,irreversible,,judgement,A revoked token cannot be restored. A new sign-in makes a different one.
 POST,/api/v2/oauth/tokens/delete_many,delete,bulk,irreversible,,document,Revokes multiple OAuth tokens in a single request.
 DELETE,/api/v2/oauth/tokens/{oauth_token_id},,,irreversible,,judgement,A revoked token cannot be restored. A new sign-in makes a different one.
@@ -49,7 +50,9 @@ DELETE,/api/v2/organization_memberships/{organization_membership_id},,cascade,,,
 POST,/api/v2/organizations/create_or_update,,,recoverable-with-effort,,document,the supplied list replaces the stored list wholesale
 PUT,/api/v2/organizations/update_many,,,recoverable-with-effort,,document,the supplied list replaces the stored list wholesale on every matched organization
 PUT,/api/v2/organizations/{organization_id},,,recoverable-with-effort,,document,overwrites all existing `domain_names` values
+POST,/api/v2/organizations/{organization_id}/merge,,cascade,,,document,"moving all users, tickets, and domain names"
 POST,/api/v2/organizations/{organization_id}/tags,,,recoverable-with-effort,,document,"it replaces the stored tags with nothing, clearing every tag"
+PUT,/api/v2/organizations/{organization_id}/tags,,,recoverable-with-effort,,judgement,"Sets the whole list of tags, so any tag left out is lost."
 POST,/api/v2/problems/autocomplete,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 POST,/api/v2/push_notification_devices/destroy_many,delete,bulk,recoverable-with-effort,,document,Unregisters the mobile devices that are receiving push notifications.
 PUT,/api/v2/queues/{queue_id},,,recoverable-with-effort,,document,is destructive and silent
@@ -59,6 +62,7 @@ PUT,/api/v2/resource_collections/{resource_collection_id},,,recoverable-with-eff
 POST,/api/v2/routing/agents/instance_values/jobs,,,recoverable-with-effort,,document,Replaces all the current attribute values of the agents with the new values
 POST,/api/v2/routing/agents/{user_id}/instance_values,,,recoverable-with-effort,,document,replaces all existing attributes with the specified attributes
 POST,/api/v2/routing/tickets/{ticket_id}/instance_values,,,recoverable-with-effort,,document,replaces all existing attributes with the specified attributes
+POST,/api/v2/sharing_agreements,,,,yes,document,an invitation is sent to the remote account
 PUT,/api/v2/sharing_agreements/{sharing_agreement_id},,,,yes,document,sends the new state to the account on the other side of the agreement
 PUT,/api/v2/slas/policies/{sla_policy_id},,,recoverable-with-effort,,document,replaces the policy's targets in full
 PUT,/api/v2/suspended_tickets/bulk_recover,,,recoverable-with-effort,,judgement,"Turns suspended mail into tickets, which can be deleted but not suspended again."
@@ -78,6 +82,7 @@ PUT,/api/v2/tickets/{ticket_id}/comments/{ticket_comment_id}/redact,,,irreversib
 PUT,/api/v2/tickets/{ticket_id}/mark_as_spam,,cascade,,,document,Mark Ticket as Spam and Suspend Requester
 POST,/api/v2/tickets/{ticket_id}/merge,,cascade,,yes,document,Whether comments in the target ticket are public or private
 POST,/api/v2/tickets/{ticket_id}/tags,,,recoverable-with-effort,,document,"it replaces the stored tags with nothing, clearing every tag"
+PUT,/api/v2/tickets/{ticket_id}/tags,,,recoverable-with-effort,,judgement,"Sets the whole list of tags, so any tag left out is lost."
 POST,/api/v2/triggers/validate,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 PUT,/api/v2/user_fields/{user_field_id},,,irreversible,,document,Options that are not passed will be removed.
 POST,/api/v2/users,,,,yes,document,the user won't receive a verification email
@@ -94,10 +99,12 @@ DELETE,/api/v2/users/{user_id}/group_memberships/{group_membership_id},,cascade,
 POST,/api/v2/users/{user_id}/identities,,,,yes,document,always created unverified and a verification email is sent
 PUT,/api/v2/users/{user_id}/identities/{user_identity_id},,,,yes,document,unverifies the identity and sends a verification email
 PUT,/api/v2/users/{user_id}/identities/{user_identity_id}/request_verification,,,,yes,document,Sends the user a verification email
+PUT,/api/v2/users/{user_id}/merge,,cascade,,,judgement,The merged person's tickets and identities move to the other person.
 POST,/api/v2/users/{user_id}/organization_memberships,,cascade,recoverable-with-effort,,document,all of the user's other organization memberships are **deleted**
 DELETE,/api/v2/users/{user_id}/organization_memberships/{organization_membership_id},,cascade,,,document,schedules a job to unassign all working tickets
 DELETE,/api/v2/users/{user_id}/organizations/{organization_id},,cascade,,,document,schedules a job to unassign all working tickets
 POST,/api/v2/users/{user_id}/tags,,,recoverable-with-effort,,document,"it replaces the stored tags with nothing, clearing every tag"
+PUT,/api/v2/users/{user_id}/tags,,,recoverable-with-effort,,judgement,"Sets the whole list of tags, so any tag left out is lost."
 POST,/api/v2/views/preview,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 POST,/api/v2/views/preview/count,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 PUT,/api/v2/views/{view_id},,,recoverable-with-effort,,document,The PUT request replaces all existing conditions.

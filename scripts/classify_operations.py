@@ -122,6 +122,8 @@ def classify(overrides: list[dict] | None = None) -> list[dict]:
         }
         fix = fixes.pop((r["method"], r["path"]), {})
         row = guess | {k: fix[k] for k in CORRECTABLE if fix.get(k)}
+        if row["outward_facing"] == "no":   # a blank correction means "keep the guess"
+            row["outward_facing"] = ""
         # What was sent to somebody can't be unsent (ADR-016), whatever else can be put back.
         if row["outward_facing"] and not row["recoverability"].startswith("irreversible"):
             row["recoverability"] = "irreversible"
