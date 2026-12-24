@@ -3,6 +3,7 @@
 **Date:** 2026-09-17
 **Status:** First pass, for review. Family-level with per-operation exceptions.
 **Refreshed:** 2026-12-22, on new upstream specs (#115): seven new families, two new exceptions.
+**Corrected:** 2026-12-23 (#116): eight more exceptions, found when the risk ratings were checked against the documents.
 **Specified by:** [`docs/superpowers/specs/2026-09-17-csa-zendesk-whole-project-design.md`](../docs/superpowers/specs/2026-09-17-csa-zendesk-whole-project-design.md) §3 (B0c)
 
 Every count below is produced by `scripts/triage.py` from `scope-triage.csv` and
@@ -11,9 +12,9 @@ default — silently defaulting is how an operation gets built with nobody havin
 
 ```
 bucket     families  operations   share
-now              33         341    38.4%
-later            61         426    48.0%
-never            11          66     7.4%
+now              33         333    37.5%
+later            61         433    48.8%
+never            11          67     7.5%
 blocked          10          55     6.2%
 total           115         888
 ```
@@ -23,7 +24,7 @@ plan-gated — and before this pass, all of it was implicitly in scope.
 
 ---
 
-## Never — 11 families and 10 individual operations
+## Never — 11 families and 11 individual operations
 
 The bucket that did not exist before. These are not untestable, not post-1.0, and not someone else's
 job. They are operations **this tool should not make possible**, and because they are never
@@ -60,12 +61,13 @@ design at once.
 | `PUT /users/{user_id}/merge` | Irreversibly merges two people. Wrong on a real customer, no undo |
 | `POST /organizations/{id}/merge` | Irreversibly merges two organizations |
 | `PUT /tickets/{ticket_id}/mark_as_spam` | Suspends the requester. Punitive, and it reaches a real person |
+| `PUT /tickets/mark_many_as_spam` | The bulk form: up to 100 requesters |
 | `DELETE /suspended_tickets/{id}` | Destroys a suspended ticket before anyone has read it |
 | `DELETE /suspended_tickets/destroy_many` | The bulk form |
 | `POST /users/{user_id}/suspension` | Suspends a person. Punitive, and it reaches a real person |
 | `PUT /users/{user_id}/suspension` | Changes which channels a person is suspended from |
 
-`Tickets`, `Users`, `Organizations` and `Suspended Tickets` are all admitted families. Ten
+`Tickets`, `Users`, `Organizations` and `Suspended Tickets` are all admitted families. Eleven
 operations inside them are not, which is why the triage needs per-operation exceptions rather than
 family-level assignment alone.
 
@@ -75,7 +77,7 @@ that cannot be revisited is a decision nobody made on purpose.
 
 ---
 
-## Now — 33 families, 341 operations
+## Now — 33 families, 333 operations
 
 Admitted because they serve one of the two loops the server exists for.
 
@@ -100,9 +102,13 @@ on the refusals — which is the shape to expect, since nobody builds what nobod
 
 ---
 
-## Later — 61 families, 426 operations
+## Later — 61 families, 433 operations
 
 Classified, not generated. Admitting one later is a build step, not a redesign.
+
+**Seven operations in admitted families wait here too:** deleting users (one or many) and the five redactions of
+comments, chats and attachments. Zendesk documents all of them as permanent. Redaction is useful for removing
+personal data, so each is a decision to make, with its own capability, not a refusal.
 
 The three large clusters:
 
@@ -141,7 +147,10 @@ small thing to want. Nothing here changes that.
 
 ## What this pass found in the existing classification
 
-`operation-classification.csv` needs a correction pass before B1 derives anything from it. Three
+**Fixed 2026-12-23 (#116),** except that the public reply still has no row of its own: ADR-016 handles it in the tools.
+The corrections are in `classification-overrides.csv`, each with the sentence that supports it. What was found:
+
+`operation-classification.csv` needed a correction pass before B1 derives anything from it. Three
 problems, all the same shape: **a value assigned per family has leaked onto operations it cannot
 describe.**
 
@@ -165,7 +174,7 @@ describe.**
 
 None of this blocks the triage, because the triage asks *should this exist* and these axes answer
 *what does it cost*. It does block B1, which derives both the capability set and the tool list from
-this table. **Fix the table before generating anything from it.**
+this table. The table had to be fixed first.
 
 ---
 

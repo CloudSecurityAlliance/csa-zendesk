@@ -18,10 +18,15 @@ ROOT = Path(__file__).resolve().parent.parent
 BUCKETS = ("now", "later", "never", "blocked")
 
 
+def _rows(name):
+    with (ROOT / "analysis" / name).open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
 def load():
-    ops = list(csv.DictReader((ROOT / "analysis/operation-classification.csv").open()))
-    fam = {r["family"]: r for r in csv.DictReader((ROOT / "analysis/scope-triage.csv").open())}
-    exc = {(r["method"], r["path"]): r for r in csv.DictReader((ROOT / "analysis/scope-triage-exceptions.csv").open())}
+    ops = _rows("operation-classification.csv")
+    fam = {r["family"]: r for r in _rows("scope-triage.csv")}
+    exc = {(r["method"], r["path"]): r for r in _rows("scope-triage-exceptions.csv")}
     return ops, fam, exc
 
 
@@ -70,7 +75,7 @@ def main() -> int:
     )
     print(
         f"refused outright: {counts['never']} operations "
-        f"({fam_counts['never']} whole families + {len(exceptions_applied)} exceptions)"
+        f"({fam_counts['never']} whole families + {sum(b == 'never' for b, _, _ in exceptions_applied)} exceptions)"
     )
     print()
     print("per-operation exceptions applied:")

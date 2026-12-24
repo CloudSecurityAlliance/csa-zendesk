@@ -1,0 +1,69 @@
+method,path,action,radius,recoverability,outward_facing,source,evidence
+DELETE,/api/v2/api_tokens/{id},,,irreversible,,document,Permanently deletes an API token.
+PATCH,/api/v2/approval_workflow_instances/{workflow_instance_id}/approval_requests/{id}/decision,,,irreversible,,judgement,"Records a person's decision, and no operation is documented that takes one back."
+PATCH,/api/v2/approval_workflow_instances/{workflow_instance_id}/withdraw,,cascade,irreversible,,document,Withdraws every non-withdrawn approval request in the given workflow instance
+POST,/api/v2/autocomplete/tags,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
+POST,/api/v2/brands/{brand_id}/user_migrations/{migration_id}/users/migrate_many,,bulk,,,judgement,Runs a migration for up to 100 people. The rating came from the word brand in the path.
+POST,/api/v2/brands/{brand_id}/user_migrations/{migration_id}/users/preview_many,read,bulk,n/a,,document,No users or migration attempt records are changed.
+POST,/api/v2/brands/{brand_id}/user_migrations/{migration_id}/users/{user_id}/migrate,,record,,,judgement,Runs a migration for one person. The rating came from the word brand in the path.
+PUT,/api/v2/chat_file_redactions/{ticket_id},,,irreversible-permanent,,document,Permanently removes one or more chat attachments from a chat ticket.
+PUT,/api/v2/chat_redactions/{ticket_id},,,irreversible-permanent,,document,Permanently removes words or strings from a chat ticket's comment.
+PUT,/api/v2/comment_redactions/{ticket_comment_id},,,irreversible-permanent,,document,"permanently remove words, strings, or attachments from a ticket comment"
+POST,/api/v2/community/posts,,,,yes,document,from receiving a post creation email notification
+POST,/api/v2/community/posts/{post_id}/comments,,,,yes,document,from receiving a comment creation email notification
+DELETE,/api/v2/custom_objects/{custom_object_key},,cascade,irreversible-permanent,,document,Permanently deletes the custom object with the specified key
+DELETE,/api/v2/custom_objects/{custom_object_key}/access_rules/{id},,,irreversible,,document,Permanently deletes an access rule for a custom object.
+PATCH,/api/v2/custom_objects/{custom_object_key}/fields/{custom_object_field_key_or_id},,config,irreversible,,document,every option you omit is removed
+DELETE,/api/v2/custom_objects/{custom_object_key}/records,,cascade,irreversible,,document,all associated child records are also deleted asynchronously
+DELETE,/api/v2/custom_objects/{custom_object_key}/records/{custom_object_record_id},,cascade,irreversible,,document,permanently deleted after a 30-day retention period
+GET,/api/v2/email_notification_templates,,config,,,judgement,"Account-wide wording of the mail Zendesk sends: configuration, which contacts nobody itself."
+POST,/api/v2/email_notification_templates,,config,,,document,Creates an email notification template.
+GET,/api/v2/email_notification_templates/show_many,,config,,,judgement,"Account-wide wording of the mail Zendesk sends: configuration, which contacts nobody itself."
+DELETE,/api/v2/email_notification_templates/{email_notification_template_id},,config,,,document,Deletes an email notification template and its brand assignments.
+GET,/api/v2/email_notification_templates/{email_notification_template_id},,config,,,judgement,"Account-wide wording of the mail Zendesk sends: configuration, which contacts nobody itself."
+PUT,/api/v2/email_notification_templates/{email_notification_template_id},,config,,,document,Updates an email notification template.
+DELETE,/api/v2/group_memberships/{group_membership_id},,cascade,,,document,schedules a job to unassign all working tickets
+DELETE,/api/v2/help_center/articles/labels/{label_id},,cascade,,,document,Removes the label from all articles and deletes it.
+POST,/api/v2/help_center/articles/{article_id}/comments,,,,yes,document,from receiving a comment creation email notification
+DELETE,/api/v2/help_center/categories/{category_id},,cascade,,,document,Every section and all articles in the category will also be deleted.
+DELETE,/api/v2/help_center/sections/{section_id},,cascade,,,document,All articles in the section will also be deleted.
+POST,/api/v2/help_center/{locale}/articles/{article_id}/comments,,,,yes,document,from receiving a comment creation email notification
+DELETE,/api/v2/help_center/{locale}/categories/{category_id},,cascade,,,document,Every section and all articles in the category will also be deleted.
+DELETE,/api/v2/help_center/{locale}/sections/{section_id},,cascade,,,document,All articles in the section will also be deleted.
+POST,/api/v2/it_asset_management/assets/search,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
+DELETE,/api/v2/oauth/tokens/current,,,irreversible,,judgement,A revoked token cannot be restored. A new sign-in makes a different one.
+POST,/api/v2/oauth/tokens/delete_many,delete,bulk,irreversible,,document,Revokes multiple OAuth tokens in a single request.
+DELETE,/api/v2/oauth/tokens/{oauth_token_id},,,irreversible,,judgement,A revoked token cannot be restored. A new sign-in makes a different one.
+PUT,/api/v2/organization_fields/{organization_field_id},,,irreversible,,document,Options that are not passed will be removed.
+POST,/api/v2/organization_memberships,,cascade,recoverable-with-effort,,document,all of the user's other organization memberships are **deleted**
+POST,/api/v2/organization_memberships/create_many,,bulk,recoverable-with-effort,,document,all of the user's other organization memberships are **deleted**
+DELETE,/api/v2/organization_memberships/{organization_membership_id},,cascade,,,document,schedules a job to unassign all working tickets
+POST,/api/v2/problems/autocomplete,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
+POST,/api/v2/push_notification_devices/destroy_many,delete,bulk,recoverable-with-effort,,document,Unregisters the mobile devices that are receiving push notifications.
+PUT,/api/v2/suspended_tickets/bulk_recover,,,recoverable-with-effort,,judgement,"Turns suspended mail into tickets, which can be deleted but not suspended again."
+PUT,/api/v2/suspended_tickets/recover_many,,,recoverable-with-effort,,judgement,"Turns suspended mail into tickets, which can be deleted but not suspended again."
+PUT,/api/v2/suspended_tickets/{id}/recover,,,recoverable-with-effort,,document,"the API sets the requester to the authenticated agent who called the API, not the original requester"
+POST,/api/v2/task_lists/{task_list_id}/wont_do,,,irreversible,,document,You can't update the task list or its task items.
+PUT,/api/v2/ticket_fields/{ticket_field_id},,,irreversible,,document,"Omitting an option removes it from the drop-down field, which removes its values from any tickets or macros."
+POST,/api/v2/tickets,,,,yes,document,An email notification is sent to them when the ticket is updated
+POST,/api/v2/tickets/create_many,,,,yes,document,which can include sending email notifications to your end users
+PUT,/api/v2/tickets/mark_many_as_spam,,,irreversible,,judgement,Bulk form of an operation whose own title is Mark Ticket as Spam and Suspend Requester.
+PUT,/api/v2/tickets/update_many,,,irreversible,yes,judgement,"Sending status closed is accepted and terminal, and a public comment emails people (AGENTS.md invariants 13 and 14). The tool, not this row, narrows it (ADR-016)."
+PUT,/api/v2/tickets/{ticket_id},,,irreversible,yes,judgement,"Sending status closed is accepted and terminal, and a public comment emails people (AGENTS.md invariants 13 and 14). The tool, not this row, narrows it (ADR-016)."
+PUT,/api/v2/tickets/{ticket_id}/comments/{comment_id}/attachments/{attachment_id}/redact,,,irreversible-permanent,,document,It is not possible to undo redaction or see what was removed.
+PUT,/api/v2/tickets/{ticket_id}/comments/{ticket_comment_id}/redact,,,irreversible-permanent,,document,Redaction is permanent.
+POST,/api/v2/tickets/{ticket_id}/merge,,,,yes,document,Whether comments in the target ticket are public or private
+POST,/api/v2/triggers/validate,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
+PUT,/api/v2/user_fields/{user_field_id},,,irreversible,,document,Options that are not passed will be removed.
+POST,/api/v2/users/autocomplete,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
+DELETE,/api/v2/users/destroy_many,,,irreversible,,judgement,"Bulk form of deleting a user, which the document calls not recoverable."
+PUT,/api/v2/users/update_many,,,irreversible,,judgement,"Bulk form of the user update: up to 100 people, and it takes suspended and separation too."
+DELETE,/api/v2/users/{user_id},,,irreversible,,document,Deleted users are not recoverable.
+PUT,/api/v2/users/{user_id},,,irreversible,,document,Brand-to-account and brand-to-brand moves are unsupported.
+DELETE,/api/v2/users/{user_id}/group_memberships/{group_membership_id},,cascade,,,document,schedules a job to unassign all working tickets
+PUT,/api/v2/users/{user_id}/identities/{user_identity_id}/request_verification,,,,yes,document,Sends the user a verification email
+POST,/api/v2/users/{user_id}/organization_memberships,,cascade,recoverable-with-effort,,document,all of the user's other organization memberships are **deleted**
+DELETE,/api/v2/users/{user_id}/organization_memberships/{organization_membership_id},,cascade,,,document,schedules a job to unassign all working tickets
+DELETE,/api/v2/users/{user_id}/organizations/{organization_id},,cascade,,,document,schedules a job to unassign all working tickets
+POST,/api/v2/views/preview,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
+POST,/api/v2/views/preview/count,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."

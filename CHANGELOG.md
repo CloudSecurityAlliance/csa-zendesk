@@ -23,6 +23,11 @@ a PATCH bump means a fix with no surface change.
 - **The API snapshots are current as of 2026-12-22** (#115): 948 operations, up from 882. Seven new families are
   scoped, and two of them, which move or clone people's records, are refused outright. No tool changes.
 
+### Fixed
+- **The risk ratings of Zendesk's operations now follow Zendesk's documents** (#116). Permanent changes such as redacting a
+  comment or deleting a user were rated as undoable. Marking many tickets as spam, which suspends their requesters, was
+  cleared to be built although the single form was refused; now both are refused. No tool used these ratings.
+
 ## [0.4.0] - 2026-12-01
 ### Added
 - **`auth login`, `auth whoami` and `auth logout` take `--subdomain` and
