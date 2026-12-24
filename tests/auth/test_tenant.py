@@ -220,7 +220,7 @@ def test_logout_keeps_a_credential_stored_while_it_was_revoking(status):
     assert _store.read().subdomain == "other"
 
 
-@pytest.mark.parametrize("meanwhile", [_store.clear, lambda: _stored("other")])
+@pytest.mark.parametrize("meanwhile", [_store.clear, lambda: _stored("other"), lambda: _stored(client_id="new")])
 def test_a_slow_refresh_does_not_undo_a_logout_or_another_sign_in(meanwhile):
     _stored(expires_at=0.0)
 
@@ -232,4 +232,4 @@ def test_a_slow_refresh_does_not_undo_a_logout_or_another_sign_in(meanwhile):
 
     auth.access_token(transport=httpx.MockTransport(handler))
     left = _store.read()
-    assert left is None or left.subdomain == "other"
+    assert left is None or left.access_token == "AT"
