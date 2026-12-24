@@ -279,7 +279,8 @@ def github_texts(api=_api):
     for kind, path, fields in GITHUB_SURFACES:
         for record in api(path):
             source = record.get("commit", record) if kind == "commit message" else record
-            text = (SIGN_OFF if kind == "commit message" else TOOL_SIGN_OFF).sub("", "\n".join(source.get(f) or "" for f in fields))
+            text = "\n".join(source.get(f) or "" for f in fields)
+            text = (SIGN_OFF if kind == "commit message" else TOOL_SIGN_OFF).sub("", text)
             if (record.get("user") or {}).get("login") != UPDATE_BOT:
                 yield kind, record["html_url"], text
             if "pull_request" in record:
