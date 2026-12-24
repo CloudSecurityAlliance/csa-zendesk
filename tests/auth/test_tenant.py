@@ -12,7 +12,6 @@ import pytest
 from csa_zendesk import _connect, auth, cli, server
 from csa_zendesk.auth import _flow, _store
 
-
 ZENDESK = ".zendesk.com"
 
 
@@ -170,3 +169,52 @@ def test_the_remedy_in_the_refusal_works(monkeypatch):
     assert cli.main(["auth", "logout", "--subdomain", "other"]) == 0
     assert revoked == ["other"]
     assert _store.read() is None
+
+
+def test_two_names_that_only_look_equal_are_different_hosts():
+    """`casefold` turns `ß` into `ss`; the two are different hosts."""
+    _stored("strasse")
+    with pytest.raises(auth.WrongTenant):
+        auth.access_token(tenant="stra\u00dfe", transport=httpx.MockTransport(_unreachable))
+
+
+def test_the_two_functions_that_send_a_credential_check_for_themselves():
+    """A library caller can reach them without going through `access_token` or `logout`."""
+    _stored("other")
+    tokens, wire = _store.read(), httpx.MockTransport(_unreachable)
+    with pytest.raises(auth.WrongTenant):
+        auth.revoke(subdomain="example", tokens=tokens, transport=wire)
+    with pytest.raises(auth.WrongTenant):
+        _flow.refresh(subdomain="example", client_id="cid", tokens=tokens, transport=wire)
+
+
+def _signing_in(monkeypatch, while_open=lambda: None):
+    monkeypatch.setattr(auth, "paste_fallback", lambda **_: while_open() or "code")
+    return _granting([])
+
+
+def test_signing_in_again_needs_no_settings(monkeypatch):
+    _stored("other", client_id="recorded")
+    monkeypatch.delenv("CSA_ZENDESK_SUBDOMAIN")
+    monkeypatch.delenv("CSA_ZENDESK_MCP_SERVER_IDENTIFIER")
+    tokens = auth.login(scopes=["read"], paste=True, transport=_signing_in(monkeypatch))
+    assert (tokens.subdomain, tokens.client_id) == ("other", "recorded")
+
+
+def test_a_sign_in_elsewhere_while_the_browser_was_open_is_not_overwritten(monkeypatch):
+    wire = _signing_in(monkeypatch, while_open=lambda: _stored("other"))
+    with pytest.raises(auth.WrongTenant):
+        auth.login(scopes=["read"], paste=True, transport=wire)
+    assert _store.read().subdomain == "other"
+
+
+@pytest.mark.parametrize("status", [204, 401])
+def test_logout_keeps_a_credential_stored_while_it_was_revoking(status):
+    _stored()
+
+    def handler(request):
+        _stored("other")
+        return httpx.Response(status)
+
+    auth.logout(transport=httpx.MockTransport(handler))
+    assert _store.read().subdomain == "other"

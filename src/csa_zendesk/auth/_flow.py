@@ -240,7 +240,8 @@ class WrongTenant(NotAuthorised):
 
 def check_tenant(tokens: Tokens, subdomain: str) -> None:
     """Refuse unless `tokens` may be sent to `subdomain`. A file with no record passes."""
-    if tokens.subdomain and tokens.subdomain.casefold() != subdomain.casefold():
+    # `lower`, not `casefold`: casefold makes `ß` equal `ss`, which are different hosts.
+    if tokens.subdomain and tokens.subdomain.lower() != subdomain.lower():
         raise WrongTenant(
             f"The stored credential is for {tokens.subdomain}.zendesk.com, but this is set up to use "
             f"{subdomain}.zendesk.com. Nothing was sent. If {tokens.subdomain} is right, correct "
@@ -265,7 +266,7 @@ def settings() -> tuple[str, str]:
         stored = None
     if stored is not None:
         subdomain = subdomain or stored.subdomain
-        if subdomain.casefold() == stored.subdomain.casefold():
+        if subdomain.lower() == stored.subdomain.lower():
             client_id = client_id or stored.client_id
     return subdomain, client_id
 
@@ -334,6 +335,7 @@ def refresh(
     *slide* forward on every use - an operator who runs this server continuously
     (or even just once a quarter) never has to log in again after the first time.
     """
+    check_tenant(tokens, subdomain)
     body: dict[str, str] = {
         "grant_type": "refresh_token",
         "refresh_token": tokens.refresh_token,
@@ -394,7 +396,7 @@ def access_token(
         raise NotAuthorised(
             f"no token file. Call the `authenticate` tool to log in (or, outside a session, run `{login_command()}`)."
         )
-    check_tenant(tokens, subdomain)
+    check_tenant(tokens, subdomain)  # before the healthy path; `refresh` checks for itself
     if not force and tokens.expires_at - time.time() > REFRESH_MARGIN_SECONDS:
         return tokens.access_token
     # No CSA_ZENDESK_SCOPES here, deliberately: that variable is login()'s, for
@@ -473,6 +475,7 @@ def revoke(*, subdomain: str, tokens: Tokens, transport: httpx.BaseTransport | N
     A transport failure is translated to `exc.ApiError`, same as `_post` and
     `whoami` - never a raw `httpx` exception.
     """
+    check_tenant(tokens, subdomain)
     headers = {"Authorization": f"Bearer {tokens.access_token}"}
     try:
         with httpx.Client(transport=transport, timeout=30.0) as client:

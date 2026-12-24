@@ -41,7 +41,7 @@ def authorize(req: urllib.request.Request) -> None:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
     from csa_zendesk.auth import access_token
 
-    req.add_header("Authorization", f"Bearer {access_token()}")
+    req.add_header("Authorization", f"Bearer {access_token(tenant=SUB)}")
     req.add_header("Accept", "application/json")
 
 

@@ -37,11 +37,11 @@ looks nothing like "picked the wrong browser."
 
 from __future__ import annotations
 
-import os
 import secrets
 import sys
 import webbrowser
 from collections.abc import Sequence
+from typing import NoReturn
 
 import httpx
 
@@ -89,17 +89,10 @@ __all__ = [
 ]
 
 
-def _required_env(name: str, *, hint: str) -> str:
-    """A required environment variable, or a `NotAuthorised` that says what to
-    set. Never a bare `KeyError` - every other entry point in this package
-    (`_flow.access_token`) fails closed on a missing variable with a message
-    naming it and what to do; `login` is a user-facing entry point too, so it
-    matches rather than surfacing a stack trace as the first thing a new
-    operator sees."""
-    value = os.environ.get(name, "")
-    if not value:
-        raise NotAuthorised(f"{name} is not set. {hint} There is no default.")
-    return value
+def _missing(name: str, *, hint: str) -> NoReturn:
+    """Refuse when a setting is in neither the environment nor the token file, saying what to
+    set. Never a bare `KeyError`: this is often the first thing a new operator sees."""
+    raise NotAuthorised(f"{name} is not set. {hint} There is no default.")
 
 
 def refuse_other_tenant(subdomain: str) -> None:
@@ -142,11 +135,12 @@ def login(
     JSON-RPC channel. `transport` exists only so tests can inject
     `httpx.MockTransport`; production callers never pass it.
     """
-    subdomain = _required_env(
+    recorded_subdomain, recorded_client_id = settings()
+    subdomain = recorded_subdomain or _missing(
         "CSA_ZENDESK_SUBDOMAIN",
         hint="Set it to the Zendesk subdomain this server talks to (the 'example' in example.zendesk.com).",
     )
-    client_id = _required_env(
+    client_id = recorded_client_id or _missing(
         "CSA_ZENDESK_MCP_SERVER_IDENTIFIER",
         hint="Register a public OAuth client in Zendesk Admin Center (no secret is needed) and set its id.",
     )
@@ -196,8 +190,15 @@ def login(
         requested_scopes=list(scopes),
         transport=transport,
     )
+    refuse_other_tenant(subdomain)  # again: another process may have signed in while the browser was open
     write(tokens)
     return tokens
+
+
+def _clear_if_still(tokens: Tokens) -> None:
+    """Delete the token file unless another process has signed in since it was read."""
+    if read() == tokens:
+        clear()
 
 
 def logout(*, transport: httpx.BaseTransport | None = None) -> str:
@@ -229,15 +230,14 @@ def logout(*, transport: httpx.BaseTransport | None = None) -> str:
     tokens = read()
     if tokens is None:
         return "no-token"
-    subdomain = tenant() or _required_env(
+    subdomain = tenant() or _missing(
         "CSA_ZENDESK_SUBDOMAIN",
         hint="Set it to the Zendesk subdomain this server talks to (the 'example' in example.zendesk.com).",
     )
-    check_tenant(tokens, subdomain)
     try:
         revoke(subdomain=subdomain, tokens=tokens, transport=transport)
     except TokenAlreadyInvalid:
-        clear()
+        _clear_if_still(tokens)
         return "already-invalid"
-    clear()
+    _clear_if_still(tokens)
     return "revoked"
