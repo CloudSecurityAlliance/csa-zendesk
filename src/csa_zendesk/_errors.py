@@ -150,6 +150,12 @@ def parse_error(status: int, body: object, *, headers: Mapping[str, str] | None 
         if code == "RecordInvalid" or problems:
             return exc.ValidationError("Zendesk refused the record", problems=problems)
         return exc.ApiError(f"Zendesk rejected the request: {message}", status=status)
+    if status == 409:
+        return exc.ApiError(
+            f"The record changed while this was being done, so Zendesk refused the change ({message}). Read it "
+            f"again before deciding whether to retry.",
+            status=status,
+        )
     if status == 400 and code in ("InvalidPaginationDepth", "InvalidPaginationParameter"):
         return exc.PaginationError(f"{code}: {message}")
 

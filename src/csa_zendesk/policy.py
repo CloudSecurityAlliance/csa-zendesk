@@ -180,7 +180,7 @@ def assert_reach_permitted(tool: str) -> None:
         )
 
 
-def assert_subject_permitted(tool: str, kwargs: dict[str, Any]) -> None:
+def assert_subject_permitted(tool: str, kwargs: dict[str, Any], backend: Any = None) -> str | None:
     """May this call act on the object it names - the scope control, ADR-016's
     third axis alongside capability and reach.
 
@@ -195,10 +195,14 @@ def assert_subject_permitted(tool: str, kwargs: dict[str, Any]) -> None:
     A no-op when `tool` is not in the tool table, or the tool names no subject
     allowlist at all (a search, or ticket creation - there is no existing
     ticket yet to scope against) - there is nothing here to check.
+
+    Returns None, or the timestamp the write must be conditional on: a ticket
+    permitted by who HOLDS it (`assigned:me`, #82) rather than by its id can
+    change hands between this check and the write.
     """
     spec = tools.TOOLS.get(tool)
     if spec is None or spec.subject_var is None:
-        return
+        return None
     if "ticket_id" not in kwargs:
         raise exc.PolicyError(
             f"`{tool}` is scoped by {spec.subject_var} but this call carries no `ticket_id` to "
@@ -213,6 +217,8 @@ def assert_subject_permitted(tool: str, kwargs: dict[str, Any]) -> None:
     subject = str(kwargs["ticket_id"])
     listing = _scope.read_listing(spec.subject_var)
     if not _scope.permits(listing, subject):
+        if listing.rules - {_scope.HANDOFF}:
+            return _scope.permitted_as_of(tool, listing, backend, kwargs)
         # "the object" rather than "the ticket": this message fires for every
         # subject_var, including CSA_ZD_ALLOWLIST_ADMIN (update_trigger's scope is
         # a trigger, not a ticket - fix wave Minor). The kwarg is still literally
@@ -223,6 +229,7 @@ def assert_subject_permitted(tool: str, kwargs: dict[str, Any]) -> None:
             f"Add it there, or set {spec.subject_var}=* to permit every object - deliberately, "
             f"since this check is on THIS call's target, never on what a prior search returned."
         )
+    return None
 
 
 #: A gate is a constant capability, `None` for an ungated read, or a function of
@@ -431,7 +438,7 @@ def _dispatch(pb: PolicyBackend, name: str, kwargs: dict[str, Any]) -> Any:
     spec = tools.TOOLS.get(name)
     if spec is not None:
         spec.run_check(kwargs)
-    assert_subject_permitted(name, kwargs)
+    unchanged_since = assert_subject_permitted(name, kwargs, backend)
     # REACH_CAPABILITIES is CONSUMED here, not hand-listed: whichever
     # capabilities this specific call required (a callable gate's kwargs-
     # dependent set, not a static per-tool label) are intersected against it,
@@ -453,7 +460,9 @@ def _dispatch(pb: PolicyBackend, name: str, kwargs: dict[str, Any]) -> Any:
             f"backend implementation, not a policy refusal: implement `{name}` on "
             f"{type(backend).__name__}."
         )
-    return getattr(backend, name)(**kwargs)
+    # `permitted_as_of` returned a timestamp only for a backend that has this method.
+    target: Any = backend if unchanged_since is None else backend._only_if_unchanged(unchanged_since)  # type: ignore[attr-defined]
+    return getattr(target, name)(**kwargs)
 
 
 class PolicyBackend:

@@ -15,6 +15,9 @@ a PATCH bump means a fix with no surface change.
 
 ## [Unreleased]
 ### Added
+- **Writes can be limited to your own tickets** (#82). `CSA_ZD_ALLOWLIST_WRITE` now also takes `assigned:me`,
+  `group:mine`, `group:<id>` and `handoff`, beside ticket ids. Such a write is checked against the ticket as it is at that
+  moment, and Zendesk is asked to refuse it if the ticket changed after the check. If a lookup fails, nothing is written.
 - **Seven new reads** (#118): `list_ticket_fields` and `list_ticket_forms` say which fields a solve needs and which
   values each accepts; `list_groups` gives the ids `assign_ticket` takes; `list_ticket_history`, `get_ticket_metrics`,
   `list_views` and `list_view_tickets`. Searches can be sorted.
