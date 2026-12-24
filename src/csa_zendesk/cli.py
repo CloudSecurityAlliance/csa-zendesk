@@ -7,7 +7,7 @@ revoke path E15 originally called out as missing:
 
   `auth login`   run the OAuth flow once, persist the result
   `auth whoami`  identity the *stored* credential resolves to, live
-  `auth status`  what is on disk, and whether Zendesk still accepts it
+  `auth status`  what is on disk right now, without asking Zendesk
   `auth logout`  revoke the stored token server-side, then clear the local file
 
 **Output channel, decided deliberately and applied consistently:** this module
@@ -222,6 +222,8 @@ def _cmd_status(args: argparse.Namespace) -> int:
         return 1
     print(f"token file: {path}")  # noqa: T201 - deliberate stdout, see module docstring
     print(_human_expiry(tokens.expires_at))  # noqa: T201 - deliberate stdout, see module docstring
+    if tokens.subdomain:
+        print(f"zendesk: {tokens.subdomain}.zendesk.com")  # noqa: T201 - deliberate stdout, see module docstring
     print(f"scope: {tokens.scope}")  # noqa: T201 - deliberate stdout, see module docstring
     return 0
 
@@ -317,6 +319,10 @@ def _apply_tenant_options(args: argparse.Namespace) -> None:
         (_signin.CLIENT_ID_ENV, getattr(args, "mcp_server_identifier", None)),
     ):
         if value is not None:
+            os.environ[env] = value
+    # What neither an option nor a variable gave, the stored credential may know (#78).
+    for env, value in zip((_signin.SUBDOMAIN_ENV, _signin.CLIENT_ID_ENV), auth.settings(), strict=True):
+        if value:
             os.environ[env] = value
 
 

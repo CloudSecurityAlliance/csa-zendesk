@@ -23,7 +23,16 @@ a PATCH bump means a fix with no surface change.
 - **The API snapshots are current as of 2026-12-22** (#115): 948 operations, up from 882. Seven new families are
   scoped, and two of them, which move or clone people's records, are refused outright. No tool changes.
 
+### Security
+- **A sign-in is never sent to a different Zendesk from the one that issued it** (#63). The token file didn't say which
+  Zendesk it belonged to, so changing `CSA_ZENDESK_SUBDOMAIN` alone sent the credential to the wrong one. The file now
+  records it. Every use checks it before anything is sent, and signing in no longer overwrites another Zendesk's
+  credential. An existing file keeps working and gains the record at its next refresh; until then it isn't protected,
+  and signing in again records it at once.
+
 ### Fixed
+- **A second terminal can use the stored sign-in without any settings** (#78): the subdomain and client id are read from
+  the token file when neither an option nor a variable gives them. The variables still win.
 - **The risk ratings of Zendesk's operations now follow Zendesk's documents** (#116). Permanent changes such as redacting a
   comment or deleting a user were rated as undoable. Marking many tickets as spam, which suspends their requesters, was
   cleared to be built although the single form was refused; now both are refused. No tool used these ratings.

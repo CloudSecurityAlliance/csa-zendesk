@@ -52,9 +52,13 @@ from ._flow import (
     RevokeError,
     ScopeError,
     TokenAlreadyInvalid,
+    WrongTenant,
     access_token,
+    check_tenant,
     exchange_code,
     revoke,
+    settings,
+    tenant,
 )
 from ._pkce import authorize_url, challenge_for, new_verifier
 from ._store import TokenFileError, Tokens, clear, read, token_path, write
@@ -70,12 +74,16 @@ __all__ = [
     "TokenAlreadyInvalid",
     "TokenFileError",
     "Tokens",
+    "WrongTenant",
     "access_token",
     "clear",
     "login",
     "logout",
     "read",
+    "refuse_other_tenant",
     "revoke",
+    "settings",
+    "tenant",
     "token_path",
     "whoami",
 ]
@@ -92,6 +100,20 @@ def _required_env(name: str, *, hint: str) -> str:
     if not value:
         raise NotAuthorised(f"{name} is not set. {hint} There is no default.")
     return value
+
+
+def refuse_other_tenant(subdomain: str) -> None:
+    """Refuse to sign in over a credential for a different Zendesk (#63).
+
+    Checked before the browser opens. A file that can't be read is no reason to stop:
+    signing in again is how it gets replaced.
+    """
+    try:
+        stored = read()
+    except TokenFileError:
+        return
+    if stored is not None:
+        check_tenant(stored, subdomain)
 
 
 def login(
@@ -128,6 +150,7 @@ def login(
         "CSA_ZENDESK_MCP_SERVER_IDENTIFIER",
         hint="Register a public OAuth client in Zendesk Admin Center (no secret is needed) and set its id.",
     )
+    refuse_other_tenant(subdomain)
     verifier = new_verifier()
     state = secrets.token_urlsafe(16)
     challenge = challenge_for(verifier)
@@ -206,10 +229,11 @@ def logout(*, transport: httpx.BaseTransport | None = None) -> str:
     tokens = read()
     if tokens is None:
         return "no-token"
-    subdomain = _required_env(
+    subdomain = tenant() or _required_env(
         "CSA_ZENDESK_SUBDOMAIN",
         hint="Set it to the Zendesk subdomain this server talks to (the 'example' in example.zendesk.com).",
     )
+    check_tenant(tokens, subdomain)
     try:
         revoke(subdomain=subdomain, tokens=tokens, transport=transport)
     except TokenAlreadyInvalid:

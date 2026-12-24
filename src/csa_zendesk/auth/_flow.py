@@ -31,11 +31,12 @@ from __future__ import annotations
 import os
 import time
 from collections.abc import Sequence
+from dataclasses import replace
 
 import httpx
 
 from .. import exceptions as exc
-from .._signin import login_command
+from .._signin import CLIENT_ID_ENV, SUBDOMAIN_ENV, login_command
 from . import _store
 from ._store import Tokens
 
@@ -215,7 +216,7 @@ def exchange_code(
         },
         transport,
     )
-    return _to_tokens(payload, requested_scopes)
+    return replace(_to_tokens(payload, requested_scopes), subdomain=subdomain, client_id=client_id)
 
 
 #: Refresh this many seconds before the access token actually expires, not after.
@@ -227,6 +228,51 @@ REFRESH_MARGIN_SECONDS = 120
 
 class NotAuthorised(exc.ZendeskError):
     """No usable credential. The operator has to do something."""
+
+
+class WrongTenant(NotAuthorised):
+    """The stored credential belongs to a different Zendesk from the one in use (#63).
+
+    Raised before any request, because the harm is in the sending: the other Zendesk
+    would refuse the credential, but it would already have received it.
+    """
+
+
+def check_tenant(tokens: Tokens, subdomain: str) -> None:
+    """Refuse unless `tokens` may be sent to `subdomain`. A file with no record passes."""
+    if tokens.subdomain and tokens.subdomain.casefold() != subdomain.casefold():
+        raise WrongTenant(
+            f"The stored credential is for {tokens.subdomain}.zendesk.com, but this is set up to use "
+            f"{subdomain}.zendesk.com. Nothing was sent. If {tokens.subdomain} is right, correct "
+            f"{SUBDOMAIN_ENV}. To use both, give each its own CSA_ZENDESK_TOKEN_FILE. To replace the "
+            f"stored one, first run `csa-zendesk auth logout --subdomain {tokens.subdomain}`."
+        )
+
+
+def settings() -> tuple[str, str]:
+    """`(subdomain, client_id)`: the environment's values, else those recorded with the credential.
+
+    Either may be empty. The recorded client id is used only with the Zendesk it belongs
+    to. An unreadable token file counts as no record here; using it still raises.
+    """
+    subdomain = os.environ.get(SUBDOMAIN_ENV, "")
+    client_id = os.environ.get(CLIENT_ID_ENV, "")
+    if subdomain and client_id:
+        return subdomain, client_id
+    try:
+        stored = _store.read()
+    except _store.TokenFileError:
+        stored = None
+    if stored is not None:
+        subdomain = subdomain or stored.subdomain
+        if subdomain.casefold() == stored.subdomain.casefold():
+            client_id = client_id or stored.client_id
+    return subdomain, client_id
+
+
+def tenant() -> str:
+    """The Zendesk subdomain in use, or an empty string when nothing says."""
+    return settings()[0]
 
 
 def refresh(
@@ -297,12 +343,14 @@ def refresh(
     }
     payload = _post(subdomain, body, transport)
     payload.setdefault("refresh_token", tokens.refresh_token)
-    fresh = _to_tokens(payload, tokens.scope.split())
+    fresh = replace(_to_tokens(payload, tokens.scope.split()), subdomain=subdomain, client_id=client_id)
     _store.write(fresh)  # not persisting a refresh means every process refreshes on every start
     return fresh
 
 
-def access_token(*, force: bool = False, transport: httpx.BaseTransport | None = None) -> str:
+def access_token(
+    *, force: bool = False, tenant: str | None = None, transport: httpx.BaseTransport | None = None
+) -> str:
     """A currently-valid access token. THE accessor every caller uses.
 
     Called on every request (`HttpClient`'s `token_provider`), so the healthy
@@ -323,14 +371,17 @@ def access_token(*, force: bool = False, transport: httpx.BaseTransport | None =
     `NotAuthorised`, destroying a valid 90-day refresh credential to learn that
     the retry cannot succeed. Fixed in the final whole-branch review's fix wave;
     see `_connect.py`'s comment at the `on_invalid_token=` call site and TODO.md E12.
+
+    `tenant` is where the caller will send the token. A caller that fixed its host earlier
+    passes it, so a token file since rewritten for another Zendesk is refused, not sent.
     """
-    subdomain = os.environ.get("CSA_ZENDESK_SUBDOMAIN", "")
+    subdomain, client_id = settings()
+    subdomain = tenant or subdomain
     if not subdomain:
         raise NotAuthorised(
             "CSA_ZENDESK_SUBDOMAIN is not set. Set it to the Zendesk subdomain this "
             "server talks to (the 'example' in example.zendesk.com). There is no default."
         )
-    client_id = os.environ.get("CSA_ZENDESK_MCP_SERVER_IDENTIFIER", "")
     if not client_id:
         raise NotAuthorised(
             "CSA_ZENDESK_MCP_SERVER_IDENTIFIER is not set. Register a public OAuth client in "
@@ -343,6 +394,7 @@ def access_token(*, force: bool = False, transport: httpx.BaseTransport | None =
         raise NotAuthorised(
             f"no token file. Call the `authenticate` tool to log in (or, outside a session, run `{login_command()}`)."
         )
+    check_tenant(tokens, subdomain)
     if not force and tokens.expires_at - time.time() > REFRESH_MARGIN_SECONDS:
         return tokens.access_token
     # No CSA_ZENDESK_SCOPES here, deliberately: that variable is login()'s, for

@@ -10,7 +10,7 @@ from csa_zendesk.auth import _store
 
 def test_connect_returns_a_gated_client(monkeypatch):
     monkeypatch.setenv("CSA_ZENDESK_SUBDOMAIN", "example")
-    monkeypatch.setattr(connect_mod.auth, "access_token", lambda: "AT")
+    monkeypatch.setattr(connect_mod.auth, "access_token", lambda **_: "AT")
     client = connect_mod.connect(capabilities=frozenset({"ticket.read"}))
     assert client.policy is not None
     # Policy's real attribute is `capabilities` (policy.py's __slots__), not
@@ -30,7 +30,7 @@ def test_the_bearer_comes_from_the_auth_layer(monkeypatch):
         seen["auth"] = request.headers.get("authorization")
         return httpx.Response(200, json={"ticket": {"id": 1}})
 
-    monkeypatch.setattr(connect_mod.auth, "access_token", lambda: "AT-FROM-AUTH")
+    monkeypatch.setattr(connect_mod.auth, "access_token", lambda **_: "AT-FROM-AUTH")
     client = connect_mod.connect(capabilities=frozenset({"ticket.read"}), transport=httpx.MockTransport(handler))
     client.get_ticket(ticket_id=1)
     assert seen["auth"] == "Bearer AT-FROM-AUTH"
@@ -109,7 +109,7 @@ def test_a_named_profile_resolves_to_its_capabilities(monkeypatch):
     from csa_zendesk import policy
 
     monkeypatch.setenv("CSA_ZENDESK_SUBDOMAIN", "example")
-    monkeypatch.setattr(connect_mod.auth, "access_token", lambda: "AT")
+    monkeypatch.setattr(connect_mod.auth, "access_token", lambda **_: "AT")
     client = connect_mod.connect(profile="readonly")
     assert client.policy is not None
     assert client.policy.capabilities == policy.PROFILES["readonly"]

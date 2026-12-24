@@ -9,13 +9,11 @@ response body instead, and raises `NotAuthenticated` when it looks anonymous.
 
 from __future__ import annotations
 
-import os
-
 import httpx
 
 from .. import exceptions as exc
 from .._signin import login_command
-from ._flow import access_token
+from ._flow import access_token, tenant
 
 __all__ = ["NotAuthenticated", "whoami"]
 
@@ -34,7 +32,7 @@ class NotAuthenticated(exc.ZendeskError):
 def whoami(*, transport: httpx.BaseTransport | None = None) -> dict[str, object]:
     """The identity `access_token()`'s credential actually resolves to.
 
-    Always reads `CSA_ZENDESK_SUBDOMAIN` directly, the same way `access_token()`
+    Always takes the subdomain from `tenant()`, the same way `access_token()`
     does - there is deliberately no `subdomain` parameter to override it with.
     This is public surface (`auth.__all__`) that attaches a live bearer token
     to whatever host it builds; a caller-supplied subdomain interpolated
@@ -65,12 +63,12 @@ def whoami(*, transport: httpx.BaseTransport | None = None) -> dict[str, object]
     successful login; misreporting a 429 here as "not authenticated" would
     report a login that worked as a failure.
     """
-    sub = os.environ.get("CSA_ZENDESK_SUBDOMAIN", "")
+    sub = tenant()
     try:
         with httpx.Client(transport=transport, timeout=30.0) as client:
             response = client.get(
                 f"https://{sub}.zendesk.com/api/v2/users/me.json",
-                headers={"Authorization": f"Bearer {access_token()}", "Accept": "application/json"},
+                headers={"Authorization": f"Bearer {access_token(tenant=sub)}", "Accept": "application/json"},
             )
     except httpx.HTTPError as e:
         kind = type(e).__name__

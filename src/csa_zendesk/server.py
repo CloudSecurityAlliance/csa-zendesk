@@ -938,11 +938,11 @@ def _cmd_describe_configuration() -> str:
     registered = [tool.name for tool in _visible_tools()]
     return json.dumps(
         {
-            "tenant": os.environ.get("CSA_ZENDESK_SUBDOMAIN") or None,
+            "tenant": auth.tenant() or None,
             # Not a secret: a PKCE public client id is sent in the clear in every authorization
             # request. Reported for the same reason the Google servers report their project - it is
             # the one fact that distinguishes two otherwise identical deployments.
-            "oauth_client_id": os.environ.get("CSA_ZENDESK_MCP_SERVER_IDENTIFIER") or None,
+            "oauth_client_id": auth.settings()[1] or None,
             "capabilities_enabled": sorted(active),
             "capabilities_available": sorted(policy.ALL_CAPABILITIES),
             "reach_permitted": reach,
@@ -1201,6 +1201,11 @@ def _cmd_auth_status() -> str:
         if tokens.expires_at - time.time() > 0
         else "The access token has expired and will be refreshed automatically on the next call."
     )
+    try:
+        auth.refuse_other_tenant(auth.tenant())
+    except auth.WrongTenant as e:
+        # Not "unverified": the advice there is to run `authenticate`, which refuses too.
+        return f"NOT usable here: {e} {where} {clock}"
     outcome, why = _verify_credential()
     if outcome == "rejected":
         return (
@@ -1238,7 +1243,7 @@ def _cmd_whoami() -> str:
     """
     identity = auth.whoami()
     parts = [f"{k}: {identity[k]}" for k in ("id", "name", "email", "role") if k in identity]
-    where = os.environ.get("CSA_ZENDESK_SUBDOMAIN", "")
+    where = auth.tenant()
     tenant = f" on {where}.zendesk.com" if where else ""
     return _untrusted.wrap("; ".join(parts), source=f"zendesk-whoami{tenant}")
 

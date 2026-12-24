@@ -42,7 +42,7 @@ def test_write_creates_0600_in_a_0700_directory(monkeypatch, tmp_path):
     assert _privacy.is_private(p.parent) is True
 
 
-def test_the_file_holds_exactly_four_fields(monkeypatch, tmp_path):
+def test_the_file_holds_exactly_these_fields(monkeypatch, tmp_path):
     # ADR-009 said "the refresh token, the access token and its expiry. Nothing
     # else. No ticket data." Task 5 added `scope` (a corrected ADR-009 follows,
     # per its own fix report) - not a credential and not response/ticket data,
@@ -54,7 +54,7 @@ def test_the_file_holds_exactly_four_fields(monkeypatch, tmp_path):
     monkeypatch.setenv("CSA_ZENDESK_TOKEN_FILE", str(tmp_path / "tokens.json"))
     _store.write(_store.Tokens("at", "rt", 1000.0, "read"))
     raw = json.loads(_store.token_path().read_text())
-    assert set(raw) == {"access_token", "refresh_token", "expires_at", "scope"}
+    assert set(raw) == {"access_token", "refresh_token", "expires_at", "scope", "subdomain", "client_id"}
 
 
 @requires_posix_modes
