@@ -170,8 +170,8 @@ def test_every_change_the_document_calls_permanent_is_rated_irreversible(documen
     assert not missed
 
 
-def test_every_change_whose_document_says_it_sends_something_reaches_a_person(documents):
-    """Request fields included: that is where some of them say it."""
+def test_a_change_whose_document_uses_a_known_wording_for_sending_reaches_a_person(documents):
+    """It knows the wordings below, request fields included. A new wording needs adding here."""
     says = re.compile(
         r"\bsends (?:the|a|an|them) [\w ]{0,30}e?-?mail|email notification is sent|sending email notifications"
         r"|invitation is sent"

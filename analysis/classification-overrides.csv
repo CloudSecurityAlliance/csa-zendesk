@@ -52,7 +52,6 @@ PUT,/api/v2/organizations/update_many,,,recoverable-with-effort,,document,the su
 PUT,/api/v2/organizations/{organization_id},,,recoverable-with-effort,,document,overwrites all existing `domain_names` values
 POST,/api/v2/organizations/{organization_id}/merge,,cascade,,,document,"moving all users, tickets, and domain names"
 POST,/api/v2/organizations/{organization_id}/tags,,,recoverable-with-effort,,document,"it replaces the stored tags with nothing, clearing every tag"
-PUT,/api/v2/organizations/{organization_id}/tags,,,recoverable-with-effort,,judgement,"Sets the whole list of tags, so any tag left out is lost."
 POST,/api/v2/problems/autocomplete,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 POST,/api/v2/push_notification_devices/destroy_many,delete,bulk,recoverable-with-effort,,document,Unregisters the mobile devices that are receiving push notifications.
 PUT,/api/v2/queues/{queue_id},,,recoverable-with-effort,,document,is destructive and silent
@@ -82,7 +81,6 @@ PUT,/api/v2/tickets/{ticket_id}/comments/{ticket_comment_id}/redact,,,irreversib
 PUT,/api/v2/tickets/{ticket_id}/mark_as_spam,,cascade,,,document,Mark Ticket as Spam and Suspend Requester
 POST,/api/v2/tickets/{ticket_id}/merge,,cascade,,yes,document,Whether comments in the target ticket are public or private
 POST,/api/v2/tickets/{ticket_id}/tags,,,recoverable-with-effort,,document,"it replaces the stored tags with nothing, clearing every tag"
-PUT,/api/v2/tickets/{ticket_id}/tags,,,recoverable-with-effort,,judgement,"Sets the whole list of tags, so any tag left out is lost."
 POST,/api/v2/triggers/validate,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 PUT,/api/v2/user_fields/{user_field_id},,,irreversible,,document,Options that are not passed will be removed.
 POST,/api/v2/users,,,,yes,document,the user won't receive a verification email
@@ -104,7 +102,6 @@ POST,/api/v2/users/{user_id}/organization_memberships,,cascade,recoverable-with-
 DELETE,/api/v2/users/{user_id}/organization_memberships/{organization_membership_id},,cascade,,,document,schedules a job to unassign all working tickets
 DELETE,/api/v2/users/{user_id}/organizations/{organization_id},,cascade,,,document,schedules a job to unassign all working tickets
 POST,/api/v2/users/{user_id}/tags,,,recoverable-with-effort,,document,"it replaces the stored tags with nothing, clearing every tag"
-PUT,/api/v2/users/{user_id}/tags,,,recoverable-with-effort,,judgement,"Sets the whole list of tags, so any tag left out is lost."
 POST,/api/v2/views/preview,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 POST,/api/v2/views/preview/count,read,,n/a,,judgement,"Sent as a POST, but it only looks something up or checks it. Nothing is saved."
 PUT,/api/v2/views/{view_id},,,recoverable-with-effort,,document,The PUT request replaces all existing conditions.
