@@ -47,7 +47,16 @@ class ZendeskClient:
         # Backend Protocol actually promises instead.
         return cast(Envelope, self._backend.get_ticket(ticket_id=ticket_id))
 
-    def search_tickets(self, *, query: str, page: int = 1, per_page: int = 25) -> Envelope:
+    def search_tickets(
+        self,
+        *,
+        query: str,
+        page: int = 1,
+        per_page: int = 25,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+        brand_id: int | None = None,
+    ) -> Envelope:
         """Search results, as the raw upstream envelope: `{"results": [...], "count": ...}`.
 
         Offset paging only (`page`/`per_page`); Zendesk stops answering past
@@ -56,9 +65,21 @@ class ZendeskClient:
         rather than let an opaque HTTP 422 escape.
         """
         # See get_ticket's comment above on why this needs an explicit cast.
-        return cast(Envelope, self._backend.search_tickets(query=query, page=page, per_page=per_page))
+        return cast(
+            Envelope,
+            self._backend.search_tickets(
+                query=query,
+                page=page,
+                per_page=per_page,
+                sort_by=sort_by,
+                sort_order=sort_order,
+                brand_id=brand_id,
+            ),
+        )
 
-    def list_comments(self, *, ticket_id: int) -> Envelope:
+    def list_comments(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope:
         """A ticket's comments, as the raw upstream envelope: `{"comments": [...]}`.
 
         Each comment's `public` flag is passed through exactly as Zendesk sent
@@ -66,13 +87,17 @@ class ZendeskClient:
         ticket's first comment) - never flattened, since a reader needs to know
         which prior messages actually reached the customer.
 
-        Takes no paging parameter. API-SURFACE.md §5.4g: the endpoint caps at
-        100 comments per page and defaults to oldest-first, so a ticket with
-        more than 100 will have its newest comments missing from this envelope,
-        with nothing in the envelope's shape announcing the gap.
+        At most 100 a page, oldest first unless `newest_first`. When
+        `meta.has_more` is true, pass `meta.after_cursor` as `cursor`, with the
+        same `newest_first`, for the next page.
         """
         # See get_ticket's comment above on why this needs an explicit cast.
-        return cast(Envelope, self._backend.list_comments(ticket_id=ticket_id))
+        return cast(
+            Envelope,
+            self._backend.list_comments(
+                ticket_id=ticket_id, newest_first=newest_first, cursor=cursor, per_page=per_page
+            ),
+        )
 
     def update_ticket(self, *, ticket_id: int, fields: dict[str, Any]) -> Envelope:
         """Edit ticket fields, as the raw upstream envelope: `{"ticket": {...}}`.
@@ -172,6 +197,41 @@ class ZendeskClient:
         """
         # See get_ticket's comment above on why this needs an explicit cast.
         return cast(Envelope, self._backend.delete_upload(token=token))
+
+    def list_ticket_fields(self) -> Envelope:
+        """Every ticket field, inactive ones included: `{"ticket_fields": [...]}`."""
+        return cast(Envelope, self._backend.list_ticket_fields())
+
+    def list_ticket_forms(self) -> Envelope:
+        """The active ticket forms, with the ids of the fields on each: `{"ticket_forms": [...]}`."""
+        return cast(Envelope, self._backend.list_ticket_forms())
+
+    def get_ticket_metrics(self, *, ticket_id: int) -> Envelope:
+        """A ticket's reply, wait and resolution times: `{"ticket_metric": {...}}`."""
+        return cast(Envelope, self._backend.get_ticket_metrics(ticket_id=ticket_id))
+
+    def list_ticket_history(
+        self, *, ticket_id: int, newest_first: bool = False, cursor: str | None = None, per_page: int = 100
+    ) -> Envelope:
+        """Every change to a ticket, from its audits: `{"audits": [...]}`. Paged like `list_comments`."""
+        return cast(
+            Envelope,
+            self._backend.list_ticket_history(
+                ticket_id=ticket_id, newest_first=newest_first, cursor=cursor, per_page=per_page
+            ),
+        )
+
+    def list_groups(self, *, cursor: str | None = None, per_page: int = 100) -> Envelope:
+        """The groups a ticket can be assigned to: `{"groups": [...]}`."""
+        return cast(Envelope, self._backend.list_groups(cursor=cursor, per_page=per_page))
+
+    def list_views(self, *, page: int = 1, per_page: int = 100) -> Envelope:
+        """The active views the signed-in agent can see: `{"views": [...]}`."""
+        return cast(Envelope, self._backend.list_views(page=page, per_page=per_page))
+
+    def list_view_tickets(self, *, view_id: int, cursor: str | None = None, per_page: int = 25) -> Envelope:
+        """The tickets in one view: `{"tickets": [...]}`."""
+        return cast(Envelope, self._backend.list_view_tickets(view_id=view_id, cursor=cursor, per_page=per_page))
 
     def get_attachment(self, *, attachment_id: int) -> Envelope:
         """Read one attachment's metadata, as the raw upstream envelope: `{"attachment": {...}}`.

@@ -124,7 +124,7 @@ class HttpClient:
         # Refuse before the wire: mixing pagination styles returns a plausible 200
         # with the sort silently dropped. Called on every request, not just ones a
         # caller remembered carry params.
-        check_params(params or {})
+        check_params(params or {}, path)
         sendable = {k: v for k, v in (params or {}).items() if v is not None}
         self._validate_path(path)
         response = self._transport.send(

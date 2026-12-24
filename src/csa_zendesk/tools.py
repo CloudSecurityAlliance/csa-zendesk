@@ -283,6 +283,14 @@ TOOLS: dict[str, ToolSpec] = {
     # named by `ticket_id`. See `test_every_gated_backend_method_has_a_tool_spec`
     # in `tests/test_tools.py` for the cross-check that now catches a repeat.
     "list_comments": ToolSpec("ticket.read", subject_var="CSA_ZD_ALLOWLIST_READ"),
+    "list_ticket_fields": ToolSpec("ticket.read"),
+    "list_ticket_forms": ToolSpec("ticket.read"),
+    "get_ticket_metrics": ToolSpec("ticket.read", subject_var="CSA_ZD_ALLOWLIST_READ"),
+    "list_ticket_history": ToolSpec("ticket.read", subject_var="CSA_ZD_ALLOWLIST_READ"),
+    "list_groups": ToolSpec("ticket.read"),
+    "list_views": ToolSpec("ticket.read"),
+    # Unscoped like `search_tickets`, and for the same reason: it names a queue, not a ticket.
+    "list_view_tickets": ToolSpec("ticket.read"),
     "create_ticket": ToolSpec("ticket.write", check=_create_ticket_check),
     "update_ticket": ToolSpec(
         "ticket.write",

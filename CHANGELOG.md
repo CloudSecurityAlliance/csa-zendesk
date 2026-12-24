@@ -15,11 +15,19 @@ a PATCH bump means a fix with no surface change.
 
 ## [Unreleased]
 ### Added
+- **Seven new reads** (#118): `list_ticket_fields` and `list_ticket_forms` say which fields a solve needs and which
+  values each accepts; `list_groups` gives the ids `assign_ticket` takes; `list_ticket_history`, `get_ticket_metrics`,
+  `list_views` and `list_view_tickets`. Searches can be sorted and limited to a brand.
 - **A weekly check of Zendesk's published API documents** (#115): `scripts/api_review.py` and
   `.github/workflows/api-review.yml` compare `specs/` with what Zendesk publishes, and keep one issue open while
   there is something to review.
 
 ### Changed
+- **Ticket answers are shorter and carry no locations** (#49, #50): the MCP server leaves out empty custom fields, their
+  second copy, and the IP address and location Zendesk records for the requester and for whoever runs the server. It
+  counts what it removed. The library still returns everything.
+- **A ticket's newest comments are reachable** (#118): `list_comments` reads newest first when asked, and pages past 100.
+  An incomplete answer now says so and gives the cursor for the rest.
 - **The API snapshots are current as of 2026-12-22** (#115): 948 operations, up from 882. Seven new families are
   scoped, and two of them, which move or clone people's records, are refused outright. No tool changes.
 

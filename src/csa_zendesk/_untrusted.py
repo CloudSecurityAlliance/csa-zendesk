@@ -116,6 +116,7 @@ them in a single pass).
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from .backend import Envelope
@@ -402,3 +403,23 @@ def wrap_search(envelope: Envelope) -> Envelope:
     in practice.
     """
     return _walk_dict(envelope, path="zendesk-search")
+
+
+def wrap_view_tickets(envelope: Envelope) -> Envelope:
+    """Wrap every requester-authored string anywhere in a view's `{"tickets": [...]}` envelope."""
+    return _walk_dict(envelope, path="zendesk-view")
+
+
+def wrap_metrics(envelope: Envelope) -> Envelope:
+    """Wrap a `{"ticket_metric": {...}}` envelope. Numbers and dates today; wrapped all the same."""
+    return _walk_dict(envelope, path="zendesk-metrics")
+
+
+def wrap_block(data: Envelope, *, source: str) -> str:
+    """Wrap a whole answer once, as JSON inside one pair of markers.
+
+    For lists of short administrative text (field names, options, groups), where a pair of
+    markers around every string would be several times the size of the data. The guarantee is
+    the same: `wrap` neutralises the whole block, so nothing inside it can close it.
+    """
+    return wrap(json.dumps(data, ensure_ascii=False), source=source)

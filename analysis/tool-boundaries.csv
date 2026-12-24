@@ -2,6 +2,13 @@ tool,method,path,constraint,effect,reversibility,reach,capability
 get_ticket,GET,/api/v2/tickets/{ticket_id},none,read,n/a,internal,ticket.read
 search_tickets,GET,/api/v2/search,type:ticket composed onto every query,read,n/a,internal,ticket.read
 list_comments,GET,/api/v2/tickets/{ticket_id}/comments,none,read,n/a,internal,ticket.read
+list_ticket_fields,GET,/api/v2/ticket_fields,none,read,n/a,internal,ticket.read
+list_ticket_forms,GET,/api/v2/ticket_forms,none,read,n/a,internal,ticket.read
+get_ticket_metrics,GET,/api/v2/tickets/{ticket_id}/metrics,none,read,n/a,internal,ticket.read
+list_ticket_history,GET,/api/v2/tickets/{ticket_id}/audits,none,read,n/a,internal,ticket.read
+list_groups,GET,/api/v2/groups/assignable,none,read,n/a,internal,ticket.read
+list_views,GET,/api/v2/views/active,none,read,n/a,internal,ticket.read
+list_view_tickets,GET,/api/v2/views/{view_id}/tickets,none,read,n/a,internal,ticket.read
 create_ticket,POST,/api/v2/tickets,no public comment; body must not contain status or custom_status_id / additional_collaborators / email_ccs / followers / collaborator_ids,write,reversible,internal,ticket.write
 update_ticket,PUT,/api/v2/tickets/{ticket_id},allowlist: body may contain ONLY subject / priority / type / tags / custom_fields / ticket_form_id / due_at / external_id / problem_id,write,reversible-to-another-value-not-to-unset (F1: Zendesk refuses to reset priority),internal,ticket.write
 assign_ticket,PUT,/api/v2/tickets/{ticket_id},body may contain only assignee_id or group_id,write,reversible,internal,ticket.write
