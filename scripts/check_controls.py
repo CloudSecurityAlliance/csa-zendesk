@@ -43,9 +43,9 @@ repo access is the one enforced by PyPI and GitHub, not the one asserting it.
 
 Two of the three need none. `GET /repos/{owner}/{repo}/environments` answers unauthenticated
 for a public repo, and PyPI serves the publisher's environment claim in the public PEP 740
-provenance. **Branch protection needs admin rights**: it 401s unauthenticated, and a workflow's
-`GITHUB_TOKEN` cannot read it either — there is no `administration` permission to grant it. So
-in CI that one reports UNVERIFIABLE unless an optional read-only token is supplied.
+provenance. **The full branch protection settings need admin rights**, which a workflow's
+`GITHUB_TOKEN` can't be given. Without them this reads the branch's public summary (the required
+checks, and whether they bind administrators) and says which settings it could not see.
 
     python scripts/check_controls.py [--strict] [--repo owner/name]
 
@@ -204,14 +204,23 @@ def check_branch_protection(repo: str, token: str | None = None, *, branch: str 
     """
     name = f"branch protection on `{branch}` requires status checks"
     status, data = get(f"https://api.github.com/repos/{repo}/branches/{branch}/protection", token)
+    unseen = ""
     if status in (401, 403):
-        return Result(
-            name,
-            UNVERIFIABLE,
-            f"needs admin rights (HTTP {status}). A workflow's GITHUB_TOKEN cannot "
-            f"read this - there is no `administration` permission to grant it. "
-            f"Supply a read-only token with administration:read, or run locally.",
-        )
+        # The full settings need admin rights, which a workflow's token can't be given. The
+        # branch's public summary has the part that matters most: the required checks, and
+        # whether they bind administrators.
+        status, public = get(f"https://api.github.com/repos/{repo}/branches/{branch}", token)
+        if status != 200 or not isinstance(public, dict):
+            return Result(name, UNVERIFIABLE, f"could not read the branch (HTTP {status}).")
+        if not public.get("protected"):
+            status = 404
+        else:
+            summary = (public.get("protection") or {}).get("required_status_checks") or {}
+            data = {
+                "required_status_checks": summary,
+                "enforce_admins": {"enabled": summary.get("enforcement_level") == "everyone"},
+            }
+            unseen = " NOT CHECKED, it needs admin rights: whether force pushes and deletion are blocked."
     if status == 404:
         return Result(
             name,
@@ -234,9 +243,22 @@ def check_branch_protection(repo: str, token: str | None = None, *, branch: str 
         problems.append("force pushes allowed")
     if (data.get("allow_deletions") or {}).get("enabled"):
         problems.append("branch deletion allowed")
+    # A required check that nothing reports is a stale name (#102): counting them hid four.
+    unread = ""
+    status, runs = get(f"https://api.github.com/repos/{repo}/commits/{branch}/check-runs?per_page=100", token)
+    if status != 200 or not isinstance(runs, dict) or not runs.get("check_runs"):
+        unread = f"could not read which checks report on `{branch}` (HTTP {status})."
+    elif runs.get("total_count", 0) > len(runs["check_runs"]):
+        unread = f"`{branch}` has more check runs than one page holds, so a missing name proves nothing."
+    else:
+        reported = {run["name"] for run in runs["check_runs"]}
+        problems += [f"required check {c!r} never reported on `{branch}`" for c in checks if c not in reported]
     if problems:
         return Result(name, VIOLATED, f"{'; '.join(problems)}. Required checks: {checks}.")
-    return Result(name, OK, f"{len(checks)} required checks, enforced for admins, no force pushes or deletions.")
+    if unread:
+        return Result(name, UNVERIFIABLE, unread)
+    blocked = "" if "force pushes" in unseen else ", no force pushes or deletions"
+    return Result(name, OK, f"{len(checks)} required checks, enforced for admins{blocked}.{unseen}")
 
 
 def main() -> int:

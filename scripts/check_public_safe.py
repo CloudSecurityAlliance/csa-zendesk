@@ -157,6 +157,21 @@ def self_test() -> None:
     forbidden_path = "CINO-" + "Projects/projects/csa-zendesk"
     assert hits("CINO project-record path", "github:org/" + forbidden_path)
 
+    # One made-up failing example per rule, and a check that no rule is without one (#122).
+    failing = {
+        "email address": "someone" + "@" + "madeup-company.com",
+        "real Zendesk subdomain": "madeup-company" + ".zendesk.com",
+        "tenant object count": "412" + " macros",
+        "tenant volume figure": "48,213" + " tickets",
+        "real ticket id": "ticket " + "#123456",
+        "agent-workspace URL": "/agent" + "/tickets/123456",
+        "CSA-internal Airtable id": "app0123456789ABCD",
+        "CINO project-record path": forbidden_path,
+    }
+    assert set(failing) == set(STRUCTURAL), f"rules without an example: {set(STRUCTURAL) ^ set(failing)}"
+    for label, text in failing.items():
+        assert hits(label, text), f"the rule {label!r} no longer matches its example"
+
     # And what must NOT fire. `recordCustomEvent` is the measured one: 17 characters,
     # `rec` + 14, no digit, 15 occurrences in a sibling repo's minified vendor docs.
     for benign in ("recordCustomEvent", "application", "reconfiguration",

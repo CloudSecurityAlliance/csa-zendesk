@@ -33,6 +33,8 @@ a PATCH bump means a fix with no surface change.
 ### Fixed
 - **A second terminal can use the stored sign-in without any settings** (#78): the subdomain and client id are read from
   the token file when neither an option nor a variable gives them. The variables still win.
+- **Documents that had fallen behind the code** (#41, #97, #98, #99, #100): the README's status, SECURITY.md's known gaps,
+  and why customer-reaching tools are absent rather than refusing. SECURITY.md also says why there are no CVE IDs yet.
 - **The risk ratings of Zendesk's operations now follow Zendesk's documents** (#116). Permanent changes such as redacting a
   comment or deleting a user were rated as undoable. Marking many tickets as spam, which suspends their requesters, was
   cleared to be built although the single form was refused; now both are refused. No tool used these ratings.

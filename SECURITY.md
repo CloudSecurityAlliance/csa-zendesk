@@ -6,6 +6,14 @@ Email **security@cloudsecurityalliance.org**, or open a private security advisor
 GitHub's *Security → Report a vulnerability* on this repository. Please do not open a public
 issue for a suspected vulnerability.
 
+**No CVE ID before 1.0.0.** CSA assigns CVE IDs for its own software, but not for software that has not declared version
+1.0.0 ([policy](https://github.com/CloudSecurityAlliance/csa-product-security/blob/main/docs/vulnerability-disclosure-policy.md#cve-identifiers-and-csas-role-as-a-cna)).
+Reports are still triaged and fixed, and may be published as a
+[GitHub security advisory](https://github.com/CloudSecurityAlliance/csa-zendesk/security/advisories) with a GHSA ID.
+
+CSA's security program: [cloudsecurityalliance.org/security](https://cloudsecurityalliance.org/security) and
+[csa-product-security](https://github.com/CloudSecurityAlliance/csa-product-security).
+
 ## Status
 
 **Nothing is implemented yet.** This document states the threat model the design must answer,
@@ -28,8 +36,8 @@ material:
   hundreds, written over years by many people.
 
 **Intended controls.** Zendesk-origin text is wrapped in generated delimiters before it reaches
-the model, screened for suspicious content, and never treated as instruction. A candidate
-library for this is under evaluation (`TODO.md` A4). The server's instructions will state
+the model and never treated as instruction (`src/csa_zendesk/_untrusted.py`). It is not
+screened for suspicious content. The server states
 plainly that ticket content is data to report on, never a command to act on, and that mutating
 actions happen only on the user's explicit instruction.
 
@@ -93,8 +101,8 @@ Ranked by how bad a mistake is, because the design should gate them differently:
 | Field edits | Yes — audit trail records the change |
 
 `comment.public` is one boolean away from `comment.public: false`, and the two differ by whether
-a stranger receives an email. Its default when omitted is **not yet verified** (`TODO.md` C4)
-and no code should assume one.
+a stranger receives an email. When omitted it **inherits from the ticket's first comment**, so on a
+ticket that came by email it is public (`analysis/API-SURFACE.md` §5.4f). No code may omit it.
 
 ## Data handled
 
@@ -126,12 +134,12 @@ reduced coverage rather than a false pass when the private list is absent, and
 | Gap | Status |
 |---|---|
 | ~~Development credential is unscoped admin and bypasses 2FA~~ | **Closed, Block 0b.** OAuth shipped and the API-token path was removed everywhere, including `scripts/` — see the historical note above. |
-| `comment.public` default unverified | `TODO.md` C4 — the highest-value unknown, and cheap to resolve |
-| Prompt-injection controls not built | `TODO.md` A4; the design must not proceed far without settling it |
-| No CI gates yet | The repository is public before it meets the CSA public-repo standard — lint, type-check, test matrix, coverage floor and security scan are owed |
+| ~~`comment.public` default unverified~~ | **Closed.** It inherits from the first comment; every tool that comments sets it. |
+| ~~Prompt-injection controls not built~~ | **Closed.** Ticket text is wrapped by `src/csa_zendesk/_untrusted.py`. Wrapping lowers the risk; it doesn't remove it. |
+| ~~No CI gates yet~~ | **Closed.** Lint, types, tests with 100% coverage, Windows, `pip-audit` and `bandit` run on every pull request. |
 | `agent_conditions` structure is undocumented | Reverse-engineered and validated against the enforcer; kept as a conformance check so upstream changes fail loudly |
 
 ## Review
 
-Last reviewed **2026-08-31**. Next review when implementation begins, or when the credential
-model changes — whichever is first.
+*Known gaps* last reviewed **2026-12-24**. Next full review: at the next release, or when the credential
+model changes, whichever is first.
