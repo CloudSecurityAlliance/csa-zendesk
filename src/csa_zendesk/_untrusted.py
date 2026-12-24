@@ -61,7 +61,7 @@ normalisation downstream of `wrap()` inherits this boundary and needs to
 normalise BEFORE wrapping, not after.
 
 **Wrapping is not idempotent, and a genuine double-wrap now refuses rather than
-silently mis-wrapping.** Calling `wrap()` (directly or via `wrap_*`) on text
+silently mis-wrapping.** Calling `wrap()` on text
 that already has the exact SHAPE of one of its own envelopes - starts with
 `MARKER_OPEN`, ends with `MARKER_CLOSE` - raises `ValueError` instead of
 neutralising the first pass's own markers and enclosing the mess in a new
@@ -255,8 +255,8 @@ def wrap(text: str, *, source: str) -> str:
     which would otherwise be indistinguishable from one. `note_on_change=False`
     (set by `_walk_dict` for keys in `_MARKUP_KEYS`, e.g. `html_body`) suppresses
     that note without suppressing neutralisation itself: a key EXPECTED to carry
-    markup changes often enough in routine use (measured: 5 of 10 ordinary shapes,
-    driven by Markdown's own `>` blockquote syntax) that letting the note fire
+    markup changes often in routine use, because Markdown's own blockquotes start with
+    `>`, so that letting the note fire
     on every occurrence would bury the signal exactly where an injection attempt
     would arrive - see `_MARKUP_KEYS`'s own comment for why this is a key-based
     allowlist rather than a second content-pattern detector.

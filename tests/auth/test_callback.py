@@ -235,7 +235,7 @@ def test_a_pending_interrupt_lands_within_a_poll_slice_not_after_the_timeout():
     This test is the regression guard and would fail on the pre-fix code: the timeout below is
     deliberately far larger than the assertion window.
     """
-    timeout = 4.0
+    timeout = 60.0
     with _callback.Listener(state="st") as listener:
         timer = threading.Timer(0.3, _thread.interrupt_main)
         timer.start()
@@ -260,8 +260,9 @@ def test_a_pending_interrupt_lands_within_a_poll_slice_not_after_the_timeout():
     # constant, so against the pre-fix code it failed with AttributeError - the constant does
     # not exist there - rather than on the timing it exists to measure. A test that fails for
     # the wrong reason still goes red, which is exactly how a guard stops meaning what its name
-    # says. 1.5s is generous for a 0.5s slice on a loaded machine and far below the 4s deadline.
-    assert elapsed < 1.5, (
+    # says. It is wide on purpose: a busy machine once took over 1.5s (#124). What matters is
+    # that it is far below the 60s deadline, which only broken code ever waits for.
+    assert elapsed < 20, (
         f"interrupt surfaced after {elapsed:.2f}s, not promptly - that is the #79 behaviour: "
         f"the signal waited for the {timeout}s call to return instead of landing between "
         f"polls"

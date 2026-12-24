@@ -39,6 +39,10 @@ gh api -X PUT repos/CloudSecurityAlliance/csa-zendesk/branches/main/protection/r
   -f strict=true -f 'contexts[]=lint' -f 'contexts[]=test' -f 'contexts[]=gates'
 ```
 
+*(Updated 2026-12-24, #102: the live setting is the right one, not this command. It requires `lint`, `gates`, `security`,
+`test (3.14)` and `the suite on Windows`, with `strict` off so that a pull request needn't be rebased before each merge.
+`scripts/check_controls.py` compares those names with the checks that really report.)*
+
 Note `test` is a matrix job (Python 3.10–3.13 when this was written; one row, 3.14, since the
 floor moved to `>=3.14`), so confirm whether the reported contexts are one name or several
 before setting them; require all of whatever it reports.

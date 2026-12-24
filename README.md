@@ -5,39 +5,19 @@ coverage**.
 
 Not affiliated with or endorsed by Zendesk. Zendesk is a trademark of its owner.
 
-> **Status: Block 0 (foundations), Block 0b (OAuth), Block 0e (a read-only MCP server) and
-> Block 1 (the write surface and attachments) are complete.** `src/` holds the typed error
-> hierarchy, the error parser, the pagination guard, a transport with OAuth end to end
-> (`connect()`), the `Backend` seam with an offline `FakeBackend`, the fail-closed capability
-> policy, and a thin `ZendeskClient`.
+> **Status: working, before 1.0.0.** The server reads and searches tickets, adds internal notes, updates, assigns and
+> solves tickets, handles attachments, and signs in and out. [`CHANGELOG.md`](CHANGELOG.md) says what changed, and
+> `server.TOOLS` in the code is the list of what exists.
 >
-> **What exists: `csa-zendesk-mcp`, a stdio MCP server at rung E2** — "work tickets for real:
-> + note, write" — see [Using the MCP server](#using-the-mcp-server) below. Ten tools:
-> four reads (`get_ticket`, `search_tickets`, `list_comments`, `get_attachment`), six writes
-> (`update_ticket`, `assign_ticket`, `add_internal_note`, `solve_ticket`, `upload_file`,
-> `delete_upload`), plus three auth-lifecycle tools (`authenticate`, `auth_status`, `logout`)
-> that sit outside the capability model by design (ADR-017) so a user never has to leave the
-> session to sign in or out. `reply_publicly`, `merge_tickets` and `close_ticket` are
-> deliberately **not** registered — see "What does not exist" below.
+> **Tried against a live Zendesk:** reading tickets and comments, search, internal notes, field updates, assignment and
+> attachments. Solving was tried once, and that Zendesk refused it because a required field was empty. The dated results
+> are in [`experiments/`](experiments/).
 >
-> **What has not been verified: any write, against a live ticket.** The read path — OAuth,
-> the MCP handshake, the allowlist failing closed, ticket text wrapped as untrusted data — was
-> confirmed live against the real Zendesk tenant on 2026-09-21, from a separate, unmodified
-> clone at `0.1.0`. **No tool in the write surface (`update_ticket`, `assign_ticket`,
-> `add_internal_note`, `solve_ticket`, `upload_file`, `delete_upload`) has been exercised
-> against live Zendesk — Block 1 was built and reviewed entirely offline, against `FakeBackend`
-> and mocked transports.** The live end-to-end write walkthrough is `TODO.md` F1 and happens
-> after this branch merges, with a human present; do not read "Block 1 is complete" as "Block 1
-> is live-verified" — they are separate claims.
+> **Off unless you turn it on:** `reply_publicly` emails the customer. It isn't there at all unless
+> `CSA_ZD_ALLOW_REACH=true`.
 >
-> **What does not exist: reach, admin, and the rest of the B1–B5 track.** `reply_publicly`
-> (public reply) and `merge_tickets` both email a requester and are held for rung E5
-> (`CSA_ZD_ALLOW_REACH`); `close_ticket` is terminal (`analysis/API-SURFACE.md` §5.4d — Zendesk
-> accepts `status: "closed"` and never lets it change again) and is held back deliberately, not
-> because it is unbuilt. No admin capability (`ADMIN_READ`/`ADMIN_WRITE`) is granted. Of the 54
-> tools in the whole-project design, ten are built; the rest is still to come. Do not describe
-> any tool beyond those ten as working: the Scope table below is the coverage target this
-> project is building toward, not the built surface.
+> **Not built:** merging and closing tickets, administration, and most of the coverage target below. The Scope table is
+> what the project is aiming for, not what it does today.
 
 ## Scope
 

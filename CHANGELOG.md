@@ -24,6 +24,8 @@ a PATCH bump means a fix with no surface change.
   scoped, and two of them, which move or clone people's records, are refused outright. No tool changes.
 
 ### Fixed
+- **Documents that had fallen behind the code** (#41, #97, #98, #99, #100): the README's status, SECURITY.md's known gaps,
+  and why customer-reaching tools are absent rather than refusing. SECURITY.md also says why there are no CVE IDs yet.
 - **The risk ratings of Zendesk's operations now follow Zendesk's documents** (#116). Permanent changes such as redacting a
   comment or deleting a user were rated as undoable. Marking many tickets as spam, which suspends their requesters, was
   cleared to be built although the single form was refused; now both are refused. No tool used these ratings.

@@ -462,7 +462,7 @@ not been measured against a live tenant with more than 100 comments on one ticke
 nothing here depends on a fact the docs could get wrong, only on the documented cap and sort
 order both holding as written.
 
-### 5.5 Errors arrive in three incompatible envelopes
+### 5.5 Errors arrive in four incompatible envelopes
 
 ```
 {"error": {"title": "Forbidden", "message": "..."}}          object
