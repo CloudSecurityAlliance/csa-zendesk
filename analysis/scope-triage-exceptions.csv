@@ -9,3 +9,11 @@ DELETE,/api/v2/suspended_tickets/{id},never,Permanently destroys a suspended tic
 DELETE,/api/v2/suspended_tickets/destroy_many,never,Bulk form of the above.
 POST,/api/v2/users/{user_id}/suspension,never,Suspends a person. Punitive and it reaches a real person, like mark_as_spam.
 PUT,/api/v2/users/{user_id}/suspension,never,Changes which channels a person is suspended from. Same as above.
+PUT,/api/v2/tickets/mark_many_as_spam,never,Bulk form of mark_as_spam: suspends up to 100 requesters.
+DELETE,/api/v2/users/{user_id},later,Deleted users are not recoverable. Needs its own decision and capability first.
+DELETE,/api/v2/users/destroy_many,later,Bulk form of the above.
+PUT,/api/v2/tickets/{ticket_id}/comments/{ticket_comment_id}/redact,later,Permanent. Useful for removing personal data; needs its own decision and capability first.
+PUT,/api/v2/tickets/{ticket_id}/comments/{comment_id}/attachments/{attachment_id}/redact,later,Same as redacting a comment.
+PUT,/api/v2/comment_redactions/{ticket_comment_id},later,Same as redacting a comment.
+PUT,/api/v2/chat_redactions/{ticket_id},later,Same as redacting a comment.
+PUT,/api/v2/chat_file_redactions/{ticket_id},later,Same as redacting a comment.
