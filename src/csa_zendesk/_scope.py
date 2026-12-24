@@ -20,13 +20,20 @@ from empty, because one is a deliberate decision and the other is a typo.
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 from dataclasses import dataclass
+from typing import Any
 
 from . import exceptions as exc
 
 _ID = re.compile(r"^[0-9]+$")
+
+#: The one list these rules are read from: they name tickets by who holds them, for writes (#82).
+WRITE = "CSA_ZD_ALLOWLIST_WRITE"
+ASSIGNED_ME, GROUP_MINE, HANDOFF = "assigned:me", "group:mine", "handoff"
+_RULE = re.compile(rf"^(?:{ASSIGNED_ME}|{GROUP_MINE}|{HANDOFF}|group:[0-9]+)$")
 
 
 class AllowlistError(exc.ZendeskError):
@@ -37,6 +44,7 @@ class AllowlistError(exc.ZendeskError):
 class Listing:
     all_subjects: bool
     ids: frozenset[str] = frozenset()
+    rules: frozenset[str] = frozenset()
 
 
 def read_listing(var: str) -> Listing:
@@ -44,20 +52,115 @@ def read_listing(var: str) -> Listing:
     if raw.strip() == "*":
         return Listing(all_subjects=True)
     ids: set[str] = set()
+    rules: set[str] = set()
     for line in raw.splitlines():
         line = re.sub(r"(^|\s)#.*$", "", line).strip()
         for piece in (p.strip() for p in line.split(",")):
             if not piece:
                 continue
+            if _RULE.match(piece):
+                if var != WRITE:
+                    raise AllowlistError(
+                        f"{var}: {piece!r} works only in {WRITE}. Nothing is permitted while this value is unusable."
+                    )
+                rules.add(piece)
+                continue
             if not _ID.match(piece):
                 raise AllowlistError(
                     f"{var}: {piece!r} is not a numeric id. Entries are Zendesk ids, one per line "
-                    f"or comma-separated, with `#` starting a comment. Nothing is permitted while "
-                    f"this value is unusable."
+                    f"or comma-separated, with `#` starting a comment. {WRITE} also takes {ASSIGNED_ME}, "
+                    f"{GROUP_MINE}, group:<id> and {HANDOFF}. Nothing is permitted while this value is unusable."
                 )
             ids.add(piece)
-    return Listing(all_subjects=False, ids=frozenset(ids))
+    return Listing(all_subjects=False, ids=frozenset(ids), rules=frozenset(rules))
 
 
 def permits(listing: Listing, subject: str) -> bool:
     return listing.all_subjects or subject in listing.ids
+
+
+#: A group that is on no list: what a ticket's group is when Zendesk, not the call, will decide it.
+_UNKNOWN = -1
+
+
+class _Actor:
+    """Who is signed in and which groups they are in, asked of Zendesk at most once per write."""
+
+    def __init__(self, backend: Any) -> None:
+        self._backend = backend
+
+    @functools.cached_property
+    def id(self) -> int:
+        me = self._backend._my_id()
+        if not isinstance(me, int):
+            # Zendesk answers `id: null` to a caller it doesn't know, and an unassigned ticket's
+            # assignee is null too: compared directly, every unassigned ticket would be "mine".
+            raise exc.PolicyError(
+                f"{WRITE} names tickets by who holds them, and Zendesk did not say who is signed in, so "
+                f"nothing was written."
+            )
+        return me
+
+    @functools.cached_property
+    def groups(self) -> frozenset[int]:
+        return frozenset(self._backend._group_ids(self.id))
+
+
+def _holds(rules: frozenset[str], assignee: Any, group: Any, actor: _Actor) -> bool:
+    return (
+        f"group:{group}" in rules
+        or (ASSIGNED_ME in rules and assignee == actor.id)
+        or (GROUP_MINE in rules and group in actor.groups)
+    )
+
+
+def _after(assignee: Any, group: Any, change: dict[str, Any], actor: _Actor) -> tuple[Any, Any]:
+    """Who would hold the ticket after this assignment, as far as the call alone decides it.
+
+    Zendesk keeps an assignee inside the ticket's group: it moves the ticket to the group of a new
+    assignee who isn't in it, and may drop an assignee who isn't in a new group. Where that could
+    happen the answer is `_UNKNOWN`, which is in nobody's scope.
+    """
+    new_group, new_assignee = change.get("group_id"), change.get("assignee_id")
+    if change.get("unassign"):
+        return None, group if new_group is None else new_group
+    if new_assignee is not None:
+        if new_group is None:
+            stays = new_assignee == assignee or (new_assignee == actor.id and group in actor.groups)
+            return new_assignee, group if stays else _UNKNOWN
+        return new_assignee, new_group
+    if new_group is None or new_group == group:
+        return assignee, group
+    return assignee if assignee == actor.id and new_group in actor.groups else _UNKNOWN, new_group
+
+
+def permitted_as_of(tool: str, listing: Listing, backend: Any, kwargs: dict[str, Any]) -> str:
+    """Refuse, or return the ticket's `updated_at`: the write is allowed only while it still matches."""
+    ticket_id = kwargs["ticket_id"]
+    if not hasattr(backend, "_only_if_unchanged"):
+        raise exc.PolicyError(
+            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} names tickets by who holds them, and "
+            f"this backend can't check that."
+        )
+    ticket = backend.get_ticket(ticket_id=ticket_id).get("ticket") or {}
+    assignee, group, stamp = ticket.get("assignee_id"), ticket.get("group_id"), ticket.get("updated_at")
+    actor = _Actor(backend)
+    rules = ", ".join(sorted(listing.rules))
+    if not _holds(listing.rules, assignee, group, actor):
+        raise exc.PolicyError(
+            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} permits {rules}, and this ticket's "
+            f"assignee is {assignee or 'nobody'} and its group is {group or 'none'}."
+        )
+    if tool == "assign_ticket" and HANDOFF not in listing.rules:
+        if not _holds(listing.rules, *_after(assignee, group, kwargs, actor), actor):
+            raise exc.PolicyError(
+                f"`{tool}` would, or could, move the ticket {ticket_id} out of what {WRITE} permits ({rules}), "
+                f"where this server could no longer change it. Name a `group_id` that is permitted, or have the "
+                f"operator add `{HANDOFF}` to {WRITE}."
+            )
+    if not isinstance(stamp, str) or not stamp:
+        raise exc.PolicyError(
+            f"`{tool}` was refused: Zendesk gave no `updated_at` for the ticket {ticket_id}, so the write could "
+            f"not be made conditional on the ticket staying as it was checked."
+        )
+    return stamp

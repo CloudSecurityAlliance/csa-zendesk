@@ -483,6 +483,38 @@ class ApiBackend:
 
     def __init__(self, http: HttpClient) -> None:
         self._http = http
+        self._unchanged_since: str | None = None
+
+    def _my_id(self) -> Any:
+        return (self._http.get("/api/v2/users/me").get("user") or {}).get("id")
+
+    def _group_ids(self, user_id: int) -> list[Any]:
+        """Every group this person is in. By number: `/users/me/group_memberships` answers 400."""
+        found: list[Any] = []
+        params: dict[str, Any] = {"page[size]": 100}
+        while True:
+            page = self._http.get(f"/api/v2/users/{user_id}/group_memberships", params=params)
+            found += [m.get("group_id") for m in page.get("group_memberships") or []]
+            meta = page.get("meta") or {}
+            if not meta.get("has_more") or meta.get("after_cursor") in (None, params.get("page[after]")):
+                return found
+            params["page[after]"] = meta["after_cursor"]
+
+    def _only_if_unchanged(self, since: str) -> ApiBackend:
+        """This backend, with every ticket write refused by Zendesk if the ticket changed after `since`."""
+        guarded = copy.copy(self)
+        guarded._unchanged_since = since
+        return guarded
+
+    def _put_ticket(self, ticket_id: int, ticket: dict[str, Any], *, idempotent: bool = True) -> Envelope:
+        if self._unchanged_since is not None:
+            ticket = {**ticket, "safe_update": True, "updated_stamp": self._unchanged_since}
+        return self._http.request(
+            "PUT",
+            f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}",
+            json={"ticket": ticket},
+            idempotent=idempotent,
+        )
 
     def get_ticket(self, *, ticket_id: int) -> Envelope:
         # analysis/operation-inventory.csv row: ticketing,Tickets,GET,
@@ -595,11 +627,7 @@ class ApiBackend:
         # converted here exactly as it is on every read path. `_defang_bodies`
         # walks the whole envelope, so it finds `audit.events[].html_body` without
         # this method needing to know that shape specifically.
-        return _defang_bodies(
-            self._http.request(
-                "PUT", f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}", json={"ticket": fields}
-            )
-        )
+        return _defang_bodies(self._put_ticket(ticket_id, fields))
 
     def assign_ticket(
         self, *, ticket_id: int, assignee_id: int | None = None, group_id: int | None = None, unassign: bool = False
@@ -635,11 +663,7 @@ class ApiBackend:
             fields["group_id"] = group_id
         # Important 1 (final whole-branch review): same TicketUpdateResponse shape
         # and same trigger/automation-authored html_body risk as update_ticket above.
-        return _defang_bodies(
-            self._http.request(
-                "PUT", f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}", json={"ticket": fields}
-            )
-        )
+        return _defang_bodies(self._put_ticket(ticket_id, fields))
 
     def add_internal_note(self, *, ticket_id: int, body: str, uploads: list[str] | None = None) -> Envelope:
         # Same operation and path as update_ticket/assign_ticket -
@@ -690,10 +714,9 @@ class ApiBackend:
         # trigger/automation firing on the same update could add another. Both
         # must be converted before they leave this method.
         return _defang_bodies(
-            self._http.request(
-                "PUT",
-                f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}",
-                json={"ticket": {"comment": comment}},
+            self._put_ticket(
+                ticket_id,
+                {"comment": comment},
                 idempotent=False,
             )
         )
@@ -728,10 +751,9 @@ class ApiBackend:
         if uploads:
             comment["uploads"] = uploads
         return _defang_bodies(
-            self._http.request(
-                "PUT",
-                f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}",
-                json={"ticket": {"comment": comment}},
+            self._put_ticket(
+                ticket_id,
+                {"comment": comment},
                 # idempotent=False for the same reason as a note, with more at
                 # stake: a replay appends a SECOND comment, and this one emails
                 # a customer twice.
@@ -762,18 +784,12 @@ class ApiBackend:
         # update a trigger fires on.
         try:
             return _defang_bodies(
-                self._http.request(
-                    "PUT",
-                    f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}",
+                self._put_ticket(
+                    ticket_id,
                     # Spread AFTER the forced status so a caller-supplied key
                     # could never overwrite it, and `custom_fields` is the only
                     # thing that can be added at all.
-                    json={
-                        "ticket": {
-                            "status": "solved",
-                            **({"custom_fields": custom_fields} if custom_fields else {}),
-                        }
-                    },
+                    {"status": "solved", **({"custom_fields": custom_fields} if custom_fields else {})},
                 )
             )
         except exc.ValidationError as e:

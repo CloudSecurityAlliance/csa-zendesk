@@ -1043,13 +1043,17 @@ def _describe_listing(var: str) -> dict[str, object]:
             "ids": [],
             "detail": "every ticket this credential can already reach",
         }
+    named = [f"{len(listing.ids)} listed id(s)"] if listing.ids else []
+    if listing.rules - {_scope.HANDOFF}:
+        # Not resolved here: this answers without calling Zendesk, and each write asks afresh anyway.
+        named.append("tickets matching the rules, checked against the live ticket at each write")
+    detail = " and ".join(named) or f"nothing is permitted; {var} names no ticket"
     return {
         "variable": var,
         "all_subjects": False,
         "ids": sorted(listing.ids),
-        "detail": (
-            f"{len(listing.ids)} listed id(s)" if listing.ids else f"nothing is permitted; {var} is unset or empty"
-        ),
+        "rules": sorted(listing.rules),
+        "detail": detail,
     }
 
 
