@@ -141,7 +141,7 @@ def test_a_dangling_symlink_names_the_full_command(configured, monkeypatch, tmp_
     [(401, {}), (200, {"user": {"id": None, "name": "Anonymous user"}})],
 )
 def test_whoami_refusals_name_the_full_command(configured, monkeypatch, status, body):
-    monkeypatch.setattr(whoami_module, "access_token", lambda: "AT")
+    monkeypatch.setattr(whoami_module, "access_token", lambda **_: "AT")
     transport = httpx.MockTransport(lambda request: httpx.Response(status, json=body))
     with pytest.raises(auth.NotAuthenticated, match=WANT):
         whoami_module.whoami(transport=transport)

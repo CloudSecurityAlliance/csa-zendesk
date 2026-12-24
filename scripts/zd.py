@@ -41,7 +41,11 @@ def authorize(req: urllib.request.Request) -> None:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
     from csa_zendesk.auth import access_token
 
-    req.add_header("Authorization", f"Bearer {access_token()}")
+    if (req.type, req.host) != ("https", f"{_require_subdomain()}.zendesk.com"):
+        raise SystemExit(f"refusing to send a credential to {req.type}://{req.host}")
+
+    # Unredirected: urllib would otherwise carry the header to wherever a redirect points.
+    req.add_unredirected_header("Authorization", f"Bearer {access_token(tenant=SUB)}")
     req.add_header("Accept", "application/json")
 
 

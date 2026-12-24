@@ -17,7 +17,7 @@ import tempfile
 from dataclasses import dataclass
 
 from .. import exceptions as exc
-from .._signin import login_command
+from .._signin import is_subdomain, login_command
 from . import _privacy
 
 
@@ -39,6 +39,11 @@ class Tokens:
     #: time*, which is empty by default - i.e. no check at all. See Task 5's
     #: fix report for the incident this closes.
     scope: str
+    #: Which Zendesk this credential was issued by, and to which OAuth client (#63, #78).
+    #: Neither is a secret. Empty means the file predates the record; the next refresh
+    #: fills it in. `_flow.access_token` refuses to send the credential anywhere else.
+    subdomain: str = ""
+    client_id: str = ""
 
     def __repr__(self) -> str:  # never let a credential reach a log line
         return f"Tokens(expires_at={self.expires_at!r}, scope={self.scope!r}, credentials=<redacted>)"
@@ -145,6 +150,8 @@ def write(tokens: Tokens) -> None:
                     "refresh_token": tokens.refresh_token,
                     "expires_at": tokens.expires_at,
                     "scope": tokens.scope,
+                    "subdomain": tokens.subdomain,
+                    "client_id": tokens.client_id,
                 },
                 fh,
             )
@@ -209,11 +216,17 @@ def read() -> Tokens | None:
         # field, rather than silently treated as "no scope" - an empty grant is
         # exactly the value that would make refresh's scope-narrowing check
         # vacuous again, which is the defect this field exists to close.
+        subdomain = raw.get("subdomain", "")
+        if subdomain != "" and not is_subdomain(subdomain):
+            # It becomes part of the host a credential is sent to.
+            raise ValueError("the recorded subdomain is not a subdomain")
         return Tokens(
             access_token=raw["access_token"],
             refresh_token=raw["refresh_token"],
             expires_at=float(raw["expires_at"]),
             scope=raw["scope"],
+            subdomain=subdomain,
+            client_id=str(raw.get("client_id", "")),
         )
     except (ValueError, KeyError, TypeError, OSError) as e:
         raise TokenFileError(

@@ -19,8 +19,6 @@ implementation module behind a public surface (`_http.py`, `_errors.py`,
 
 from __future__ import annotations
 
-import os
-
 import httpx
 
 from . import auth
@@ -64,7 +62,7 @@ def connect(
             "There is no default policy - a caller must say what authority to grant."
         )
 
-    subdomain = os.environ.get("CSA_ZENDESK_SUBDOMAIN", "")
+    subdomain = auth.tenant()
     if not subdomain:
         # HttpClient's own constructor would refuse an empty subdomain too, but
         # with a bare ValueError - and reading it here, before HttpClient is
@@ -98,11 +96,11 @@ def connect(
         `token_provider()` call picks the fresh access token straight back up
         from that file.
         """
-        auth.access_token(force=True, transport=transport)
+        auth.access_token(force=True, tenant=subdomain, transport=transport)
 
     http = HttpClient(
         subdomain=subdomain,
-        token_provider=auth.access_token,
+        token_provider=lambda: auth.access_token(tenant=subdomain),
         on_invalid_token=_force_fresh_token,
         transport=transport,
     )
