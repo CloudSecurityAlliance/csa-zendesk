@@ -28,8 +28,10 @@ import http.server
 import os
 import socket
 import sys
+import threading
 import time
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from types import TracebackType
 from typing import TextIO
 from urllib.parse import parse_qs, urlparse
@@ -91,7 +93,75 @@ _CANDIDATE_PORTS: tuple[int, ...] = (8765, 8766, 8767)
 #: exchange can agree on the same fixed redirect_uri string.
 PASTE_REDIRECT = "http://127.0.0.1:8765/callback"
 
-_PAGE = b"<html><body><p>Authorised. You can close this tab.</p></body></html>"
+
+def _page(text: str) -> bytes:
+    # Fixed text only. Nothing from the request goes in: it holds the code.
+    return f"<!doctype html><title>csa-zendesk</title><p>{text}</p>".encode()
+
+
+_PAGE = _page("Zendesk sent the sign-in. You can close this tab and go back to where you started.")
+_FAILED_PAGE = _page("The sign-in did not finish. Go back to where you started: it says why.")
+_EXPIRED_PAGE = _page("This sign-in link has expired, and nothing was signed in. Go back and start again.")
+
+#: How long an expired link keeps explaining itself, if the process lives that long.
+_EXPLAIN_SECONDS = 1800.0
+
+
+class _ExpiredHandler(http.server.BaseHTTPRequestHandler):
+    """Answers a link used too late. It never looks at the request, so it can't accept a code."""
+
+    timeout = 5.0
+
+    def do_GET(self) -> None:  # noqa: N802 - stdlib's name
+        _answer(self, 410, _EXPIRED_PAGE)
+
+    def log_message(self, format: str, *args: object) -> None:
+        """Silent, for the reason `Listener`'s handler is: the request line holds the code."""
+
+
+def _answer(handler: http.server.BaseHTTPRequestHandler, status: int, page: bytes) -> None:
+    handler.send_response(status)
+    handler.send_header("Content-Type", "text/html; charset=utf-8")
+    handler.end_headers()
+    handler.wfile.write(page)
+
+
+@dataclass
+class _Explaining:
+    """An expired listener's socket, kept open to say so (#48).
+
+    Only a long-lived process gains from it: `auth login` in a terminal exits at once, and has
+    already said why on the screen the person is looking at.
+    """
+
+    server: http.server.HTTPServer
+    stop: threading.Event = field(default_factory=threading.Event)
+
+    def __post_init__(self) -> None:
+        self.server.RequestHandlerClass = _ExpiredHandler
+        self.thread = threading.Thread(target=self._run, daemon=True, name="expired-sign-in")
+        self.thread.start()
+
+    def _run(self) -> None:
+        deadline = time.monotonic() + _EXPLAIN_SECONDS
+        while not self.stop.is_set() and time.monotonic() < deadline:
+            self.server.handle_request()
+        self.server.server_close()
+
+
+_explaining: _Explaining | None = None
+
+
+def _explain(server: http.server.HTTPServer) -> None:
+    global _explaining
+    _explaining = _Explaining(server)
+
+
+def _stop_explaining() -> None:
+    """Give the port back, so a new sign-in uses the first registered one again."""
+    if _explaining is not None:
+        _explaining.stop.set()
+        _explaining.thread.join(_ExpiredHandler.timeout + 1)
 
 
 class CallbackError(exc.ZendeskError):
@@ -118,7 +188,9 @@ class Listener:
         self._result: str | None = None
         self._error: str | None = None
         self._got_request = False
+        self._expired = False
         outer = self
+        _stop_explaining()
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self) -> None:  # noqa: N802 - stdlib's name
@@ -142,10 +214,7 @@ class Listener:
                 # HTML response is static, and the access log is silenced below,
                 # so this is the only place it is handled and nothing writes it
                 # anywhere but into `outer._result`, in memory, for this process.
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html")
-                self.end_headers()
-                self.wfile.write(_PAGE)
+                _answer(self, 200, _FAILED_PAGE if outer._error else _PAGE)
 
             def log_message(self, format: str, *args: object) -> None:
                 """Silence the stdlib's stderr access log. The default
@@ -179,7 +248,8 @@ class Listener:
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        self._server.server_close()
+        if not self._expired:
+            self._server.server_close()
 
     def wait(self, timeout: float) -> str:
         """Block for exactly one callback request, or `timeout` seconds.
@@ -244,16 +314,14 @@ class Listener:
         while not self._got_request and time.monotonic() < deadline:
             self._server.handle_request()
         if not self._got_request:
-            # Says the link is DEAD, not merely that we stopped waiting (#48).
-            # The listener closes here, so a sign-in completed after this point
-            # redirects to a socket nobody is bound to and the browser reports
-            # "can't connect to the server" - which reads as a broken machine
-            # rather than an expired attempt. Observed: that error surfaced long
-            # afterwards with nothing connecting it back to this timeout.
+            # Says the link is DEAD, not merely that we stopped waiting, both here and in the
+            # browser, where the person is looking (#48).
+            self._expired = True
+            _explain(self._server)
             raise CallbackError(
                 f"no callback arrived within {timeout:.0f}s, so the login window has closed "
-                f"and the browser link is now dead - completing sign-in in that tab will show "
-                f"a connection error rather than finishing. Run `authenticate` again to get a "
+                f"and the browser link is now dead - completing sign-in in that tab will not "
+                f"finish it. Run `authenticate` again to get a "
                 f"fresh link, and complete it within {timeout:.0f}s. A browser is required - "
                 f"if none can open on this machine, run `{login_command(paste=True)}` in a "
                 f"terminal instead and finish sign-in in a browser elsewhere; all surfaces share "

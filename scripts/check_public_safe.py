@@ -38,12 +38,21 @@ to hide: the denylist became the disclosure. So:
 When the private list is absent the script still runs, but says so rather than
 reporting a clean bill of health it cannot support - a check that silently covers
 less than you think is worse than no check.
+
+TWO SURFACES. By default this reads the tracked files. With `--github` it reads what is
+equally public and in no file: issues, pull requests, comments, reviews, releases and commit
+messages (#43). It needs `gh`, only reads, and prints where each finding is but never the
+text, because its own output may end up somewhere public. Findings in commit messages are
+reported without failing: published history can't sensibly be rewritten.
 """
 from __future__ import annotations
 
+import concurrent.futures
+import json
 import pathlib
 import re
 import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PRIVATE_TERMS = ROOT / "tenant-config/private-terms.txt"
@@ -218,11 +227,94 @@ def tracked() -> list[str]:
     return [f for f in out.stdout.split("\n") if f]
 
 
-def main() -> int:
+def findings_in(text: str, terms: list[str]) -> list[tuple[str, int, str]]:
+    """Every (rule, line, matched text) in one piece of text, exemptions applied."""
+    found = []
+    for label, pat in STRUCTURAL.items():
+        for m in pat.finditer(text):
+            if label == "tenant volume figure" and PRODUCT_LIMITS.match(m.group()):
+                continue
+            if label == "email address" and (
+                    m.group() in PUBLISHED_CONTACTS
+                    or RESERVED_DOMAINS.search(m.group())):
+                continue
+            found.append((label, text.count("\n", 0, m.start()) + 1, m.group()[:48]))
+    low = text.lower()
+    for term in terms:
+        idx = low.find(term.lower())
+        if idx >= 0:
+            found.append(("private term", text.count("\n", 0, idx) + 1, term[:48]))
+    return found
+
+
+def _api(path: str) -> list[dict]:
+    out = subprocess.run(["gh", "api", "--paginate", "--slurp", f"repos/{{owner}}/{{repo}}/{path}"],
+                         capture_output=True, text=True, check=True, cwd=ROOT, timeout=120)
+    return [record for page in json.loads(out.stdout) for record in page]
+
+
+#: (what it is called, where to read it, the fields holding text somebody wrote)
+GITHUB_SURFACES = (
+    ("issue or pull request", "issues?state=all&per_page=100", ("title", "body")),
+    ("comment", "issues/comments?per_page=100", ("body",)),
+    ("review comment", "pulls/comments?per_page=100", ("body",)),
+    ("release", "releases?per_page=100", ("name", "body")),
+    ("commit message", "commits?per_page=100", ("message",)),
+)
+
+
+#: The lines git adds to say whose commit it is. That identity is on the commit anyway.
+SIGN_OFF = re.compile(r"^(?:co-authored|signed-off)-by:.*$", re.I | re.M)
+
+#: Its pull requests quote other projects' release notes, issue numbers included.
+UPDATE_BOT = "dependabot[bot]"
+
+
+def github_texts(api=_api):
+    """Yield (kind, address, text) for everything public in this repository's metadata."""
+    pulls = []
+    for kind, path, fields in GITHUB_SURFACES:
+        for record in api(path):
+            source = record.get("commit", record) if kind == "commit message" else record
+            text = SIGN_OFF.sub("", "\n".join(source.get(f) or "" for f in fields))
+            if (record.get("user") or {}).get("login") != UPDATE_BOT:
+                yield kind, record["html_url"], text
+            if "pull_request" in record:
+                pulls.append(record["number"])
+    # The text of a review itself has no repository-wide list.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        for reviews in pool.map(lambda n: api(f"pulls/{n}/reviews?per_page=100"), pulls):
+            for review in reviews:
+                yield "review", review["html_url"], review.get("body") or ""
+
+
+def check_github(terms: list[str], coverage: str, api=_api) -> int:
+    counts: dict[str, int] = {}
+    failed = reported = 0
+    for kind, address, text in github_texts(api):
+        counts[kind] = counts.get(kind, 0) + 1
+        rules = sorted({label for label, _, _ in findings_in(text, terms)})
+        if rules:
+            reported += 1
+            failed += kind != "commit message"
+            print(f"  {kind}: {address}: {', '.join(rules)}")
+    read = ", ".join(f"{n} x {kind}" for kind, n in counts.items()) or "nothing"
+    print(f"{'REFUSED' if failed else 'OK'} - {failed} to fix, "
+          f"{reported - failed} in commit messages (reported only). Read: {read}")
+    print(f"coverage: {coverage}")
+    return 1 if failed else 0
+
+
+def main(argv: list[str] | None = None) -> int:
     # BEFORE the walk. A clean bill of health from a denylist that has stopped
     # matching anything reads exactly like a clean repo.
     self_test()
     terms, have_private = literal_terms()
+    coverage = ("structural + tenant terms" if have_private
+                else "STRUCTURAL ONLY - tenant-config/private-terms.txt not present, "
+                     "so tenant-specific literals were NOT checked")
+    if "--github" in (sys.argv[1:] if argv is None else argv):
+        return check_github(terms, coverage)
     findings: list[tuple[str, str, int, str]] = []
     files = tracked()
 
@@ -233,26 +325,7 @@ def main() -> int:
             text = open(path, errors="ignore").read()
         except OSError:
             continue
-        for label, pat in STRUCTURAL.items():
-            for m in pat.finditer(text):
-                if label == "tenant volume figure" and PRODUCT_LIMITS.match(m.group()):
-                    continue
-                if label == "email address" and (
-                        m.group() in PUBLISHED_CONTACTS
-                        or RESERVED_DOMAINS.search(m.group())):
-                    continue
-                findings.append((path, label,
-                                 text.count("\n", 0, m.start()) + 1, m.group()[:48]))
-        low = text.lower()
-        for term in terms:
-            idx = low.find(term.lower())
-            if idx >= 0:
-                findings.append((path, "private term",
-                                 text.count("\n", 0, idx) + 1, term[:48]))
-
-    coverage = ("structural + tenant terms" if have_private
-                else "STRUCTURAL ONLY - tenant-config/private-terms.txt not present, "
-                     "so tenant-specific literals were NOT checked")
+        findings += [(path, *found) for found in findings_in(text, terms)]
 
     if findings:
         by_file: dict[str, list] = {}

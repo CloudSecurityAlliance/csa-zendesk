@@ -265,6 +265,16 @@ MCP SDK, so a consumer who only wants the typed `ZendeskClient` never pulls it i
 pip install -e '.[server]'
 ```
 
+### Ticket data ends up on your computer
+
+The server runs on your machine, as you. Everything it reads goes into your AI app's conversation:
+names, addresses, message text and whatever else a requester sent.
+
+- **This server saves none of it.** The only file it writes is your sign-in, with an empty lock file beside it.
+- **Other things may.** Your AI app keeps its conversations, and so do debug logs and saved output.
+- **Don't keep ticket text** in a repository, an issue, a scratch file or a test fixture. Make up examples instead.
+- **An attachment link may open for anyone who has it**, unless your Zendesk requires sign-in to download attachments.
+
 ### What is left out of an answer
 
 The MCP server removes three things from ticket data before a model sees it, and counts them in a

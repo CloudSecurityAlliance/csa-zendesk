@@ -61,7 +61,7 @@ from ._flow import (
     tenant,
 )
 from ._pkce import authorize_url, challenge_for, new_verifier
-from ._store import TokenFileError, Tokens, clear, read, token_path, write
+from ._store import TokenFileError, Tokens, clear, locked, read, token_path, write
 from .whoami import NotAuthenticated, whoami
 
 __all__ = [
@@ -190,15 +190,17 @@ def login(
         requested_scopes=list(scopes),
         transport=transport,
     )
-    refuse_other_tenant(subdomain)  # again: another process may have signed in while the browser was open
-    write(tokens)
+    with locked():
+        refuse_other_tenant(subdomain)  # again: another process may have signed in while the browser was open
+        write(tokens)
     return tokens
 
 
 def _clear_if_still(tokens: Tokens) -> None:
     """Delete the token file unless another process has signed in since it was read."""
-    if read() == tokens:
-        clear()
+    with locked():
+        if read() == tokens:
+            clear()
 
 
 def logout(*, transport: httpx.BaseTransport | None = None) -> str:

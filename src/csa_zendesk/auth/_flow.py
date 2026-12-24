@@ -354,6 +354,13 @@ def refresh(
     return fresh
 
 
+def _no_token_file() -> NotAuthorised:
+    # Built when it is needed: the command it names depends on the settings at that moment.
+    return NotAuthorised(
+        f"no token file. Call the `authenticate` tool to log in (or, outside a session, run `{login_command()}`)."
+    )
+
+
 def access_token(
     *, force: bool = False, tenant: str | None = None, transport: httpx.BaseTransport | None = None
 ) -> str:
@@ -397,12 +404,24 @@ def access_token(
         )
     tokens = _store.read()
     if tokens is None:
-        raise NotAuthorised(
-            f"no token file. Call the `authenticate` tool to log in (or, outside a session, run `{login_command()}`)."
-        )
+        raise _no_token_file()
     check_tenant(tokens, subdomain)  # before the healthy path; `refresh` checks for itself
     if not force and tokens.expires_at - time.time() > REFRESH_MARGIN_SECONDS:
         return tokens.access_token
+    # Zendesk accepts a refresh token once (ADR-009, amendment of 2026-09-19), so two sessions
+    # finding the same expired one take turns, and the second uses what the first stored.
+    with _store.locked():
+        current = _store.read()
+        if current is None:
+            raise _no_token_file()
+        if current != tokens and current.expires_at - time.time() > REFRESH_MARGIN_SECONDS:
+            check_tenant(current, subdomain)
+            return current.access_token
+        return _refreshed(subdomain=subdomain, client_id=client_id, tokens=current, transport=transport)
+
+
+def _refreshed(*, subdomain: str, client_id: str, tokens: Tokens, transport: httpx.BaseTransport | None) -> str:
+    """`refresh`, with Zendesk's refusal turned into what to do about it."""
     # No CSA_ZENDESK_SCOPES here, deliberately: that variable is login()'s, for
     # the one browser consent screen a human sees. See refresh()'s docstring.
     try:
