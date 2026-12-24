@@ -236,3 +236,21 @@ def test_the_configuration_report_names_the_rules(allow, value, says):
     report = server._describe_listing(VAR)
     assert says in report["detail"]
     assert report["rules"] == [r for r in ("assigned:me", "handoff") if r in value]
+
+
+def test_a_membership_without_a_group_does_not_claim_tickets_without_one(allow, monkeypatch):
+    allow("group:mine")
+    monkeypatch.setattr(ApiBackend, "_group_ids", lambda self, user_id: [None, MINE])
+    zendesk = Zendesk(group=None)
+    with pytest.raises(exc.PolicyError, match="group:mine"):
+        zendesk.backend().solve_ticket(ticket_id=7)
+    assert zendesk.writes == []
+
+
+@pytest.mark.parametrize("read", ["", "8", "not-an-id"])
+def test_a_refusal_does_not_say_who_holds_a_ticket_this_install_may_not_read(allow, monkeypatch, read):
+    allow("assigned:me")
+    monkeypatch.setenv("CSA_ZD_ALLOWLIST_READ", read)
+    with pytest.raises(exc.PolicyError, match="assigned:me") as e:
+        Zendesk(assignee=OTHER).backend().solve_ticket(ticket_id=7)
+    assert str(OTHER) not in str(e.value) and str(THEIRS) not in str(e.value)

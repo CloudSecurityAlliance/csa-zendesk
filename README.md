@@ -337,12 +337,14 @@ to date, and no `*`. Mix these with ids as you like:
 export CSA_ZD_ALLOWLIST_WRITE='assigned:me,group:mine'
 ```
 
-- **Each write is checked against the ticket as it is now**, and Zendesk is asked to refuse it if the ticket
+- **A write to a ticket you didn't list by id is checked against the ticket as it is now**, and Zendesk is asked to refuse it if the ticket
   changed after the check. Zendesk's timestamps count whole seconds, so a change within the same second can slip by.
-- **If a lookup fails, nothing is written.** A refusal names the ticket's assignee and group by id.
+- **If a lookup fails, nothing is written.** A refusal names the ticket's assignee and group by id, if
+  `CSA_ZD_ALLOWLIST_READ` lets this install read that ticket.
 - **Without `handoff`, a reassignment is refused if it could take the ticket out of reach.** That includes
   naming a new assignee without a `group_id`, because Zendesk may then move the ticket to that person's group.
-- **Each such write costs two to four extra requests**, which count toward your Zendesk rate limit.
+- **Each such write costs one to three extra requests** (more if you belong to very many groups), which count toward
+  your Zendesk rate limit.
 - These entries work only in `CSA_ZD_ALLOWLIST_WRITE`. Anywhere else, the whole setting is refused as unusable.
 
 `upload_file`, `delete_upload` and `get_attachment` are **not** scoped by either allowlist —

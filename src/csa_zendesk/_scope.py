@@ -103,7 +103,7 @@ class _Actor:
 
     @functools.cached_property
     def groups(self) -> frozenset[int]:
-        return frozenset(self._backend._group_ids(self.id))
+        return frozenset(g for g in self._backend._group_ids(self.id) if isinstance(g, int))
 
 
 def _holds(rules: frozenset[str], assignee: Any, group: Any, actor: _Actor) -> bool:
@@ -112,6 +112,14 @@ def _holds(rules: frozenset[str], assignee: Any, group: Any, actor: _Actor) -> b
         or (ASSIGNED_ME in rules and assignee == actor.id)
         or (GROUP_MINE in rules and group in actor.groups)
     )
+
+
+def _may_read(ticket_id: str) -> bool:
+    """Whether a refusal may say who holds this ticket: only if the read allowlist would."""
+    try:
+        return permits(read_listing("CSA_ZD_ALLOWLIST_READ"), ticket_id)
+    except AllowlistError:
+        return False
 
 
 def _after(assignee: Any, group: Any, change: dict[str, Any], actor: _Actor) -> tuple[Any, Any]:
@@ -147,9 +155,12 @@ def permitted_as_of(tool: str, listing: Listing, backend: Any, kwargs: dict[str,
     actor = _Actor(backend)
     rules = ", ".join(sorted(listing.rules))
     if not _holds(listing.rules, assignee, group, actor):
+        holder = ""
+        if _may_read(str(ticket_id)):
+            holder = f" Its assignee is {assignee or 'nobody'} and its group is {group or 'none'}."
         raise exc.PolicyError(
-            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} permits {rules}, and this ticket's "
-            f"assignee is {assignee or 'nobody'} and its group is {group or 'none'}."
+            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} permits {rules}, and this ticket is not "
+            f"one of those.{holder}"
         )
     if tool == "assign_ticket" and HANDOFF not in listing.rules:
         if not _holds(listing.rules, *_after(assignee, group, kwargs, actor), actor):
