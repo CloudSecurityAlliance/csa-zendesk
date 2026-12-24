@@ -41,7 +41,8 @@ If nothing is found, run `uv tool update-shell` and open a new terminal.
 ## 3. Add it to your app
 
 Replace `<path>`, `<subdomain>` and `<client-id>`. `CSA_ZD_ALLOWLIST_READ=*` lets it read every ticket **you** can read.
-Without that setting it reads none. Writing needs more: see [Allow changes](#5-allow-changes-optional).
+Without that
+setting it can search and list tickets, but not open one. Writing needs more: see [Allow changes](#5-allow-changes-optional).
 
 **Claude Code**
 
@@ -110,7 +111,8 @@ Two settings are needed, and both are explained in
 [the README](../README.md#e2-needs-two-things-e1-did-not-and-neither-is-guessable):
 
 - `CSA_ZENDESK_SCOPES="read tickets:write ticket_attachments:write"`, then sign in again.
-- `CSA_ZD_ALLOWLIST_WRITE`, naming the tickets it may change.
+- `CSA_ZD_ALLOWLIST_WRITE`, naming the tickets it may change. Uploading a file, or deleting an upload, needs only the first
+  setting, because an upload isn't on any ticket yet.
 
 ## 6. Update
 
@@ -127,6 +129,6 @@ Then restart the AI app. Your settings and sign-in stay as they are.
 | The server isn't listed | Use the full path from step 2, and restart the app completely |
 | "Not authorized" or a 401 | Ask for `authenticate` |
 | `PolicyError` naming a `CSA_ZD_ALLOWLIST_…` setting | That setting is empty or too narrow |
-| 403 on a change | The sign-in lacks the scope. See step 5, then sign in again |
-| It behaves like an old version | Ask for `describe_configuration` and read `running_from`. If it isn't the copy you upgraded, correct `<path>` in the app's settings and keep the other settings |
+| 403 on a change | Ask for `auth_status`. If the scope lacks `tickets:write`, see step 5 and sign in again. If it has it, your Zendesk role or plan doesn't allow the change |
+| It behaves like an old version | Ask for `describe_configuration` and read `running_from` (added after 0.4.0; if it is missing, the copy is 0.4.0 or older). If it isn't the copy you upgraded, correct `<path>` in the app's settings and keep the other settings |
 | Anything else | Ask for `report_a_problem` |
