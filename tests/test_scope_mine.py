@@ -1,4 +1,4 @@
-"""`assigned:me`, `group:mine`, `group:<id>` and `handoff` in the write allowlist (#82)."""
+"""The rules in the write allowlist: who holds a ticket (#82) and who is involved in it (#134)."""
 
 import json
 
@@ -18,8 +18,11 @@ VAR = "CSA_ZD_ALLOWLIST_WRITE"
 class Zendesk:
     """Answers the lookups and records the writes."""
 
-    def __init__(self, *, assignee=ME, group=THEIRS, me=ME, fail=None, stamp=STAMP, write=200):
-        self.ticket = {"id": 7, "assignee_id": assignee, "group_id": group, "updated_at": stamp}
+    def __init__(
+        self, *, assignee=ME, group=THEIRS, me=ME, fail=None, stamp=STAMP, write=200, comments=((OTHER,),), **ticket
+    ):
+        self.ticket = {"id": 7, "assignee_id": assignee, "group_id": group, "updated_at": stamp, **ticket}
+        self.comments = comments  # the authors on each page
         self.me, self.fail, self.write = me, fail, write
         self.reads: list[str] = []
         self.writes: list[dict] = []
@@ -42,6 +45,16 @@ class Zendesk:
                 json={
                     "group_memberships": [{"group_id": MINE_TOO if second else MINE}],
                     "meta": {"has_more": not second, "after_cursor": "c"},
+                },
+            )
+        if path.endswith("/comments"):
+            at = int(request.url.params.get("page[after]", 0))
+            more = at + 1 < len(self.comments)
+            return httpx.Response(
+                200,
+                json={
+                    "comments": [{"author_id": a} for a in self.comments[at]],
+                    "meta": {"has_more": more, "after_cursor": str(at + 1) if more else None},
                 },
             )
         return httpx.Response(200, json={"ticket": self.ticket})
@@ -254,3 +267,117 @@ def test_a_refusal_does_not_say_who_holds_a_ticket_this_install_may_not_read(all
     with pytest.raises(exc.PolicyError, match="assigned:me") as e:
         Zendesk(assignee=OTHER).backend().solve_ticket(ticket_id=7)
     assert str(OTHER) not in str(e.value) and str(THEIRS) not in str(e.value)
+
+
+INVOLVED = [
+    ("assigned:me", {"assignee": ME}),
+    ("requested:me", {"requester_id": ME}),
+    ("requested:me", {"submitter_id": ME}),
+    ("copied:me", {"follower_ids": [OTHER, ME]}),
+    ("copied:me", {"email_cc_ids": [ME]}),
+    ("copied:me", {"collaborator_ids": [ME]}),
+    ("commented:me", {"comments": ((OTHER, ME),)}),
+]
+
+
+@pytest.mark.parametrize(("rule", "how"), INVOLVED)
+def test_each_way_of_being_involved_has_its_own_rule_and_involved_me_means_all_of_them(allow, rule, how):
+    ticket = {"assignee": OTHER, **how}
+    for value in (rule, "involved:me"):
+        allow(value)
+        zendesk = Zendesk(**ticket)
+        zendesk.backend().solve_ticket(ticket_id=7)
+        assert zendesk.writes == [{"status": "solved", "safe_update": True, "updated_stamp": STAMP}]
+    others = {r for r, _ in INVOLVED} - {rule}
+    allow(",".join(others))
+    zendesk = Zendesk(**ticket)
+    with pytest.raises(exc.PolicyError):
+        zendesk.backend().solve_ticket(ticket_id=7)
+    assert zendesk.writes == []
+
+
+@pytest.mark.parametrize("empty", [{}, {"follower_ids": None, "email_cc_ids": None, "requester_id": None}])
+def test_a_ticket_i_have_no_part_in_is_refused(allow, empty):
+    allow("involved:me")
+    zendesk = Zendesk(assignee=OTHER, comments=((OTHER, None), ()), **empty)
+    with pytest.raises(exc.PolicyError, match="involved:me"):
+        zendesk.backend().solve_ticket(ticket_id=7)
+    assert zendesk.writes == []
+
+
+def test_a_comment_of_mine_on_a_later_page_counts(allow):
+    allow("commented:me")
+    zendesk = Zendesk(assignee=OTHER, comments=((OTHER,), (OTHER,), (ME,)))
+    zendesk.backend().solve_ticket(ticket_id=7)
+    assert len(zendesk.writes) == 1
+
+
+def test_comments_are_read_only_when_nothing_else_makes_the_ticket_mine(allow):
+    allow("involved:me")
+    zendesk = Zendesk(assignee=OTHER, requester_id=ME)
+    zendesk.backend().solve_ticket(ticket_id=7)
+    assert len(zendesk.writes) == 1 and not any(path.endswith("/comments") for path in zendesk.reads)
+
+
+def test_comments_are_looked_up_once_newest_first_and_a_hundred_at_a_time(allow, monkeypatch):
+    allow("involved:me")
+    zendesk, asked = Zendesk(assignee=OTHER, comments=((ME,),)), []
+    get = HttpClient.get
+
+    def spy(self, path, **kwargs):
+        if path.endswith("/comments"):
+            asked.append(kwargs["params"])
+        return get(self, path, **kwargs)
+
+    monkeypatch.setattr(HttpClient, "get", spy)
+    zendesk.backend().assign_ticket(ticket_id=7, assignee_id=OTHER, group_id=THEIRS)
+    assert len(zendesk.writes) == 1
+    assert asked == [{"sort": "-created_at", "page[size]": 100, "page[after]": None}]
+
+
+def test_a_failed_comment_lookup_refuses_the_write(allow):
+    allow("involved:me")
+    zendesk = Zendesk(assignee=OTHER, fail="/comments")
+    with pytest.raises(exc.ZendeskError):
+        zendesk.backend().solve_ticket(ticket_id=7)
+    assert zendesk.writes == []
+
+
+def test_comment_pages_that_never_advance_end_in_a_refusal(allow, monkeypatch):
+    allow("commented:me")
+    zendesk = Zendesk(assignee=OTHER)
+    stuck = {"comments": [{"author_id": OTHER}], "meta": {"has_more": True, "after_cursor": "same"}}
+    real = zendesk.__call__
+
+    def answer(request):
+        return httpx.Response(200, json=stuck) if request.url.path.endswith("/comments") else real(request)
+
+    http = HttpClient(subdomain="example", token_provider=lambda: "t", transport=httpx.MockTransport(answer))
+    with pytest.raises(exc.PolicyError):
+        policy.PolicyBackend(ApiBackend(http), policy.Policy(policy.ALL_CAPABILITIES)).solve_ticket(ticket_id=7)
+    assert zendesk.writes == []
+
+
+@pytest.mark.parametrize("how", [how for rule, how in INVOLVED if rule != "assigned:me"])
+def test_handing_over_a_ticket_i_am_still_part_of_needs_no_handoff(allow, how):
+    allow("involved:me")
+    zendesk = Zendesk(**{"assignee": ME, **how})
+    zendesk.backend().assign_ticket(ticket_id=7, assignee_id=OTHER)
+    assert len(zendesk.writes) == 1
+
+
+def test_handing_over_a_ticket_i_was_only_assigned_needs_handoff(allow):
+    allow("involved:me")
+    zendesk = Zendesk()
+    with pytest.raises(exc.PolicyError, match="handoff"):
+        zendesk.backend().assign_ticket(ticket_id=7, assignee_id=OTHER)
+    assert zendesk.writes == []
+
+
+def test_a_listed_ticket_and_an_involved_one_are_both_allowed(allow):
+    allow("8, involved:me")
+    zendesk = Zendesk(assignee=OTHER, requester_id=ME)
+    zendesk.backend().solve_ticket(ticket_id=8)
+    assert zendesk.reads == []
+    zendesk.backend().solve_ticket(ticket_id=7)
+    assert len(zendesk.writes) == 2

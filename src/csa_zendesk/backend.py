@@ -500,6 +500,19 @@ class ApiBackend:
                 return found
             params["page[after]"] = meta["after_cursor"]
 
+    def _has_comment_by(self, *, ticket_id: int, user_id: int) -> bool:
+        """Whether this person has commented on the ticket. Stops at the first one found, newest first."""
+        path = f"/api/v2/tickets/{_path_id(ticket_id, name='ticket_id')}/comments"
+        cursor: str | None = None
+        while True:
+            page = self._http.get(path, params={"sort": _by_date(True), **_cursor_page(cursor, 100)})
+            if any(c.get("author_id") == user_id for c in page.get("comments") or []):
+                return True
+            meta = page.get("meta") or {}
+            if not meta.get("has_more") or meta.get("after_cursor") in (None, cursor):
+                return False
+            cursor = meta["after_cursor"]
+
     def _only_if_unchanged(self, since: str) -> ApiBackend:
         """This backend, with every ticket write refused by Zendesk if the ticket changed after `since`."""
         guarded = copy.copy(self)

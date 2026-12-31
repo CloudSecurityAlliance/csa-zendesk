@@ -325,28 +325,38 @@ write-capable install, unlike the read side's usual `*`-for-triage posture):
 export CSA_ZD_ALLOWLIST_WRITE='<ticket-id>,<ticket-id>'
 ```
 
-**Or name tickets by who holds them.** This is the setting for working your own queue: no list to keep up
-to date, and no `*`. Mix these with ids as you like:
+**Or name tickets by who is involved in them.** This is the setting for working your own tickets: no list to keep
+up to date, and no `*`. Mix these with ids as you like; a ticket is permitted if any entry matches it:
 
 | Entry | Permits writes to |
 |---|---|
+| `involved:me` | tickets you are part of in any of the next four ways |
 | `assigned:me` | tickets assigned to you |
+| `requested:me` | tickets you filed, and tickets filed for you |
+| `commented:me` | tickets you have commented on, internal notes included |
+| `copied:me` | tickets you are copied on, as a CC or a follower |
 | `group:mine` | tickets in any group you belong to, unassigned ones included |
 | `group:<group-id>` | tickets in that group, whether or not you belong to it |
 | `handoff` | nothing by itself; it lets `assign_ticket` move a permitted ticket out of what the other entries permit |
 
 ```bash
-export CSA_ZD_ALLOWLIST_WRITE='assigned:me,group:mine'
+export CSA_ZD_ALLOWLIST_WRITE='involved:me'
 ```
 
+- **Others can make you part of a ticket**, by copying you on it, filing it in your name or assigning it to you, and
+  that may be somebody outside your organization. So `involved:me` is a looser limit than a list of ids. It guards
+  against changing the wrong ticket, not against somebody who wants you to change one. No tool here changes who filed
+  a ticket or who is copied on it.
 - **A write to a ticket you didn't list by id is checked against the ticket as it is now**, and Zendesk is asked to refuse it if the ticket
   changed after the check. Zendesk's timestamps count whole seconds, so a change within the same second can slip by.
 - **If a lookup fails, nothing is written.** A refusal names the ticket's assignee and group by id, if
   `CSA_ZD_ALLOWLIST_READ` lets this install read that ticket.
-- **Without `handoff`, a reassignment is refused if it could take the ticket out of reach.** That includes
+- **Without `handoff`, a reassignment is refused if it could take the ticket out of reach.** A ticket you filed,
+  commented on or are copied on stays in reach if the entries include that. What is refused includes
   naming a new assignee without a `group_id`, because Zendesk may then move the ticket to that person's group.
-- **Each such write costs one to three extra requests** (more if you belong to very many groups), which count toward
-  your Zendesk rate limit.
+- **Each such write costs one to four extra requests** (more if you belong to very many groups, or the ticket has more
+  than 100 comments), which count toward your Zendesk rate limit. Comments are read last, and only if they
+  could change the answer.
 - These entries work only in `CSA_ZD_ALLOWLIST_WRITE`. Anywhere else, the whole setting is refused as unusable.
 
 `upload_file`, `delete_upload` and `get_attachment` are **not** scoped by either allowlist —
