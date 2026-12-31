@@ -15,6 +15,9 @@ to test. A test that DOES care about scope overrides this with its own
 `monkeypatch.setenv(...)`, which simply takes precedence within that test.
 """
 
+import os
+import pathlib
+
 import pytest
 
 
@@ -22,6 +25,14 @@ import pytest
 def _default_allowlists_permit_everything(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CSA_ZD_ALLOWLIST_READ", "*")
     monkeypatch.setenv("CSA_ZD_ALLOWLIST_WRITE", "*")
+
+
+@pytest.fixture(autouse=True)
+def _no_test_sees_the_real_sign_in(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> None:
+    """No test may find the credential or tenant of whoever runs the suite (#135): it would reach their Zendesk."""
+    for name in [n for n in os.environ if n.startswith("CSA_ZENDESK_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "no-sign-in-here"))
 
 
 @pytest.fixture(scope="session", autouse=True)

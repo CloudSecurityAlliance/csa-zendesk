@@ -30,10 +30,15 @@ from . import exceptions as exc
 
 _ID = re.compile(r"^[0-9]+$")
 
-#: The one list these rules are read from: they name tickets by who holds them, for writes (#82).
+#: The one list these rules are read from: they name tickets by who holds them (#82) or who is
+#: involved in them (#134), for writes.
 WRITE = "CSA_ZD_ALLOWLIST_WRITE"
 ASSIGNED_ME, GROUP_MINE, HANDOFF = "assigned:me", "group:mine", "handoff"
-_RULE = re.compile(rf"^(?:{ASSIGNED_ME}|{GROUP_MINE}|{HANDOFF}|group:[0-9]+)$")
+REQUESTED_ME, COMMENTED_ME, COPIED_ME, INVOLVED_ME = "requested:me", "commented:me", "copied:me", "involved:me"
+#: What `involved:me` stands for.
+_INVOLVED = frozenset({ASSIGNED_ME, REQUESTED_ME, COMMENTED_ME, COPIED_ME})
+_NAMED = (INVOLVED_ME, ASSIGNED_ME, REQUESTED_ME, COMMENTED_ME, COPIED_ME, GROUP_MINE, HANDOFF)
+_RULE = re.compile(rf"^(?:{'|'.join(_NAMED)}|group:[0-9]+)$")
 
 
 class AllowlistError(exc.ZendeskError):
@@ -68,8 +73,8 @@ def read_listing(var: str) -> Listing:
             if not _ID.match(piece):
                 raise AllowlistError(
                     f"{var}: {piece!r} is not a numeric id. Entries are Zendesk ids, one per line "
-                    f"or comma-separated, with `#` starting a comment. {WRITE} also takes {ASSIGNED_ME}, "
-                    f"{GROUP_MINE}, group:<id> and {HANDOFF}. Nothing is permitted while this value is unusable."
+                    f"or comma-separated, with `#` starting a comment. {WRITE} also takes "
+                    f"{', '.join(_NAMED)} and group:<id>. Nothing is permitted while this value is unusable."
                 )
             ids.add(piece)
     return Listing(all_subjects=False, ids=frozenset(ids), rules=frozenset(rules))
@@ -96,7 +101,7 @@ class _Actor:
             # Zendesk answers `id: null` to a caller it doesn't know, and an unassigned ticket's
             # assignee is null too: compared directly, every unassigned ticket would be "mine".
             raise exc.PolicyError(
-                f"{WRITE} names tickets by who holds them, and Zendesk did not say who is signed in, so "
+                f"{WRITE} names tickets by the person using it, and Zendesk did not say who is signed in, so "
                 f"nothing was written."
             )
         return me
@@ -112,6 +117,21 @@ def _holds(rules: frozenset[str], assignee: Any, group: Any, actor: _Actor) -> b
         or (ASSIGNED_ME in rules and assignee == actor.id)
         or (GROUP_MINE in rules and group in actor.groups)
     )
+
+
+def _takes_part(rules: frozenset[str], ticket_id: int, ticket: dict[str, Any], actor: _Actor, backend: Any) -> bool:
+    """Whether the person filed this ticket, is copied on it or has commented on it, as far as `rules` ask.
+
+    Unlike holding a ticket, none of these ends when it is reassigned. The comments come last: the ticket
+    names everybody else, and they are the only part that costs another request.
+    """
+    if REQUESTED_ME in rules and actor.id in (ticket.get("requester_id"), ticket.get("submitter_id")):
+        return True
+    if COPIED_ME in rules and any(
+        actor.id in (ticket.get(field) or ()) for field in ("follower_ids", "email_cc_ids", "collaborator_ids")
+    ):
+        return True
+    return COMMENTED_ME in rules and bool(backend._has_comment_by(ticket_id=ticket_id, user_id=actor.id))
 
 
 def _may_read(ticket_id: str) -> bool:
@@ -147,25 +167,29 @@ def permitted_as_of(tool: str, listing: Listing, backend: Any, kwargs: dict[str,
     ticket_id = kwargs["ticket_id"]
     if not hasattr(backend, "_only_if_unchanged"):
         raise exc.PolicyError(
-            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} names tickets by who holds them, and "
+            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} names tickets by who is involved in them, and "
             f"this backend can't check that."
         )
     ticket = backend.get_ticket(ticket_id=ticket_id).get("ticket") or {}
     assignee, group, stamp = ticket.get("assignee_id"), ticket.get("group_id"), ticket.get("updated_at")
     actor = _Actor(backend)
-    rules = ", ".join(sorted(listing.rules))
-    if not _holds(listing.rules, assignee, group, actor):
+    named = ", ".join(sorted(listing.rules))
+    rules = listing.rules | _INVOLVED if INVOLVED_ME in listing.rules else listing.rules
+    holds = _holds(rules, assignee, group, actor)
+    # Asked at most once, and only where the answer matters: it may read every comment on the ticket.
+    takes_part = functools.cache(lambda: _takes_part(rules, ticket_id, ticket, actor, backend))
+    if not holds and not takes_part():
         holder = ""
         if _may_read(str(ticket_id)):
             holder = f" Its assignee is {assignee or 'nobody'} and its group is {group or 'none'}."
         raise exc.PolicyError(
-            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} permits {rules}, and this ticket is not "
+            f"`{tool}` may not act on the ticket {ticket_id}: {WRITE} permits {named}, and this ticket is not "
             f"one of those.{holder}"
         )
-    if tool == "assign_ticket" and HANDOFF not in listing.rules:
-        if not _holds(listing.rules, *_after(assignee, group, kwargs, actor), actor):
+    if tool == "assign_ticket" and HANDOFF not in rules:
+        if not _holds(rules, *_after(assignee, group, kwargs, actor), actor) and not takes_part():
             raise exc.PolicyError(
-                f"`{tool}` would, or could, move the ticket {ticket_id} out of what {WRITE} permits ({rules}), "
+                f"`{tool}` would, or could, move the ticket {ticket_id} out of what {WRITE} permits ({named}), "
                 f"where this server could no longer change it. Name a `group_id` that is permitted, or have the "
                 f"operator add `{HANDOFF}` to {WRITE}."
             )

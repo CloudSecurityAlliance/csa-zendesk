@@ -15,6 +15,11 @@ a PATCH bump means a fix with no surface change.
 
 ## [Unreleased]
 
+### Added
+- **Writes can be limited to the tickets you are involved in** (#134). `CSA_ZD_ALLOWLIST_WRITE` now also takes
+  `involved:me`: tickets assigned to you, filed by you or for you, commented on by you, or copied to you. Each has its own entry
+  too: `assigned:me`, `requested:me`, `commented:me`, `copied:me`. They can be mixed with ticket ids.
+
 ## [0.5.0] - 2026-12-24
 
 **Not tried against a live Zendesk:** solving a ticket with the new field information, and Zendesk refusing a write because

@@ -197,7 +197,7 @@ def assert_subject_permitted(tool: str, kwargs: dict[str, Any], backend: Any = N
     ticket yet to scope against) - there is nothing here to check.
 
     Returns None, or the timestamp the write must be conditional on: a ticket
-    permitted by who HOLDS it (`assigned:me`, #82) rather than by its id can
+    permitted by who HOLDS it or is involved in it (#82, #134) rather than by its id can
     change hands between this check and the write.
     """
     spec = tools.TOOLS.get(tool)
