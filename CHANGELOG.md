@@ -15,6 +15,10 @@ a PATCH bump means a fix with no surface change.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+**Not tried against a live Zendesk:** a write under the new entries. Which tickets they permit was checked on real tickets.
+
 ### Added
 - **Writes can be limited to the tickets you are involved in** (#134). `CSA_ZD_ALLOWLIST_WRITE` now also takes
   `involved:me`: tickets assigned to you, filed by you or for you, commented on by you, or copied to you. Each has its own entry
